@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J & N GODA — Lancez & Automatisez Votre Boutique Numérique</title>
+    <title>J & N GODA — Boutique Numérique Mondiale sans Barrières</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -28,19 +28,19 @@
         nav {
             background: var(--dark);
             color: #fff;
-            padding: 15px 28px;
+            padding: 14px 24px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             position: sticky;
             top: 0;
             z-index: 40;
         }
         .brand {
             font-weight: 800;
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -50,29 +50,27 @@
             padding: 3px 9px;
             border-radius: 6px;
             font-size: 0.72rem;
-            letter-spacing: 0.05em;
             text-transform: uppercase;
         }
         .nav-links {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
         .nav-links a {
             color: #e2e8f0;
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 500;
         }
-        .nav-links a:hover { color: #fff; }
-        select.lang-select {
+        select.picker {
             background: var(--dark-2);
             color: #fff;
             border: 1px solid #334155;
             border-radius: 7px;
-            padding: 6px 10px;
-            font-size: 0.85rem;
+            padding: 6px 9px;
+            font-size: 0.82rem;
             cursor: pointer;
         }
         .btn {
@@ -86,7 +84,7 @@
             text-decoration: none;
             border: none;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
         }
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover { background: var(--primary-hover); }
@@ -95,20 +93,19 @@
             color: #fff;
             border: 1px solid rgba(255,255,255,0.22);
         }
-        .btn-outline:hover { background: rgba(255,255,255,0.16); }
-        .btn-sm { padding: 8px 14px; font-size: 0.86rem; }
+        .btn-sm { padding: 8px 13px; font-size: 0.84rem; }
 
         .hero {
-            background: radial-gradient(circle at top right, #064e3b, var(--dark) 60%);
+            background: radial-gradient(circle at top right, #064e3b, var(--dark) 62%);
             color: #fff;
-            padding: 64px 24px 72px;
+            padding: 60px 24px 68px;
         }
         .hero-inner {
-            max-width: 1120px;
+            max-width: 1140px;
             margin: 0 auto;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 36px;
+            gap: 34px;
             align-items: center;
         }
         .pill {
@@ -122,108 +119,72 @@
             font-weight: 600;
             margin-bottom: 14px;
         }
-        .hero h1 {
-            font-size: clamp(2rem, 4vw, 3rem);
-            line-height: 1.15;
-            margin: 0 0 16px;
-        }
-        .hero p {
-            color: #cbd5e1;
-            font-size: 1.05rem;
-            margin: 0 0 24px;
-        }
+        .hero h1 { font-size: clamp(1.95rem, 4vw, 2.9rem); line-height: 1.15; margin: 0 0 16px; }
+        .hero p { color: #cbd5e1; font-size: 1.03rem; margin: 0 0 24px; }
         .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
         .hero-box {
-            background: rgba(15, 23, 42, 0.72);
+            background: rgba(15, 23, 42, 0.75);
             border: 1px solid rgba(148, 163, 184, 0.25);
             border-radius: 16px;
             padding: 24px;
         }
-        .hero-box h3 { margin: 0 0 14px; font-size: 1.1rem; color: #fff; }
-        .check-item {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-            font-size: 0.92rem;
-            color: #e2e8f0;
-        }
+        .hero-box h3 { margin: 0 0 14px; font-size: 1.08rem; color: #fff; }
+        .check-item { display: flex; gap: 10px; margin-bottom: 11px; font-size: 0.91rem; color: #e2e8f0; }
         .check-dot { color: #34d399; font-weight: 800; }
 
-        .section {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 56px 24px;
-        }
-        .section-head {
-            text-align: center;
-            max-width: 720px;
-            margin: 0 auto 38px;
-        }
-        .section-head h2 {
-            font-size: 1.85rem;
-            margin: 0 0 10px;
-        }
+        .section { max-width: 1140px; margin: 0 auto; padding: 52px 24px; }
+        .section-head { text-align: center; max-width: 780px; margin: 0 auto 34px; }
+        .section-head h2 { font-size: 1.8rem; margin: 0 0 10px; }
         .section-head p { color: var(--muted); margin: 0; }
 
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 22px;
-        }
-        .feature-card {
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 24px;
+            padding: 22px;
             box-shadow: 0 2px 8px rgba(15,23,42,0.04);
         }
-        .step-num {
-            display: inline-flex;
-            width: 34px;
-            height: 34px;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: #ecfdf5;
-            color: var(--primary);
-            font-weight: 800;
-            margin-bottom: 12px;
+        .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+        .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+        .compare-table-wrap {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow-x: auto;
         }
-        .feature-card h3 { margin: 0 0 8px; font-size: 1.12rem; }
-        .feature-card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
 
         .tunnel-band {
             background: #ecfdf5;
             border-top: 1px solid #a7f3d0;
             border-bottom: 1px solid #a7f3d0;
-            padding: 46px 24px;
+            padding: 44px 24px;
         }
         .tunnel-box {
-            max-width: 920px;
+            max-width: 960px;
             margin: 0 auto;
             background: #fff;
             border-radius: 16px;
-            padding: 32px;
+            padding: 30px;
             border: 1px solid #d1fae5;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 24px;
             align-items: center;
         }
-        .tunnel-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
 
         footer {
             background: var(--dark);
             color: #94a3b8;
-            padding: 34px 24px;
+            padding: 30px 24px;
             font-size: 0.88rem;
         }
         .footer-inner {
-            max-width: 1120px;
+            max-width: 1140px;
             margin: 0 auto;
             display: flex;
             flex-wrap: wrap;
@@ -231,32 +192,49 @@
             align-items: center;
             gap: 16px;
         }
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-        }
-        .footer-links a {
-            color: #cbd5e1;
-            text-decoration: none;
-        }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+        .footer-links a { color: #cbd5e1; text-decoration: none; }
         .footer-links a:hover { color: #fff; text-decoration: underline; }
     </style>
 </head>
 <body>
 
 <nav>
-    <div class="brand">J & N GODA <span>Global Creator Hub</span></div>
+    <div class="brand">J & N GODA <span>Digital Creators</span></div>
     <div class="nav-links">
-        <a href="#how-it-works" id="navHow">Comment ça marche</a>
-        <a href="#features" id="navFeatures">Avantages Créateurs</a>
+        <a href="#diff" id="navDiff">vs Shopify / WooCommerce</a>
+        <a href="#pricing" id="navPricing">Tarifs & Paiement</a>
         <a href="/vendeur.html#login" id="navLogin">Connexion</a>
         <a href="/vendeur.html#create" class="btn btn-primary btn-sm" id="navCreate">Créer ma boutique</a>
-        <select id="langSelect" class="lang-select" aria-label="Langue">
+        <select id="langSelect" class="picker" aria-label="Langue">
             <option value="fr">🇫🇷 Français</option>
             <option value="en">🇬🇧 English</option>
             <option value="es">🇪🇸 Español</option>
+            <option value="pt">🇵🇹 Português</option>
             <option value="ar">🇸🇦 العربية</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="ja">🇯🇵 日本語</option>
+        </select>
+        <select id="currencySelect" class="picker" aria-label="Devise">
+            <option value="CAD">CAD ($)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CHF">CHF</option>
+            <option value="XOF">XOF (CFA)</option>
+            <option value="XAF">XAF (CFA)</option>
+            <option value="NGN">NGN (₦)</option>
+            <option value="GHS">GHS (₵)</option>
+            <option value="KES">KES (KSh)</option>
+            <option value="ZAR">ZAR (R)</option>
+            <option value="MAD">MAD</option>
+            <option value="AED">AED</option>
+            <option value="SAR">SAR</option>
+            <option value="BRL">BRL (R$)</option>
+            <option value="INR">INR (₹)</option>
         </select>
     </div>
 </nav>
@@ -264,65 +242,86 @@
 <section class="hero">
     <div class="hero-inner">
         <div>
-            <div class="pill" id="heroPill">Ouvert aux créateurs du monde entier • Paiements automatisés en TRX</div>
-            <h1 id="heroTitle">Créez votre boutique numérique, partagez vos liens et encaissez sans friction.</h1>
-            <p id="heroSubtitle">Où que vous soyez dans le monde, quelle que soit votre langue ou votre devise d'origine, publiez vos produits numériques enrichis (jusqu'à 4 images + 1 vidéo), suivez vos statistiques et recevez vos gains automatiquement sur FaucetPay en TRX après validation client ou délai de 24h.</p>
+            <div class="pill" id="heroPill">Produits numériques uniquement • 0$ / mois • Paiement en 24h max en TRX</div>
+            <h1 id="heroTitle">Votre boutique numérique clé en main, sans abonnement, sans banque et ouverte au monde entier.</h1>
+            <p id="heroSubtitle">Oubliez les abonnements mensuels, les blocages bancaires ou les pays non éligibles sur les plateformes classiques. Ici, seuls les produits numériques sont autorisés : pas de vérification d'identité lourde, pas besoin d'entreprise ni de compte bancaire, commission de 20 % + 0,40 CAD, et versement en 24h ou moins en TRX sur FaucetPay.</p>
             <div class="hero-cta">
-                <a href="/vendeur.html#create" class="btn btn-primary" id="ctaCreate">Lancer ma boutique gratuitement</a>
-                <a href="/vendeur.html#login" class="btn btn-outline" id="ctaLogin">Se connecter à mon espace</a>
+                <a href="/vendeur.html#create" class="btn btn-primary" id="ctaCreate">Créer ma boutique maintenant</a>
+                <a href="/vendeur.html#login" class="btn btn-outline" id="ctaLogin">Me connecter à mon espace</a>
             </div>
         </div>
         <div class="hero-box">
-            <h3 id="boxTitle">Pourquoi des créateurs choisissent notre infrastructure</h3>
-            <div class="check-item"><span class="check-dot">✓</span><span id="b1">Boutique personnalisée dédiée à vos propres produits (affichage clair même lorsqu'elle est vide).</span></div>
-            <div class="check-item"><span class="check-dot">✓</span><span id="b2">Fiches produits complètes : titre, description, catégorie, prix, jusqu'à 4 images et 1 vidéo.</span></div>
-            <div class="check-item"><span class="check-dot">✓</span><span id="b3">Liens de promotion copiables en un clic pour TikTok, WhatsApp, YouTube ou Instagram.</span></div>
-            <div class="check-item"><span class="check-dot">✓</span><span id="b4">Séquestre 24h transparent : approbation acheteur ou déblocage automatique puis envoi TRX sur FaucetPay.</span></div>
+            <h3 id="boxTitle">Ce qui change vraiment pour vous</h3>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b1">Aucun frais mensuel pour maintenir votre boutique : uniquement 20 % + 0,40 CAD (affiché dans votre devise).</span></div>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b2">Pas besoin d'entreprise, pas de compte bancaire, pas de KYC lourd ; pays non éligibles ailleurs acceptés.</span></div>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b3">Produits numériques uniquement (ebooks, formations, templates, logiciels, médias) : zéro logistique physique.</span></div>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b4">Paiement en 24h ou moins : dès l'approbation acheteur ou après 24h max, envoi automatique en TRX sur FaucetPay.</span></div>
         </div>
     </div>
 </section>
 
-<section id="how-it-works" class="section">
+<section id="diff" class="section">
     <div class="section-head">
-        <h2 id="stepsTitle">Votre tunnel créateur en 3 étapes simples</h2>
-        <p id="stepsSub">Tout est pensé pour que vous passiez de l'idée à votre première vente en quelques minutes.</p>
+        <h2 id="diffTitle">Pourquoi cette plateforme diffère de Shopify, WooCommerce ou des passerelles classiques</h2>
+        <p id="diffSub">Conçue spécialement pour les créateurs numériques indépendants, partout dans le monde, quelle que soit votre devise.</p>
     </div>
-    <div class="grid-3">
-        <div class="feature-card">
-            <div class="step-num">1</div>
-            <h3 id="s1Title">Créez ou ouvrez votre espace</h3>
-            <p id="s1Desc">Indiquez le nom de votre marque, votre email et votre adresse FaucetPay. Votre boutique personnalisée est prête immédiatement.</p>
-        </div>
-        <div class="feature-card">
-            <div class="step-num">2</div>
-            <h3 id="s2Title">Publiez & promouvez vos produits</h3>
-            <p id="s2Desc">Ajoutez description, prix, fichier numérique, jusqu'à 4 images et 1 vidéo. Copiez votre lien promo et partagez-le à votre audience.</p>
-        </div>
-        <div class="feature-card">
-            <div class="step-num">3</div>
-            <h3 id="s3Title">Encaissez automatiquement en TRX</h3>
-            <p id="s3Desc">Après achat et validation client (ou automatiquement après 24h), votre gain est crédité et envoyé sur FaucetPay en TRX à faibles frais.</p>
-        </div>
+    <div class="compare-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th id="thCrit">Critère</th>
+                    <th id="thUs">J & N GODA (Créateurs Numériques)</th>
+                    <th id="thOthers">Boutiques & Passerelles Classiques</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong id="r1c1">Frais mensuels</strong></td>
+                    <td><strong id="r1c2">0 / mois — commission de 20 % + 0,40 CAD</strong></td>
+                    <td id="r1c3">Abonnement mensuel + thèmes + extensions + frais de passerelle cumulés</td>
+                </tr>
+                <tr>
+                    <td><strong id="r2c1">Entreprise, Banque & Identité</strong></td>
+                    <td><strong id="r2c2">Pas besoin d'entreprise, ni de compte bancaire, ni de vérification d'identité lourde</strong></td>
+                    <td id="r2c3">Exigences bancaires strictes, documents d'identité / société souvent requis</td>
+                </tr>
+                <tr>
+                    <td><strong id="r3c1">Éligibilité géographique</strong></td>
+                    <td><strong id="r3c2">Pays non éligibles sur les plateformes ordinaires acceptés</strong></td>
+                    <td id="r3c3">Nombreux pays exclus ou limités sur les passerelles de paiement standards</td>
+                </tr>
+                <tr>
+                    <td><strong id="r4c1">Délai de paiement</strong></td>
+                    <td><strong id="r4c2">24h ou moins (approbation client ou auto 24h max) en TRX sur FaucetPay</strong></td>
+                    <td id="r4c3">Délais de réserve ou virements bancaires de plusieurs jours ouvrés</td>
+                </tr>
+                <tr>
+                    <td><strong id="r5c1">Types de produits</strong></td>
+                    <td><strong id="r5c2">Produits numériques uniquement (pas de produits physiques)</strong></td>
+                    <td id="r5c3">Produits physiques et numériques mélangés</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </section>
 
-<section id="features" class="section" style="padding-top:0;">
+<section id="pricing" class="section" style="padding-top:0;">
     <div class="section-head">
-        <h2 id="advTitle">Conçu pour la confiance et la performance</h2>
-        <p id="advSub">Des outils professionnels pour gérer votre catalogue et suivre vos performances en temps réel.</p>
+        <h2 id="priceTitle">Modèle transparent & simulation dans votre devise</h2>
+        <p id="priceSub">Aucun abonnement mensuel : la commission est de 20 % + 0,40 CAD (converti automatiquement dans la devise sélectionnée).</p>
     </div>
     <div class="grid-3">
-        <div class="feature-card">
-            <h3 id="f1Title">Statistiques personnelles en direct</h3>
-            <p id="f1Desc">Visualisez vos revenus nets, votre solde disponible, les montants en séquestre 24h, vos versements FaucetPay et vos ventes par produit.</p>
+        <div class="card">
+            <h3 id="p1Title">Frais de passerelle & plateforme</h3>
+            <p id="p1Desc"><strong>20 % + 0,40 CAD</strong> par vente (soit environ <span id="feePreview">0,40 CAD</span> de part fixe convertie dans votre devise). Aucun frais fixe mensuel.</p>
         </div>
-        <div class="feature-card">
-            <h3 id="f2Title">Édition & contrôle total</h3>
-            <p id="f2Desc">Modifiez à tout moment le prix, la description, les visuels, la vidéo ou le statut (Actif / Brouillon) de chacun de vos produits.</p>
+        <div class="card">
+            <h3 id="p2Title">Upload direct & liens promo</h3>
+            <p id="p2Desc">Importez directement jusqu'à <strong>4 images</strong> et <strong>1 vidéo</strong> (sans risque de lien cassé), ajoutez description et prix, et partagez votre lien de boutique ou produit.</p>
         </div>
-        <div class="feature-card">
-            <h3 id="f3Title">Sans frontières de langue ou de devise</h3>
-            <p id="f3Desc">Vendez à une audience internationale avec des règlements rapides et légers en TRX via FaucetPay, sans blocage bancaire local.</p>
+        <div class="card">
+            <h3 id="p3Title">Versement TRX en 24h ou moins</h3>
+            <p id="p3Desc">Dès que le client approuve sa commande — ou automatiquement au bout de 24h maximum — le gain est crédité et envoyé en TRX sur votre compte FaucetPay.</p>
         </div>
     </div>
 </section>
@@ -330,114 +329,161 @@
 <div class="tunnel-band">
     <div class="tunnel-box">
         <div>
-            <h2 style="margin:0 0 8px;" id="bandTitle">Prêt à démarrer votre boutique ?</h2>
-            <p style="margin:0;color:var(--muted);" id="bandDesc">Créez votre espace vendeur en quelques secondes ou connectez-vous pour gérer vos produits et liens de promotion.</p>
+            <h2 style="margin:0 0 8px;" id="bandTitle">Lancez votre boutique numérique dès maintenant</h2>
+            <p style="margin:0;color:var(--muted);" id="bandDesc">Créez votre boutique personnalisée ou connectez-vous à votre espace créateur en quelques secondes.</p>
         </div>
-        <div class="tunnel-actions">
-            <a href="/vendeur.html#create" class="btn btn-primary" id="bandCreate">Créer ma boutique maintenant</a>
-            <a href="/vendeur.html#login" class="btn btn-outline" style="color:var(--dark);border-color:#cbd5e1;background:#f8fafc;" id="bandLogin">J'ai déjà un compte vendeur</a>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="/vendeur.html#create" class="btn btn-primary" id="bandCreate">Créer ma boutique</a>
+            <a href="/vendeur.html#login" class="btn btn-outline" style="color:var(--dark);border-color:#cbd5e1;background:#f8fafc;" id="bandLogin">Connexion espace créateur</a>
         </div>
     </div>
 </div>
 
 <footer>
     <div class="footer-inner">
-        <div>© 2026 J & N GODA — Tous droits réservés.</div>
+        <div>© 2026 J & N GODA — Produits Numériques Uniquement</div>
         <div class="footer-links">
             <a href="/legal.html#mentions">Mentions Légales</a>
-            <a href="/legal.html#cgu">CGU / CGV Créateurs</a>
+            <a href="/legal.html#cgu">CGU / CGV</a>
             <a href="/legal.html#confidentialite">Confidentialité</a>
-            <a href="/legal.html#sequestre">Séquestre 24h & Remboursements</a>
+            <a href="/legal.html#sequestre">Séquestre 24h</a>
             <a href="/legal.html#cookies">Cookies</a>
         </div>
     </div>
 </footer>
 
 <script>
-    const I18N = {
+    const RATES_FROM_CAD = {
+        CAD: 1,
+        USD: 0.72,
+        EUR: 0.67,
+        GBP: 0.57,
+        CHF: 0.63,
+        XOF: 440,
+        XAF: 440,
+        NGN: 1150,
+        GHS: 11.5,
+        KES: 93,
+        ZAR: 13.2,
+        MAD: 7.2,
+        AED: 2.65,
+        SAR: 2.7,
+        BRL: 4.1,
+        INR: 60.5
+    };
+
+    const TEXTS = {
         fr: {
             dir: 'ltr',
-            heroPill: 'Ouvert aux créateurs du monde entier • Paiements automatisés en TRX',
-            heroTitle: 'Créez votre boutique numérique, partagez vos liens et encaissez sans friction.',
-            heroSubtitle: "Où que vous soyez dans le monde, quelle que soit votre langue ou votre devise d'origine, publiez vos produits numériques enrichis (jusqu'à 4 images + 1 vidéo), suivez vos statistiques et recevez vos gains automatiquement sur FaucetPay en TRX après validation client ou délai de 24h.",
-            ctaCreate: 'Lancer ma boutique gratuitement',
-            ctaLogin: 'Se connecter à mon espace',
-            navHow: 'Comment ça marche',
-            navFeatures: 'Avantages Créateurs',
+            heroPill: 'Produits numériques uniquement • 0$ / mois • Paiement en 24h max en TRX',
+            heroTitle: 'Votre boutique numérique clé en main, sans abonnement, sans banque et ouverte au monde entier.',
+            heroSubtitle: "Oubliez les abonnements mensuels, les blocages bancaires ou les pays non éligibles sur les plateformes classiques. Ici, seuls les produits numériques sont autorisés : pas de vérification d'identité lourde, pas besoin d'entreprise ni de compte bancaire, commission de 20 % + 0,40 CAD, et versement en 24h ou moins en TRX sur FaucetPay.",
+            ctaCreate: 'Créer ma boutique maintenant',
+            ctaLogin: 'Me connecter à mon espace',
+            navDiff: 'vs Shopify / WooCommerce',
+            navPricing: 'Tarifs & Paiement',
             navLogin: 'Connexion',
             navCreate: 'Créer ma boutique',
-            bandTitle: 'Prêt à démarrer votre boutique ?',
-            bandDesc: 'Créez votre espace vendeur en quelques secondes ou connectez-vous pour gérer vos produits et liens de promotion.',
-            bandCreate: 'Créer ma boutique maintenant',
-            bandLogin: "J'ai déjà un compte vendeur"
+            bandTitle: 'Lancez votre boutique numérique dès maintenant',
+            bandDesc: 'Créez votre boutique personnalisée ou connectez-vous à votre espace créateur en quelques secondes.',
+            bandCreate: 'Créer ma boutique',
+            bandLogin: 'Connexion espace créateur'
         },
         en: {
             dir: 'ltr',
-            heroPill: 'Open to creators worldwide • Automated TRX payouts',
-            heroTitle: 'Launch your digital store, share your links, and get paid effortlessly.',
-            heroSubtitle: 'Wherever you are in the world, whatever your language or home currency, publish rich digital products (up to 4 images + 1 video), track real-time stats, and receive automatic TRX payouts on FaucetPay after buyer approval or 24h.',
-            ctaCreate: 'Start your store for free',
+            heroPill: 'Digital products only • $0/month • Payout in 24h or less in TRX',
+            heroTitle: 'Your turnkey digital storefront—no monthly fees, no bank required, open worldwide.',
+            heroSubtitle: 'Skip monthly subscriptions, bank blocks, and unsupported countries on traditional platforms. Only digital products are allowed: no heavy ID check, no company or bank account required, 20% + 0.40 CAD fee, and payouts in 24h or less in TRX via FaucetPay.',
+            ctaCreate: 'Create my store now',
             ctaLogin: 'Sign in to my space',
-            navHow: 'How it works',
-            navFeatures: 'Creator Benefits',
+            navDiff: 'vs Shopify / WooCommerce',
+            navPricing: 'Pricing & Payouts',
             navLogin: 'Sign in',
             navCreate: 'Create store',
-            bandTitle: 'Ready to launch your store?',
-            bandDesc: 'Create your creator account in seconds or sign in to manage your products and promo links.',
-            bandCreate: 'Create my store now',
-            bandLogin: 'I already have a creator account'
+            bandTitle: 'Launch your digital store right now',
+            bandDesc: 'Create your custom storefront or sign in to your creator dashboard in seconds.',
+            bandCreate: 'Create my store',
+            bandLogin: 'Creator sign in'
         },
         es: {
             dir: 'ltr',
-            heroPill: 'Abierto a creadores de todo el mundo • Pagos automáticos en TRX',
-            heroTitle: 'Crea tu tienda digital, comparte tus enlaces y cobra sin fricción.',
-            heroSubtitle: 'Estés donde estés en el mundo, sin importar tu idioma o moneda local, publica productos digitales completos (hasta 4 imágenes + 1 video), revisa tus estadísticas y recibe pagos automáticos en TRX en FaucetPay tras la aprobación del cliente o 24h.',
-            ctaCreate: 'Crear mi tienda gratis',
+            heroPill: 'Solo productos digitales • 0/mes • Pago en 24h o menos en TRX',
+            heroTitle: 'Tu tienda digital lista para vender, sin mensualidades, sin banco y abierta al mundo.',
+            heroSubtitle: 'Olvida las cuotas mensuales, bloqueos bancarios o países no elegibles. Aquí solo se permiten productos digitales: sin verificación de identidad pesada, sin empresa ni cuenta bancaria, comisión del 20 % + 0,40 CAD y pago en 24h o menos en TRX en FaucetPay.',
+            ctaCreate: 'Crear mi tienda ahora',
             ctaLogin: 'Iniciar sesión',
-            navHow: 'Cómo funciona',
-            navFeatures: 'Beneficios',
+            navDiff: 'vs Shopify / WooCommerce',
+            navPricing: 'Tarifas y Pagos',
             navLogin: 'Iniciar sesión',
             navCreate: 'Crear tienda',
-            bandTitle: '¿Listo para empezar tu tienda?',
-            bandDesc: 'Crea tu cuenta de creador en segundos o inicia sesión para gestionar tus productos y enlaces.',
-            bandCreate: 'Crear mi tienda ahora',
-            bandLogin: 'Ya tengo una cuenta de creador'
+            bandTitle: 'Inicia tu tienda digital ahora mismo',
+            bandDesc: 'Crea tu tienda personalizada o entra a tu panel de creador en segundos.',
+            bandCreate: 'Crear mi tienda',
+            bandLogin: 'Iniciar sesión'
         },
         ar: {
             dir: 'rtl',
-            heroPill: 'متاح للمبدعين حول العالم • دفعات تلقائية بعملة TRX',
-            heroTitle: 'أنشئ متجرك الرقمي، شارك روابطك، واستلم أرباحك بسهولة.',
-            heroSubtitle: 'أينما كنت في العالم وبأي لغة أو عملة تستخدمها، انشر منتجاتك الرقمية مع وصف وصور وفيديو، وتابع إحصائياتك، واستلم دفعاتك تلقائياً عبر FaucetPay بعملة TRX بعد تأكيد المشتري أو مرور 24 ساعة.',
-            ctaCreate: 'أنشئ متجرك مجاناً',
-            ctaLogin: 'تسجيل الدخول إلى حسابي',
-            navHow: 'كيف يعمل',
-            navFeatures: 'المزايا',
+            heroPill: 'منتجات رقمية فقط • 0 رسوم شهرية • الدفع خلال 24 ساعة كحد أقصى بعملة TRX',
+            heroTitle: 'متجرك الرقمي جاهز بدون اشتراك شهري وبدون حساب بنكي ومتاح عالمياً.',
+            heroSubtitle: 'تجاوز الاشتراكات الشهرية والقيود البنكية والبلدان غير المدعومة في المنصات التقليدية. هنا يُسمح بالمنتجات الرقمية فقط: لا حاجة لشركة أو حساب بنكي أو تحقق هوية معقد، عمولة 20% + 0.40 CAD، والدفع خلال 24 ساعة أو أقل بعملة TRX عبر FaucetPay.',
+            ctaCreate: 'أنشئ متجري الآن',
+            ctaLogin: 'تسجيل الدخول',
+            navDiff: 'مقارنة بالمنصات الأخرى',
+            navPricing: 'العمولة والدفع',
             navLogin: 'دخول',
             navCreate: 'إنشاء متجر',
-            bandTitle: 'هل أنت مستعد لإطلاق متجرك؟',
-            bandDesc: 'أنشئ حساب المبدع في ثوانٍ أو سجل الدخول لإدارة منتجاتك وروابط الترويج.',
-            bandCreate: 'إنشاء متجري الآن',
-            bandLogin: 'لدي حساب مبدع بالفعل'
+            bandTitle: 'أطلق متجرك الرقمي الآن',
+            bandDesc: 'أنشئ متجرك الخاص أو سجل الدخول إلى لوحة المبدع في ثوانٍ.',
+            bandCreate: 'أنشئ متجري',
+            bandLogin: 'دخول المبدع'
         }
     };
 
     const langSelect = document.getElementById('langSelect');
-    function applyLang(lang) {
-        const d = I18N[lang] || I18N.fr;
-        document.documentElement.dir = d.dir;
+    const currencySelect = document.getElementById('currencySelect');
+
+    function detectDefaults() {
+        const navLang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+        const supportedLangs = Array.from(langSelect.options).map(o => o.value);
+        const autoLang = localStorage.getItem('jngoda_lang') || (supportedLangs.includes(navLang) ? navLang : 'fr');
+
+        let autoCurr = localStorage.getItem('jngoda_currency');
+        if (!autoCurr) {
+            if (navLang === 'en') autoCurr = 'USD';
+            else if (navLang === 'es' || navLang === 'de' || navLang === 'it' || navLang === 'pt') autoCurr = 'EUR';
+            else if (navLang === 'ar') autoCurr = 'AED';
+            else autoCurr = 'CAD';
+        }
+        return { autoLang, autoCurr };
+    }
+
+    function applyPrefs(lang, curr) {
+        const d = TEXTS[lang] || TEXTS.fr;
+        document.documentElement.dir = d.dir || 'ltr';
         document.documentElement.lang = lang;
+
         Object.keys(d).forEach(k => {
             if (k === 'dir') return;
             const el = document.getElementById(k);
             if (el) el.textContent = d[k];
         });
+
+        const rate = RATES_FROM_CAD[curr] || 1;
+        const convertedFixed = (0.40 * rate).toFixed(2);
+        const feeEl = document.getElementById('feePreview');
+        if (feeEl) feeEl.textContent = `${convertedFixed} ${curr}`;
+
         localStorage.setItem('jngoda_lang', lang);
+        localStorage.setItem('jngoda_currency', curr);
     }
 
-    langSelect.addEventListener('change', e => applyLang(e.target.value));
-    const savedLang = localStorage.getItem('jngoda_lang') || 'fr';
-    langSelect.value = savedLang;
-    applyLang(savedLang);
+    const { autoLang, autoCurr } = detectDefaults();
+    langSelect.value = autoLang;
+    currencySelect.value = autoCurr;
+    applyPrefs(autoLang, autoCurr);
+
+    langSelect.addEventListener('change', () => applyPrefs(langSelect.value, currencySelect.value));
+    currencySelect.addEventListener('change', () => applyPrefs(langSelect.value, currencySelect.value));
 </script>
 </body>
 </html>
