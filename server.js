@@ -115,6 +115,22 @@ async function refreshShopifyToken(shop, refreshToken) {
     return saveTokenData(shop, res.data);
 }
 
+async function requestClientCredentialsToken(shop) {
+    const params = new URLSearchParams();
+    params.append('client_id', process.env.SHOPIFY_CLIENT_ID);
+    params.append('client_secret', process.env.SHOPIFY_CLIENT_SECRET);
+    params.append('grant_type', 'client_credentials');
+
+    const res = await axios.post(`https://${shop}/admin/oauth/access_token`, params.toString(), {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+
+    if (res.data?.access_token) {
+        return await saveTokenData(shop, res.data);
+    }
+    return null;
+}
+
 async function getShopifyToken() {
     const shop = process.env.SHOPIFY_STORE_DOMAIN;
     const res = await pool.query(
@@ -122,13 +138,23 @@ async function getShopifyToken() {
         [shop]
     );
     const row = res.rows[0];
-    if (!row) return null;
 
-    if (row.expires_at && new Date(row.expires_at).getTime() <= Date.now() + 60000 && row.refresh_token) {
-        return await refreshShopifyToken(shop, row.refresh_token);
+    if (row?.access_token) {
+        const isExpired = row.expires_at && new Date(row.expires_at).getTime() <= Date.now() + 60000;
+        if (!isExpired) {
+            return row.access_token;
+        }
+        if (row.refresh_token) {
+            return await refreshShopifyToken(shop, row.refresh_token);
+        }
     }
 
-    return row.access_token;
+    try {
+        return await requestClientCredentialsToken(shop);
+    } catch (err) {
+        console.warn('Token client_credentials indisponible :', err.response?.data || err.message);
+        return row?.access_token || null;
+    }
 }
 
 app.get('/auth', (req, res) => {
@@ -221,12 +247,15 @@ app.post('/api/products', async (req, res) => {
                 }
             });
         } catch (apiErr) {
-            if (apiErr.response?.status === 401) {
+            if (apiErr.response?.status === 401 || JSON.stringify(apiErr.response?.data || '').includes('Non-expiring')) {
                 const rowRes = await pool.query(
                     'SELECT refresh_token FROM shop_settings WHERE shop_domain = $1',
                     [process.env.SHOPIFY_STORE_DOMAIN]
                 );
                 token = await refreshShopifyToken(process.env.SHOPIFY_STORE_DOMAIN, rowRes.rows[0]?.refresh_token);
+                if (!token) {
+                    token = await requestClientCredentialsToken(process.env.SHOPIFY_STORE_DOMAIN);
+                }
                 if (token) {
                     shopifyResponse = await axios.post(shopifyUrl, payload, {
                         headers: {
