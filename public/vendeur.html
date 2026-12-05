@@ -3,137 +3,898 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail Vendeur - Produits Numériques</title>
+    <title>J & N GODA — Espace Créateur Pro</title>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1f2937; }
-        .container { max-width: 650px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        h1 { margin-top: 0; color: #059669; }
-        h2 { font-size: 1.2rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-top: 25px; }
-        label { display: block; font-weight: 600; margin-top: 12px; font-size: 0.9rem; }
-        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
-        button { width: 100%; padding: 12px; background: #059669; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 20px; }
-        button:hover { background: #047857; }
-        .alert { padding: 12px; border-radius: 6px; margin-top: 15px; display: none; font-size: 0.95rem; }
-        .success { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #059669;
+            --primary-hover: #047857;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand span {
+            background: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+        .container {
+            max-width: 1180px;
+            margin: 28px auto;
+            padding: 0 20px 60px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin-top: 6px;
+            color: var(--text);
+        }
+        .stat-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            width: auto;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+        .card p.subtitle {
+            margin-top: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .form-group { margin-bottom: 14px; }
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.88rem;
+            margin-bottom: 6px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #fff;
+        }
+        textarea { min-height: 105px; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: #1d4ed8; }
+        .btn-sm { padding: 7px 12px; font-size: 0.83rem; }
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+        .success { background: var(--success-bg); color: var(--success-text); border: 1px solid #10b981; }
         .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+        }
+        .product-thumb {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .product-body {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .product-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin: 0;
+        }
+        .badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-active { background: var(--success-bg); color: var(--success-text); }
+        .badge-draft { background: var(--warning-bg); color: var(--warning-text); }
+        .product-meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 8px 0 12px;
+        }
+        .promo-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .promo-url {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--accent);
+            font-weight: 500;
+        }
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: auto;
+        }
+        .media-preview-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .media-preview-row img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 14px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 26px;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Espace Créateur</h1>
-        <p>Publiez vos produits numériques. Après chaque commande, le client peut consulter le produit et cliquer sur <strong>Approuver la commande</strong> (ou approbation automatique après 24h) : le montant est crédité sur votre solde et envoyé automatiquement sur votre compte FaucetPay.</p>
 
-        <h2>1. Créer / Identifier votre compte vendeur</h2>
-        <form id="vendorForm">
-            <label>Nom de votre marque / boutique</label>
-            <input type="text" id="shop_name" placeholder="Ex: Studio Digital" required>
+<header>
+    <div class="brand">
+        J & N GODA <span>Espace Créateur Pro</span>
+    </div>
+    <div class="header-actions">
+        <span id="headerVendorBadge">Aucun profil chargé</span>
+        <a href="https://jngoda.com" target="_blank" class="btn btn-secondary btn-sm">Voir la boutique</a>
+    </div>
+</header>
 
-            <label>Votre Email</label>
-            <input type="email" id="email" placeholder="vendeur@email.com" required>
+<div class="container">
 
-            <label>Pays</label>
-            <select id="country_code" required>
-                <option value="CI">Côte d'Ivoire</option>
-                <option value="SN">Sénégal</option>
-                <option value="CM">Cameroun</option>
-                <option value="BJ">Bénin</option>
-                <option value="TG">Togo</option>
-                <option value="ML">Mali</option>
-                <option value="BF">Burkina Faso</option>
-                <option value="NG">Nigeria</option>
-                <option value="GH">Ghana</option>
-                <option value="KE">Kenya</option>
-                <option value="CD">RD Congo</option>
-                <option value="MA">Maroc</option>
-                <option value="ZA">Afrique du Sud</option>
-            </select>
-
-            <label>Email FaucetPay</label>
-            <input type="email" id="faucetpay_email" placeholder="compte-faucetpay@email.com" required>
-
-            <button type="submit">Enregistrer mon profil vendeur</button>
-        </form>
-        <div id="vendorAlert" class="alert"></div>
-
-        <h2>2. Publier un produit numérique</h2>
-        <form id="productForm">
-            <label>Votre ID Vendeur (obtenu juste au-dessus)</label>
-            <input type="number" id="vendor_id" placeholder="Ex: 1" required>
-
-            <label>Titre du produit numérique</label>
-            <input type="text" id="title" placeholder="Ex: Guide complet E-commerce 2026 (PDF)" required>
-
-            <label>Prix de vente</label>
-            <input type="number" step="0.01" id="price" placeholder="Ex: 15.00" required>
-
-            <label>Lien du fichier numérique (Google Drive, Dropbox, S3...)</label>
-            <input type="url" id="file_url" placeholder="https://..." required>
-
-            <button type="submit">Publier sur la boutique</button>
-        </form>
-        <div id="productAlert" class="alert"></div>
+    <!-- Statistiques personnelles -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Revenus Nets Totaux</div>
+            <div class="stat-value" id="statNetRevenue">0.00</div>
+            <div class="stat-sub">Après commission plateforme</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Solde Disponible</div>
+            <div class="stat-value" id="statBalance">0.00</div>
+            <div class="stat-sub">En attente de transfert FaucetPay</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">En Séquestre (24h)</div>
+            <div class="stat-value" id="statEscrow">0.00</div>
+            <div class="stat-sub" id="statEscrowCount">0 commande en validation</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Payé sur FaucetPay</div>
+            <div class="stat-value" id="statPaidFaucetPay">0.00</div>
+            <div class="stat-sub">Transferts automatiques effectués</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Produits Actifs</div>
+            <div class="stat-value" id="statProducts">0</div>
+            <div class="stat-sub" id="statOrdersCount">0 vente enregistrée</div>
+        </div>
     </div>
 
-    <script>
-        document.getElementById('vendorForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const alertBox = document.getElementById('vendorAlert');
-            const fpEmail = document.getElementById('faucetpay_email').value.trim();
-            const payload = {
+    <!-- Navigation -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-products">Mes Produits & Liens Promo</button>
+        <button class="tab-btn" data-tab="tab-create">+ Publier un Produit</button>
+        <button class="tab-btn" data-tab="tab-orders">Ventes & Paiements FaucetPay</button>
+        <button class="tab-btn" data-tab="tab-profile">Mon Profil Vendeur</button>
+    </div>
+
+    <!-- ONGLET 1 : MES PRODUITS -->
+    <div id="tab-products" class="tab-panel active">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                <div>
+                    <h2 style="margin:0;">Catalogue de votre boutique</h2>
+                    <p class="subtitle" style="margin:4px 0 0;">Copiez vos liens de promotion pour partager sur TikTok, WhatsApp ou Facebook, ou modifiez vos fiches à tout moment.</p>
+                </div>
+                <button class="btn" onclick="switchTab('tab-create')">+ Nouveau produit</button>
+            </div>
+            <div id="productsContainer" class="products-grid">
+                <p style="color:var(--muted);">Renseignez ou chargez votre profil vendeur pour afficher vos produits.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLET 2 : PUBLIER UN PRODUIT -->
+    <div id="tab-create" class="tab-panel">
+        <div class="card">
+            <h2>Publier un nouveau produit numérique</h2>
+            <p class="subtitle">Ajoutez une description complète, jusqu'à 4 visuels haute qualité et 1 vidéo de présentation pour maximiser vos ventes.</p>
+
+            <form id="productForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Titre du produit *</label>
+                        <input type="text" id="title" placeholder="Ex: Formation Complète E-commerce & IA 2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie *</label>
+                        <select id="category">
+                            <option value="Formation & Cours">Formation & Cours</option>
+                            <option value="E-book & Guide PDF">E-book & Guide PDF</option>
+                            <option value="Templates & Design">Templates & Design</option>
+                            <option value="Logiciel & Scripts">Logiciel & Scripts</option>
+                            <option value="Pack Audio / Vidéo">Pack Audio / Vidéo</option>
+                            <option value="Produit Numerique">Autre Produit Numérique</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description détaillée du produit *</label>
+                    <textarea id="description" placeholder="Décrivez le contenu du produit, les bénéfices pour l'acheteur, le format des fichiers inclus..." required></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Prix de vente *</label>
+                        <input type="number" step="0.01" min="0.50" id="price" placeholder="Ex: 15.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Lien du fichier numérique à livrer après achat *</label>
+                        <input type="url" id="file_url" placeholder="https://drive.google.com/... ou lien sécurisé" required>
+                    </div>
+                </div>
+
+                <h3 style="font-size:1rem;margin:20px 0 8px;">Médias du produit (Maximum 4 images + 1 vidéo)</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Image 1 (Principale - URL)</label>
+                        <input type="url" class="create-img" placeholder="https://.../image1.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label>Image 2 (URL optionnelle)</label>
+                        <input type="url" class="create-img" placeholder="https://.../image2.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label>Image 3 (URL optionnelle)</label>
+                        <input type="url" class="create-img" placeholder="https://.../image3.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label>Image 4 (URL optionnelle)</label>
+                        <input type="url" class="create-img" placeholder="https://.../image4.jpg">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Vidéo de présentation (1 max — lien YouTube ou fichier MP4 direct)</label>
+                    <input type="url" id="video_url" placeholder="https://www.youtube.com/watch?v=... ou https://.../demo.mp4">
+                </div>
+
+                <div id="createPreview" class="media-preview-row"></div>
+
+                <button type="submit" class="btn" style="margin-top:14px;">Publier le produit sur la boutique</button>
+            </form>
+            <div id="productAlert" class="alert"></div>
+        </div>
+    </div>
+
+    <!-- ONGLET 3 : VENTES & FAUCETPAY -->
+    <div id="tab-orders" class="tab-panel">
+        <div class="card">
+            <h2>Historique des ventes et paiements FaucetPay</h2>
+            <p class="subtitle">Chaque commande est automatiquement créditée et envoyée sur votre compte FaucetPay dès approbation client ou après 24h.</p>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Commande</th>
+                            <th>Produit</th>
+                            <th>Montant Brut</th>
+                            <th>Gain Net</th>
+                            <th>Statut</th>
+                            <th>Réf. FaucetPay</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="7" style="color:var(--muted);">Aucune commande enregistrée pour le moment.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLET 4 : PROFIL VENDEUR -->
+    <div id="tab-profile" class="tab-panel">
+        <div class="card">
+            <h2>Paramètres de votre compte vendeur</h2>
+            <p class="subtitle">Identifiez-vous avec votre email pour charger vos produits existants ou mettre à jour votre adresse de réception FaucetPay.</p>
+
+            <form id="vendorForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nom de votre marque / boutique *</label>
+                        <input type="text" id="shop_name" placeholder="Ex: Studio RK" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Votre Email de connexion *</label>
+                        <input type="email" id="email" placeholder="vendeur@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Pays *</label>
+                        <select id="country_code" required>
+                            <option value="CI">Côte d'Ivoire</option>
+                            <option value="SN">Sénégal</option>
+                            <option value="CM">Cameroun</option>
+                            <option value="BJ">Bénin</option>
+                            <option value="TG">Togo</option>
+                            <option value="ML">Mali</option>
+                            <option value="BF">Burkina Faso</option>
+                            <option value="NG">Nigeria</option>
+                            <option value="GH">Ghana</option>
+                            <option value="KE">Kenya</option>
+                            <option value="CD">RD Congo</option>
+                            <option value="MA">Maroc</option>
+                            <option value="ZA">Afrique du Sud</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Email FaucetPay (réception automatique des gains) *</label>
+                        <input type="email" id="faucetpay_email" placeholder="compte-faucetpay@email.com" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Enregistrer / Charger mon espace vendeur</button>
+            </form>
+            <div id="vendorAlert" class="alert"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODALE D'ÉDITION DE PRODUIT -->
+<div id="editModal" class="modal-backdrop">
+    <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 style="margin:0;">Modifier le produit</h2>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditModal()">Fermer</button>
+        </div>
+        <form id="editProductForm">
+            <input type="hidden" id="edit_id">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Titre du produit *</label>
+                    <input type="text" id="edit_title" required>
+                </div>
+                <div class="form-group">
+                    <label>Statut sur la boutique</label>
+                    <select id="edit_status">
+                        <option value="ACTIVE">Actif (En vente)</option>
+                        <option value="DRAFT">Brouillon (Masqué)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <input type="text" id="edit_category">
+                </div>
+                <div class="form-group">
+                    <label>Prix de vente *</label>
+                    <input type="number" step="0.01" id="edit_price" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description *</label>
+                <textarea id="edit_description" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Lien du fichier numérique *</label>
+                <input type="url" id="edit_file_url" required>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Image 1 (URL)</label>
+                    <input type="url" class="edit-img">
+                </div>
+                <div class="form-group">
+                    <label>Image 2 (URL)</label>
+                    <input type="url" class="edit-img">
+                </div>
+                <div class="form-group">
+                    <label>Image 3 (URL)</label>
+                    <input type="url" class="edit-img">
+                </div>
+                <div class="form-group">
+                    <label>Image 4 (URL)</label>
+                    <input type="url" class="edit-img">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Vidéo (1 max — URL YouTube ou MP4)</label>
+                <input type="url" id="edit_video_url">
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Annuler</button>
+                <button type="submit" class="btn">Enregistrer les modifications</button>
+            </div>
+        </form>
+        <div id="editAlert" class="alert"></div>
+    </div>
+</div>
+
+<script>
+    let currentVendorId = localStorage.getItem('jngoda_vendor_id') || '';
+    let dashboardCache = null;
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Aperçu instantané des 4 images lors de la création
+    document.querySelectorAll('.create-img').forEach(input => {
+        input.addEventListener('input', () => {
+            const preview = document.getElementById('createPreview');
+            preview.innerHTML = '';
+            document.querySelectorAll('.create-img').forEach(el => {
+                const val = el.value.trim();
+                if (val.startsWith('http')) {
+                    const img = document.createElement('img');
+                    img.src = val;
+                    preview.appendChild(img);
+                }
+            });
+        });
+    });
+
+    async function loadDashboard() {
+        if (!currentVendorId) {
+            switchTab('tab-profile');
+            return;
+        }
+        try {
+            const res = await fetch(`/api/vendors/${currentVendorId}/dashboard`);
+            if (!res.ok) {
+                localStorage.removeItem('jngoda_vendor_id');
+                currentVendorId = '';
+                switchTab('tab-profile');
+                return;
+            }
+            const data = await res.json();
+            dashboardCache = data;
+
+            // Remplir le profil
+            document.getElementById('shop_name').value = data.vendor.shop_name || '';
+            document.getElementById('email').value = data.vendor.email || '';
+            document.getElementById('country_code').value = data.vendor.country_code || 'CI';
+            document.getElementById('faucetpay_email').value = data.vendor.faucetpay_email || '';
+            document.getElementById('headerVendorBadge').textContent = `${data.vendor.shop_name} (ID #${data.vendor.id})`;
+
+            // Statistiques
+            document.getElementById('statNetRevenue').textContent = `${data.stats.net_revenue} $`;
+            document.getElementById('statBalance').textContent = `${data.stats.available_balance} $`;
+            document.getElementById('statEscrow').textContent = `${data.stats.escrow_pending_amount} $`;
+            document.getElementById('statEscrowCount').textContent = `${data.stats.escrow_pending_count} commande(s) en validation`;
+            document.getElementById('statPaidFaucetPay').textContent = `${data.stats.total_paid_faucetpay} $`;
+            document.getElementById('statProducts').textContent = `${data.stats.active_products} / ${data.stats.total_products}`;
+            document.getElementById('statOrdersCount').textContent = `${data.stats.total_orders} vente(s) enregistrée(s)`;
+
+            renderProducts(data.products);
+            renderOrders(data.orders);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function renderProducts(products) {
+        const container = document.getElementById('productsContainer');
+        if (!products || products.length === 0) {
+            container.innerHTML = `<p style="color:var(--muted);">Vous n'avez pas encore publié de produit. Cliquez sur <strong>+ Nouveau produit</strong> pour commencer.</p>`;
+            return;
+        }
+
+        container.innerHTML = products.map(p => {
+            const cover = p.images && p.images[0] ? `<img class="product-thumb" src="${p.images[0]}" alt="${p.title}">` : `<div class="product-thumb">Aucun visuel</div>`;
+            const badgeClass = p.status === 'ACTIVE' ? 'badge-active' : 'badge-draft';
+            const badgeLabel = p.status === 'ACTIVE' ? 'En ligne' : 'Brouillon';
+            const mediaCount = `${(p.images || []).length} img${p.video_url ? ' + 1 vidéo' : ''}`;
+
+            return `
+                <div class="product-card">
+                    ${cover}
+                    <div class="product-body">
+                        <div class="product-top">
+                            <h3 class="product-title">${p.title}</h3>
+                            <span class="badge ${badgeClass}">${badgeLabel}</span>
+                        </div>
+                        <div class="product-meta">
+                            <strong>${Number(p.price).toFixed(2)} $</strong> &bull; ${p.sales_count} vente(s) &bull; ${mediaCount}
+                        </div>
+                        <div class="promo-box">
+                            <span class="promo-url" title="${p.promo_url}">${p.promo_url}</span>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyPromoLink('${p.promo_url}', this)">Copier lien</button>
+                        </div>
+                        <div class="product-actions">
+                            <a href="${p.promo_url}" target="_blank" class="btn btn-secondary btn-sm">Voir</a>
+                            <button type="button" class="btn btn-accent btn-sm" onclick="openEditModal(${p.id})">Modifier</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderOrders(orders) {
+        const tbody = document.getElementById('ordersTableBody');
+        if (!orders || orders.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Aucune commande enregistrée pour le moment.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = orders.map(o => `
+            <tr>
+                <td>#${o.shopify_order_id}</td>
+                <td>${o.product_title || 'Produit'}</td>
+                <td>${Number(o.gross_amount).toFixed(2)} $</td>
+                <td><strong>${Number(o.net_payout_amount).toFixed(2)} $</strong></td>
+                <td><span class="badge ${o.status === 'PAID_FAUCETPAY' ? 'badge-active' : 'badge-draft'}">${o.status}</span></td>
+                <td>${o.payout_reference || '—'}</td>
+                <td>${new Date(o.created_at).toLocaleDateString('fr-FR')}</td>
+            </tr>
+        `).join('');
+    }
+
+    function copyPromoLink(url, btn) {
+        navigator.clipboard.writeText(url);
+        const old = btn.textContent;
+        btn.textContent = 'Copié !';
+        setTimeout(() => { btn.textContent = old; }, 1800);
+    }
+
+    function openEditModal(productId) {
+        if (!dashboardCache) return;
+        const p = dashboardCache.products.find(item => item.id === productId);
+        if (!p) return;
+
+        document.getElementById('edit_id').value = p.id;
+        document.getElementById('edit_title').value = p.title;
+        document.getElementById('edit_status').value = p.status || 'ACTIVE';
+        document.getElementById('edit_category').value = p.category || '';
+        document.getElementById('edit_price').value = p.price;
+        document.getElementById('edit_description').value = p.description || '';
+        document.getElementById('edit_file_url').value = p.file_url || '';
+        document.getElementById('edit_video_url').value = p.video_url || '';
+
+        const imgInputs = document.querySelectorAll('.edit-img');
+        imgInputs.forEach((inp, idx) => {
+            inp.value = (p.images && p.images[idx]) ? p.images[idx] : '';
+        });
+
+        document.getElementById('editAlert').style.display = 'none';
+        document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.remove('open');
+    }
+
+    // Sauvegarde Profil Vendeur
+    document.getElementById('vendorForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('vendorAlert');
+        const fpEmail = document.getElementById('faucetpay_email').value.trim();
+
+        const res = await fetch('/api/vendors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
                 shop_name: document.getElementById('shop_name').value,
                 email: document.getElementById('email').value,
                 country_code: document.getElementById('country_code').value,
-                payment_method: 'FAUCETPAY',
                 faucetpay_email: fpEmail,
                 payout_account: fpEmail
-            };
-
-            const res = await fetch('/api/vendors', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            alertBox.style.display = 'block';
-            if (res.ok) {
-                alertBox.className = 'alert success';
-                alertBox.innerHTML = `Profil enregistré. Votre <b>ID Vendeur est : ${data.vendor.id}</b> | Solde : <b>${data.vendor.balance || 0}</b> | FaucetPay : <b>${data.vendor.faucetpay_email}</b>.`;
-                document.getElementById('vendor_id').value = data.vendor.id;
-            } else {
-                alertBox.className = 'alert error';
-                alertBox.textContent = 'Erreur : ' + data.error;
-            }
+            })
         });
-
-        document.getElementById('productForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const alertBox = document.getElementById('productAlert');
-            const payload = {
-                vendor_id: document.getElementById('vendor_id').value,
-                title: document.getElementById('title').value,
-                price: document.getElementById('price').value,
-                file_url: document.getElementById('file_url').value
-            };
-
-            alertBox.style.display = 'block';
+        const data = await res.json();
+        alertBox.style.display = 'block';
+        if (res.ok) {
+            currentVendorId = String(data.vendor.id);
+            localStorage.setItem('jngoda_vendor_id', currentVendorId);
             alertBox.className = 'alert success';
-            alertBox.textContent = 'Publication en cours sur Shopify...';
+            alertBox.textContent = `Profil connecté (ID Vendeur #${data.vendor.id}). Chargement de votre espace...`;
+            await loadDashboard();
+            switchTab('tab-products');
+        } else {
+            alertBox.className = 'alert error';
+            alertBox.textContent = 'Erreur : ' + data.error;
+        }
+    });
 
-            const res = await fetch('/api/products', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (res.ok) {
-                alertBox.className = 'alert success';
-                alertBox.innerHTML = `Produit publié sur Shopify (ID Shopify : ${data.product.shopify_product_id}).`;
-                document.getElementById('productForm').reset();
-            } else {
-                alertBox.className = 'alert error';
-                alertBox.textContent = 'Erreur : ' + data.error;
-            }
+    // Création Produit
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('productAlert');
+        if (!currentVendorId) {
+            alertBox.style.display = 'block';
+            alertBox.className = 'alert error';
+            alertBox.textContent = 'Veuillez d’abord enregistrer votre profil vendeur.';
+            switchTab('tab-profile');
+            return;
+        }
+
+        const images = Array.from(document.querySelectorAll('.create-img'))
+            .map(i => i.value.trim())
+            .filter(Boolean)
+            .slice(0, 4);
+
+        alertBox.style.display = 'block';
+        alertBox.className = 'alert success';
+        alertBox.textContent = 'Publication du produit et synchronisation des médias sur Shopify...';
+
+        const res = await fetch('/api/products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                vendor_id: currentVendorId,
+                title: document.getElementById('title').value,
+                category: document.getElementById('category').value,
+                description: document.getElementById('description').value,
+                price: document.getElementById('price').value,
+                file_url: document.getElementById('file_url').value,
+                images,
+                video_url: document.getElementById('video_url').value
+            })
         });
-    </script>
+        const data = await res.json();
+        if (res.ok) {
+            alertBox.className = 'alert success';
+            alertBox.innerHTML = `Produit publié avec succès ! Lien de promotion : <a href="${data.product.promo_url}" target="_blank">${data.product.promo_url}</a>`;
+            document.getElementById('productForm').reset();
+            document.getElementById('createPreview').innerHTML = '';
+            await loadDashboard();
+            switchTab('tab-products');
+        } else {
+            alertBox.className = 'alert error';
+            alertBox.textContent = 'Erreur : ' + data.error;
+        }
+    });
+
+    // Édition Produit
+    document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('editAlert');
+        const productId = document.getElementById('edit_id').value;
+        const images = Array.from(document.querySelectorAll('.edit-img'))
+            .map(i => i.value.trim())
+            .filter(Boolean)
+            .slice(0, 4);
+
+        alertBox.style.display = 'block';
+        alertBox.className = 'alert success';
+        alertBox.textContent = 'Mise à jour sur Shopify et dans votre catalogue...';
+
+        const res = await fetch(`/api/products/${productId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                vendor_id: currentVendorId,
+                title: document.getElementById('edit_title').value,
+                status: document.getElementById('edit_status').value,
+                category: document.getElementById('edit_category').value,
+                price: document.getElementById('edit_price').value,
+                description: document.getElementById('edit_description').value,
+                file_url: document.getElementById('edit_file_url').value,
+                images,
+                video_url: document.getElementById('edit_video_url').value
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            closeEditModal();
+            await loadDashboard();
+        } else {
+            alertBox.className = 'alert error';
+            alertBox.textContent = 'Erreur : ' + data.error;
+        }
+    });
+
+    loadDashboard();
+</script>
 </body>
 </html>

@@ -9,6 +9,7 @@ const app = express();
 app.use(cors());
 
 app.use(express.json({
+    limit: '10mb',
     verify: (req, res, buf) => {
         req.rawBody = buf;
     }
@@ -21,6 +22,7 @@ const pool = new Pool({
 });
 
 const PAYOUT_CURRENCY = 'TRX';
+const PUBLIC_STORE_URL = (process.env.PUBLIC_STORE_URL || 'https://jngoda.com').replace(/\/$/, '');
 
 const AFRICAN_COUNTRIES = [
     'DZ','AO','BJ','BW','BF','BI','CV','CM','CF','TD','KM','CG','CD','CI','DJ',
@@ -65,13 +67,26 @@ async function initDatabase() {
                 id SERIAL PRIMARY KEY,
                 vendor_id INTEGER REFERENCES vendors(id) ON DELETE CASCADE,
                 title VARCHAR(255) NOT NULL,
+                description TEXT DEFAULT '',
+                category VARCHAR(100) DEFAULT 'Produit Numerique',
                 price NUMERIC(12,2) NOT NULL,
                 file_url TEXT NOT NULL,
+                images JSONB DEFAULT '[]'::jsonb,
+                video_url TEXT DEFAULT '',
                 shopify_product_id VARCHAR(100),
                 shopify_variant_id VARCHAR(100),
+                shopify_handle VARCHAR(255),
                 status VARCHAR(30) DEFAULT 'ACTIVE',
-                created_at TIMESTAMP DEFAULT NOW()
+                created_at TIMESTAMP DEFAULT NOW(),
+                updated_at TIMESTAMP DEFAULT NOW()
             );
+
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(100) DEFAULT 'Produit Numerique';
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb;
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT DEFAULT '';
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS shopify_handle VARCHAR(255);
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
 
             CREATE TABLE IF NOT EXISTS escrow_orders (
                 id SERIAL PRIMARY KEY,
@@ -170,14 +185,108 @@ async function getShopifyToken() {
     }
 }
 
-// Convertit un montant en unité FaucetPay (1 TRX = 100,000,000)
+async function shopifyRequest(method, endpoint, data = null) {
+    const shop = process.env.SHOPIFY_STORE_DOMAIN;
+    let token = await getShopifyToken();
+    if (!token) {
+        throw new Error('Boutique Shopify non connectée. Ouvrez /auth d’abord.');
+    }
+
+    const url = `https://${shop}/admin/api/2026-10/${endpoint}`;
+
+    try {
+        return await axios({
+            method,
+            url,
+            data,
+            headers: {
+                'X-Shopify-Access-Token': token,
+                'Content-Type': 'application/json'
+            }
+        });
+    } catch (apiErr) {
+        if (apiErr.response?.status === 401 || JSON.stringify(apiErr.response?.data || '').includes('Non-expiring')) {
+            const rowRes = await pool.query(
+                'SELECT refresh_token FROM shop_settings WHERE shop_domain = $1',
+                [shop]
+            );
+            token = await refreshShopifyToken(shop, rowRes.rows[0]?.refresh_token);
+            if (!token) {
+                token = await requestClientCredentialsToken(shop);
+            }
+            if (token) {
+                return await axios({
+                    method,
+                    url,
+                    data,
+                    headers: {
+                        'X-Shopify-Access-Token': token,
+                        'Content-Type': 'application/json'
+                    }
+                });
+            }
+        }
+        throw apiErr;
+    }
+}
+
+function buildProductHtml(description, shopName, videoUrl) {
+    const safeDesc = (description || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>');
+
+    let videoBlock = '';
+    const cleanVideo = (videoUrl || '').trim();
+    if (cleanVideo) {
+        if (cleanVideo.includes('youtube.com/watch?v=')) {
+            const videoId = cleanVideo.split('v=')[1]?.split('&')[0];
+            if (videoId) {
+                videoBlock = `<div style="margin:18px 0;"><iframe width="100%" height="360" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe></div>`;
+            }
+        } else if (cleanVideo.includes('youtu.be/')) {
+            const videoId = cleanVideo.split('youtu.be/')[1]?.split('?')[0];
+            if (videoId) {
+                videoBlock = `<div style="margin:18px 0;"><iframe width="100%" height="360" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe></div>`;
+            }
+        } else {
+            videoBlock = `<div style="margin:18px 0;"><video controls playsinline style="width:100%;max-height:420px;border-radius:8px;" src="${cleanVideo}"></video></div>`;
+        }
+    }
+
+    return `
+        <div>
+            <p>${safeDesc || 'Produit numérique téléchargeable immédiatement après commande.'}</p>
+            ${videoBlock}
+            <p style="margin-top:16px;padding:10px;background:#f3f4f6;border-radius:6px;">
+                <strong>Créateur :</strong> ${shopName} &bull; <strong>Protection acheteur 24h incluse</strong>
+            </p>
+        </div>
+    `;
+}
+
+function sanitizeMediaInputs(imagesInput, videoInput) {
+    const rawImages = Array.isArray(imagesInput) ? imagesInput : [];
+    const cleanImages = rawImages
+        .map(u => String(u || '').trim())
+        .filter(u => u.startsWith('http://') || u.startsWith('https://'))
+        .slice(0, 4);
+
+    const cleanVideo = String(videoInput || '').trim();
+    if (cleanVideo && !cleanVideo.startsWith('http://') && !cleanVideo.startsWith('https://')) {
+        throw new Error('Le lien de la vidéo doit commencer par http:// ou https://');
+    }
+
+    return { cleanImages, cleanVideo };
+}
+
 function toFaucetPayAmount(amount) {
     const num = Number(amount);
     const scaled = Math.round(num * 100000000);
     return Math.max(1, scaled);
 }
 
-// Envoi automatique en TRX sur FaucetPay
 async function sendFaucetPayPayout(order, vendor) {
     const recipient = (vendor.faucetpay_email || vendor.payout_account || '').trim();
     const fpAmount = toFaucetPayAmount(order.net_payout_amount);
@@ -203,7 +312,6 @@ async function sendFaucetPayPayout(order, vendor) {
     throw new Error(response.data?.message || 'Échec du transfert FaucetPay');
 }
 
-// Approuve une commande (clic client ou auto 24h), crédite le solde vendeur et envoie automatiquement sur FaucetPay en TRX
 async function approveAndPayOrder(orderId, autoApproved = false) {
     const client = await pool.connect();
     try {
@@ -231,7 +339,6 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
 
         const netAmount = Number(order.net_payout_amount);
 
-        // 1. Créditer la somme dans le solde du vendeur
         await client.query(
             'UPDATE vendors SET balance = COALESCE(balance, 0) + $1 WHERE id = $2',
             [netAmount, order.vendor_id]
@@ -246,7 +353,6 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
 
         await client.query('COMMIT');
 
-        // 2. Envoyer automatiquement vers FaucetPay en TRX et débiter le solde une fois confirmé
         try {
             const payoutRef = await sendFaucetPayPayout(order, order);
 
@@ -282,6 +388,7 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
     }
 }
 
+// Authentification OAuth Shopify
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
@@ -311,6 +418,7 @@ app.get('/auth/callback', async (req, res) => {
     }
 });
 
+// Enregistrer ou récupérer un vendeur
 app.post('/api/vendors', async (req, res) => {
     try {
         const { email, shop_name, country_code, payout_account, faucetpay_email } = req.body;
@@ -336,7 +444,7 @@ app.post('/api/vendors', async (req, res) => {
                 faucetpay_email = EXCLUDED.faucetpay_email,
                 currency = 'TRX'
              RETURNING *`,
-            [email, shop_name, code, fpEmail]
+            [email.trim().toLowerCase(), shop_name.trim(), code, fpEmail]
         );
 
         res.json({ vendor: result.rows[0] });
@@ -345,80 +453,222 @@ app.post('/api/vendors', async (req, res) => {
     }
 });
 
-app.post('/api/products', async (req, res) => {
+// Statistiques personnelles complètes, produits et commandes du vendeur
+app.get('/api/vendors/:id/dashboard', async (req, res) => {
     try {
-        const { vendor_id, title, price, file_url } = req.body;
-        let token = await getShopifyToken();
-        if (!token) {
-            return res.status(401).json({ error: 'Boutique Shopify non connectee. Ouvrez /auth d abord.' });
-        }
-
-        const vendorRes = await pool.query('SELECT * FROM vendors WHERE id = $1', [vendor_id]);
+        const vendorId = Number(req.params.id);
+        const vendorRes = await pool.query('SELECT * FROM vendors WHERE id = $1', [vendorId]);
         if (vendorRes.rows.length === 0) {
-            return res.status(404).json({ error: 'Vendeur introuvable. Creez votre profil d abord.' });
+            return res.status(404).json({ error: 'Vendeur introuvable.' });
         }
         const vendor = vendorRes.rows[0];
 
-        const shopifyUrl = `https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/api/2026-10/products.json`;
+        const productsRes = await pool.query(
+            `SELECT p.*,
+                    COUNT(e.id)::int AS sales_count,
+                    COALESCE(SUM(e.net_payout_amount), 0)::numeric(12,2) AS total_earned
+             FROM products p
+             LEFT JOIN escrow_orders e ON e.product_id = p.id
+             WHERE p.vendor_id = $1
+             GROUP BY p.id
+             ORDER BY p.created_at DESC`,
+            [vendorId]
+        );
+
+        const ordersRes = await pool.query(
+            `SELECT e.*, p.title AS product_title
+             FROM escrow_orders e
+             LEFT JOIN products p ON e.product_id = p.id
+             WHERE e.vendor_id = $1
+             ORDER BY e.created_at DESC
+             LIMIT 30`,
+            [vendorId]
+        );
+
+        const statsRes = await pool.query(
+            `SELECT
+                COUNT(*)::int AS total_orders,
+                COALESCE(SUM(gross_amount), 0)::numeric(12,2) AS gross_revenue,
+                COALESCE(SUM(net_payout_amount), 0)::numeric(12,2) AS net_revenue,
+                COALESCE(SUM(CASE WHEN status = 'PENDING_VALIDATION' THEN net_payout_amount ELSE 0 END), 0)::numeric(12,2) AS escrow_pending_amount,
+                COUNT(CASE WHEN status = 'PENDING_VALIDATION' THEN 1 END)::int AS escrow_pending_count,
+                COALESCE(SUM(CASE WHEN status = 'PAID_FAUCETPAY' THEN net_payout_amount ELSE 0 END), 0)::numeric(12,2) AS total_paid_faucetpay
+             FROM escrow_orders
+             WHERE vendor_id = $1`,
+            [vendorId]
+        );
+
+        const products = productsRes.rows.map(p => ({
+            ...p,
+            images: Array.isArray(p.images) ? p.images : [],
+            promo_url: p.shopify_handle
+                ? `${PUBLIC_STORE_URL}/products/${p.shopify_handle}`
+                : `${PUBLIC_STORE_URL}/collections/all`
+        }));
+
+        res.json({
+            vendor,
+            store_url: PUBLIC_STORE_URL,
+            stats: {
+                ...statsRes.rows[0],
+                active_products: products.filter(p => p.status === 'ACTIVE').length,
+                total_products: products.length,
+                available_balance: Number(vendor.balance || 0).toFixed(2)
+            },
+            products,
+            orders: ordersRes.rows
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Créer un produit numérique avec description, jusqu'à 4 images et 1 vidéo
+app.post('/api/products', async (req, res) => {
+    try {
+        const { vendor_id, title, description, category, price, file_url, images, video_url } = req.body;
+
+        const vendorRes = await pool.query('SELECT * FROM vendors WHERE id = $1', [vendor_id]);
+        if (vendorRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Vendeur introuvable. Créez votre profil d’abord.' });
+        }
+        const vendor = vendorRes.rows[0];
+
+        const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
+
         const payload = {
             product: {
-                title: title,
-                body_html: `<p>Produit numerique vendu par <strong>${vendor.shop_name}</strong>. Protection acheteur 24h incluse.</p>`,
+                title: String(title).trim(),
+                body_html: buildProductHtml(description, vendor.shop_name, cleanVideo),
                 vendor: vendor.shop_name,
-                product_type: 'Produit Numerique',
+                product_type: (category || 'Produit Numerique').trim(),
+                status: 'active',
+                images: cleanImages.map(src => ({ src })),
                 variants: [{ price: String(price), requires_shipping: false, taxable: false }]
             }
         };
 
-        let shopifyResponse;
-        try {
-            shopifyResponse = await axios.post(shopifyUrl, payload, {
-                headers: {
-                    'X-Shopify-Access-Token': token,
-                    'Content-Type': 'application/json'
-                }
-            });
-        } catch (apiErr) {
-            if (apiErr.response?.status === 401 || JSON.stringify(apiErr.response?.data || '').includes('Non-expiring')) {
-                const rowRes = await pool.query(
-                    'SELECT refresh_token FROM shop_settings WHERE shop_domain = $1',
-                    [process.env.SHOPIFY_STORE_DOMAIN]
-                );
-                token = await refreshShopifyToken(process.env.SHOPIFY_STORE_DOMAIN, rowRes.rows[0]?.refresh_token);
-                if (!token) {
-                    token = await requestClientCredentialsToken(process.env.SHOPIFY_STORE_DOMAIN);
-                }
-                if (token) {
-                    shopifyResponse = await axios.post(shopifyUrl, payload, {
-                        headers: {
-                            'X-Shopify-Access-Token': token,
-                            'Content-Type': 'application/json'
-                        }
-                    });
-                } else {
-                    throw apiErr;
-                }
-            } else {
-                throw apiErr;
-            }
-        }
-
+        const shopifyResponse = await shopifyRequest('POST', 'products.json', payload);
         const createdProduct = shopifyResponse.data.product;
         const variantId = createdProduct.variants[0].id;
+        const handle = createdProduct.handle || '';
 
         const dbProduct = await pool.query(
-            `INSERT INTO products (vendor_id, title, price, file_url, shopify_product_id, shopify_variant_id)
-             VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-            [vendor_id, title, price, file_url, String(createdProduct.id), String(variantId)]
+            `INSERT INTO products
+             (vendor_id, title, description, category, price, file_url, images, video_url, shopify_product_id, shopify_variant_id, shopify_handle, status)
+             VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, 'ACTIVE')
+             RETURNING *`,
+            [
+                vendor_id,
+                String(title).trim(),
+                String(description || '').trim(),
+                (category || 'Produit Numerique').trim(),
+                price,
+                String(file_url).trim(),
+                JSON.stringify(cleanImages),
+                cleanVideo,
+                String(createdProduct.id),
+                String(variantId),
+                handle
+            ]
         );
 
-        res.json({ product: dbProduct.rows[0] });
+        const product = dbProduct.rows[0];
+        product.promo_url = handle ? `${PUBLIC_STORE_URL}/products/${handle}` : PUBLIC_STORE_URL;
+
+        res.json({ product });
     } catch (err) {
-        console.error('Erreur Shopify :', err.response?.data || err.message);
+        console.error('Erreur création produit Shopify :', err.response?.data || err.message);
         res.status(500).json({ error: 'Impossible de publier sur Shopify : ' + JSON.stringify(err.response?.data?.errors || err.response?.data || err.message) });
     }
 });
 
+// Éditer un produit existant du vendeur (PostgreSQL + Shopify)
+app.put('/api/products/:id', async (req, res) => {
+    try {
+        const productId = Number(req.params.id);
+        const { vendor_id, title, description, category, price, file_url, images, video_url, status } = req.body;
+
+        const existingRes = await pool.query(
+            `SELECT p.*, v.shop_name FROM products p
+             JOIN vendors v ON p.vendor_id = v.id
+             WHERE p.id = $1 AND p.vendor_id = $2`,
+            [productId, Number(vendor_id)]
+        );
+
+        if (existingRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Produit introuvable ou non autorisé pour ce vendeur.' });
+        }
+
+        const existing = existingRes.rows[0];
+        const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
+        const nextStatus = status === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
+
+        let updatedHandle = existing.shopify_handle;
+
+        if (existing.shopify_product_id) {
+            const updatePayload = {
+                product: {
+                    id: Number(existing.shopify_product_id),
+                    title: String(title).trim(),
+                    body_html: buildProductHtml(description, existing.shop_name, cleanVideo),
+                    product_type: (category || existing.category || 'Produit Numerique').trim(),
+                    status: nextStatus === 'ACTIVE' ? 'active' : 'draft',
+                    images: cleanImages.map(src => ({ src })),
+                    variants: [
+                        {
+                            id: existing.shopify_variant_id ? Number(existing.shopify_variant_id) : undefined,
+                            price: String(price),
+                            requires_shipping: false,
+                            taxable: false
+                        }
+                    ]
+                }
+            };
+
+            const shopifyRes = await shopifyRequest('PUT', `products/${existing.shopify_product_id}.json`, updatePayload);
+            updatedHandle = shopifyRes.data?.product?.handle || updatedHandle;
+        }
+
+        const updatedRes = await pool.query(
+            `UPDATE products
+             SET title = $1,
+                 description = $2,
+                 category = $3,
+                 price = $4,
+                 file_url = $5,
+                 images = $6::jsonb,
+                 video_url = $7,
+                 status = $8,
+                 shopify_handle = $9,
+                 updated_at = NOW()
+             WHERE id = $10
+             RETURNING *`,
+            [
+                String(title).trim(),
+                String(description || '').trim(),
+                (category || 'Produit Numerique').trim(),
+                price,
+                String(file_url).trim(),
+                JSON.stringify(cleanImages),
+                cleanVideo,
+                nextStatus,
+                updatedHandle,
+                productId
+            ]
+        );
+
+        const updatedProduct = updatedRes.rows[0];
+        updatedProduct.promo_url = updatedHandle ? `${PUBLIC_STORE_URL}/products/${updatedHandle}` : PUBLIC_STORE_URL;
+
+        res.json({ product: updatedProduct });
+    } catch (err) {
+        console.error('Erreur mise à jour produit :', err.response?.data || err.message);
+        res.status(500).json({ error: 'Impossible de modifier le produit : ' + JSON.stringify(err.response?.data?.errors || err.response?.data || err.message) });
+    }
+});
+
+// Vérification HMAC des webhooks Shopify
 function verifyShopifyWebhook(req) {
     const hmacHeader = req.get('X-Shopify-Hmac-Sha256');
     if (!hmacHeader || !process.env.SHOPIFY_CLIENT_SECRET || !req.rawBody) return false;
@@ -477,11 +727,11 @@ app.post('/webhooks/orders-paid', async (req, res) => {
     }
 });
 
-// Page client : consulter le produit et cliquer sur "Approuver la commande"
+// Page client : voir le produit et cliquer sur "Approuver la commande"
 app.get('/download/:token', async (req, res) => {
     try {
         const resOrder = await pool.query(
-            `SELECT e.*, p.title, p.file_url, v.shop_name
+            `SELECT e.*, p.title, p.description, p.file_url, p.images, p.video_url, v.shop_name
              FROM escrow_orders e
              JOIN products p ON e.product_id = p.id
              JOIN vendors v ON e.vendor_id = v.id
@@ -495,6 +745,7 @@ app.get('/download/:token', async (req, res) => {
 
         const order = resOrder.rows[0];
         const isApprovedOrPaid = order.status !== 'PENDING_VALIDATION';
+        const coverImg = Array.isArray(order.images) && order.images[0] ? order.images[0] : '';
 
         res.send(`
             <!DOCTYPE html>
@@ -502,27 +753,29 @@ app.get('/download/:token', async (req, res) => {
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>Produit & Approbation - ${order.title}</title>
+                <title>Votre commande - ${order.title}</title>
                 <style>
-                    body { font-family: system-ui, sans-serif; background: #f4f6f9; padding: 30px; color: #1f2937; }
-                    .card { max-width: 580px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-                    .btn { display: inline-block; padding: 12px 20px; background: #059669; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; border: none; cursor: pointer; font-size: 1rem; margin-top: 12px; }
+                    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; padding: 24px; color: #0f172a; }
+                    .card { max-width: 620px; margin: 0 auto; background: white; padding: 32px; border-radius: 16px; box-shadow: 0 10px 25px rgba(15,23,42,0.08); }
+                    .cover { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 18px; }
+                    .btn { display: inline-block; padding: 13px 22px; background: #059669; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: 1rem; margin-top: 12px; }
                     .btn-blue { background: #2563eb; }
-                    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; background: #fef3c7; color: #92400e; }
+                    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: #fef3c7; color: #92400e; }
                     .badge-ok { background: #d1fae5; color: #065f46; }
                 </style>
             </head>
             <body>
                 <div class="card">
-                    <h1>Votre produit numérique est prêt</h1>
-                    <p><strong>Produit :</strong> ${order.title}</p>
-                    <p><strong>Vendeur :</strong> ${order.shop_name}</p>
+                    ${coverImg ? `<img class="cover" src="${coverImg}" alt="${order.title}">` : ''}
+                    <h1 style="margin-top:0;">${order.title}</h1>
+                    <p style="color:#475569;">Vendu par <strong>${order.shop_name}</strong></p>
+                    <p>${order.description || ''}</p>
                     <p><strong>Statut :</strong> <span class="badge ${isApprovedOrPaid ? 'badge-ok' : ''}">${order.status}</span></p>
-                    <a class="btn" href="${order.file_url}" target="_blank">Voir / Télécharger le produit</a>
-                    <hr style="margin: 24px 0; border: 0; border-top: 1px solid #e5e7eb;">
+                    <a class="btn" href="${order.file_url}" target="_blank">Accéder / Télécharger le produit</a>
+                    <hr style="margin: 26px 0; border: 0; border-top: 1px solid #e2e8f0;">
                     ${isApprovedOrPaid
-                        ? `<p>Commande approuvée. Le montant est crédité au vendeur et envoyé automatiquement sur FaucetPay${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
-                        : `<p>Consultez le produit ci-dessus. En cliquant sur <strong>Approuver la commande</strong>, la somme est ajoutée au solde du vendeur et envoyée automatiquement sur FaucetPay. Sans action de votre part, la commande sera approuvée automatiquement après 24h.</p>
+                        ? `<p style="color:#065f46;font-weight:500;">Commande approuvée. Le montant a été crédité au vendeur et envoyé automatiquement sur FaucetPay${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
+                        : `<p style="color:#334155;">Vérifiez votre produit ci-dessus. En cliquant sur <strong>Approuver la commande</strong>, le paiement est immédiatement ajouté au solde du créateur et transféré sur FaucetPay. Sans action de votre part, la commande sera approuvée automatiquement après 24h.</p>
                            <form method="POST" action="/download/${order.download_token}/confirm">
                                <button type="submit" class="btn btn-blue">Approuver la commande</button>
                            </form>`
@@ -536,7 +789,6 @@ app.get('/download/:token', async (req, res) => {
     }
 });
 
-// Clic client sur "Approuver la commande" -> solde vendeur + envoi automatique FaucetPay
 app.post('/download/:token/confirm', async (req, res) => {
     try {
         const resOrder = await pool.query(
