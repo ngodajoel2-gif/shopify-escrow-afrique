@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail Vendeur - Marketplace Afrique</title>
+    <title>Portail Vendeur - Produits Numériques</title>
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1f2937; }
         .container { max-width: 650px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
@@ -20,43 +20,36 @@
 </head>
 <body>
     <div class="container">
-        <h1>🌍 Espace Créateur Afrique</h1>
-        <p>Vendez vos produits numériques et recevez vos paiements automatiquement par Mobile Money (après validation client sous 24h).</p>
+        <h1>Espace Créateur</h1>
+        <p>Publiez vos produits numériques. Après chaque commande, le client peut consulter le produit et cliquer sur <strong>Approuver la commande</strong> (ou approbation automatique après 24h) : le montant est crédité sur votre solde et envoyé automatiquement sur votre compte FaucetPay.</p>
 
         <h2>1. Créer / Identifier votre compte vendeur</h2>
         <form id="vendorForm">
             <label>Nom de votre marque / boutique</label>
-            <input type="text" id="shop_name" placeholder="Ex: Académie Digital Dakar" required>
+            <input type="text" id="shop_name" placeholder="Ex: Studio Digital" required>
 
             <label>Votre Email</label>
             <input type="email" id="email" placeholder="vendeur@email.com" required>
 
-            <label>Pays (Afrique uniquement)</label>
+            <label>Pays</label>
             <select id="country_code" required>
-                <option value="CI">Côte d'Ivoire (XOF)</option>
-                <option value="SN">Sénégal (XOF)</option>
-                <option value="CM">Cameroun (XAF)</option>
-                <option value="BJ">Bénin (XOF)</option>
-                <option value="TG">Togo (XOF)</option>
-                <option value="ML">Mali (XOF)</option>
-                <option value="BF">Burkina Faso (XOF)</option>
-                <option value="NG">Nigeria (NGN)</option>
-                <option value="GH">Ghana (GHS)</option>
-                <option value="KE">Kenya (KES)</option>
+                <option value="CI">Côte d'Ivoire</option>
+                <option value="SN">Sénégal</option>
+                <option value="CM">Cameroun</option>
+                <option value="BJ">Bénin</option>
+                <option value="TG">Togo</option>
+                <option value="ML">Mali</option>
+                <option value="BF">Burkina Faso</option>
+                <option value="NG">Nigeria</option>
+                <option value="GH">Ghana</option>
+                <option value="KE">Kenya</option>
+                <option value="CD">RD Congo</option>
+                <option value="MA">Maroc</option>
+                <option value="ZA">Afrique du Sud</option>
             </select>
 
-            <label>Moyen de paiement local</label>
-            <select id="payment_method" required>
-                <option value="WAVE">Wave Mobile Money</option>
-                <option value="ORANGE_MONEY">Orange Money</option>
-                <option value="MTN_MOMO">MTN Mobile Money</option>
-                <option value="MOOV_MONEY">Moov Money</option>
-                <option value="MPESA">M-Pesa</option>
-                <option value="BANK_LOCAL">Virement Bancaire Local</option>
-            </select>
-
-            <label>Numéro Mobile Money (avec indicatif pays, ex: +2250700000000)</label>
-            <input type="text" id="payout_account" placeholder="+225..." required>
+            <label>Email FaucetPay</label>
+            <input type="email" id="faucetpay_email" placeholder="compte-faucetpay@email.com" required>
 
             <button type="submit">Enregistrer mon profil vendeur</button>
         </form>
@@ -70,7 +63,7 @@
             <label>Titre du produit numérique</label>
             <input type="text" id="title" placeholder="Ex: Guide complet E-commerce 2026 (PDF)" required>
 
-            <label>Prix de vente (dans la devise de ta boutique Shopify)</label>
+            <label>Prix de vente</label>
             <input type="number" step="0.01" id="price" placeholder="Ex: 15.00" required>
 
             <label>Lien du fichier numérique (Google Drive, Dropbox, S3...)</label>
@@ -85,12 +78,14 @@
         document.getElementById('vendorForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const alertBox = document.getElementById('vendorAlert');
+            const fpEmail = document.getElementById('faucetpay_email').value.trim();
             const payload = {
                 shop_name: document.getElementById('shop_name').value,
                 email: document.getElementById('email').value,
                 country_code: document.getElementById('country_code').value,
-                payment_method: document.getElementById('payment_method').value,
-                payout_account: document.getElementById('payout_account').value
+                payment_method: 'FAUCETPAY',
+                faucetpay_email: fpEmail,
+                payout_account: fpEmail
             };
 
             const res = await fetch('/api/vendors', {
@@ -102,11 +97,11 @@
             alertBox.style.display = 'block';
             if (res.ok) {
                 alertBox.className = 'alert success';
-                alertBox.innerHTML = `✅ Profil enregistré ! Votre <b>ID Vendeur est : ${data.vendor.id}</b>. Utilisez-le ci-dessous pour publier.`;
+                alertBox.innerHTML = `Profil enregistré. Votre <b>ID Vendeur est : ${data.vendor.id}</b> | Solde : <b>${data.vendor.balance || 0}</b> | FaucetPay : <b>${data.vendor.faucetpay_email}</b>.`;
                 document.getElementById('vendor_id').value = data.vendor.id;
             } else {
                 alertBox.className = 'alert error';
-                alertBox.textContent = '❌ Erreur : ' + data.error;
+                alertBox.textContent = 'Erreur : ' + data.error;
             }
         });
 
@@ -122,7 +117,7 @@
 
             alertBox.style.display = 'block';
             alertBox.className = 'alert success';
-            alertBox.textContent = '⏳ Publication en cours sur Shopify...';
+            alertBox.textContent = 'Publication en cours sur Shopify...';
 
             const res = await fetch('/api/products', {
                 method: 'POST',
@@ -132,11 +127,11 @@
             const data = await res.json();
             if (res.ok) {
                 alertBox.className = 'alert success';
-                alertBox.innerHTML = `🎉 Produit publié sur Shopify ! (ID Shopify : ${data.product.shopify_product_id})`;
+                alertBox.innerHTML = `Produit publié sur Shopify (ID Shopify : ${data.product.shopify_product_id}).`;
                 document.getElementById('productForm').reset();
             } else {
                 alertBox.className = 'alert error';
-                alertBox.textContent = '❌ Erreur : ' + data.error;
+                alertBox.textContent = 'Erreur : ' + data.error;
             }
         });
     </script>

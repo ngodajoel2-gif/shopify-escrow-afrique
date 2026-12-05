@@ -2,17 +2,25 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
+const crypto = require('crypto');
 const { Pool } = require('pg');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+
+app.use(express.json({
+    verify: (req, res, buf) => {
+        req.rawBody = buf;
+    }
+}));
 app.use(express.static('public'));
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false }
 });
+
+const PAYOUT_CURRENCY = 'TRX';
 
 const AFRICAN_COUNTRIES = [
     'DZ','AO','BJ','BW','BF','BI','CV','CM','CF','TD','KM','CG','CD','CI','DJ',
@@ -41,12 +49,17 @@ async function initDatabase() {
                 email VARCHAR(255) UNIQUE NOT NULL,
                 shop_name VARCHAR(255) NOT NULL,
                 country_code VARCHAR(5) NOT NULL,
-                payment_method VARCHAR(50) NOT NULL,
+                payment_method VARCHAR(50) DEFAULT 'FAUCETPAY',
                 payout_account VARCHAR(255) NOT NULL,
-                currency VARCHAR(10) DEFAULT 'XOF',
+                faucetpay_email VARCHAR(255),
+                balance NUMERIC(12,4) DEFAULT 0.0000,
+                currency VARCHAR(10) DEFAULT 'TRX',
                 commission_rate NUMERIC(5,2) DEFAULT 10.00,
                 created_at TIMESTAMP DEFAULT NOW()
             );
+
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS faucetpay_email VARCHAR(255);
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS balance NUMERIC(12,4) DEFAULT 0.0000;
 
             CREATE TABLE IF NOT EXISTS products (
                 id SERIAL PRIMARY KEY,
@@ -66,9 +79,9 @@ async function initDatabase() {
                 product_id INTEGER REFERENCES products(id),
                 vendor_id INTEGER REFERENCES vendors(id),
                 customer_email VARCHAR(255) NOT NULL,
-                gross_amount NUMERIC(12,2) NOT NULL,
-                commission_amount NUMERIC(12,2) NOT NULL,
-                net_payout_amount NUMERIC(12,2) NOT NULL,
+                gross_amount NUMERIC(12,4) NOT NULL,
+                commission_amount NUMERIC(12,4) NOT NULL,
+                net_payout_amount NUMERIC(12,4) NOT NULL,
                 download_token VARCHAR(128) UNIQUE NOT NULL,
                 status VARCHAR(30) DEFAULT 'PENDING_VALIDATION',
                 validation_deadline TIMESTAMP NOT NULL,
@@ -157,6 +170,118 @@ async function getShopifyToken() {
     }
 }
 
+// Convertit un montant en unité FaucetPay (1 TRX = 100,000,000)
+function toFaucetPayAmount(amount) {
+    const num = Number(amount);
+    const scaled = Math.round(num * 100000000);
+    return Math.max(1, scaled);
+}
+
+// Envoi automatique en TRX sur FaucetPay
+async function sendFaucetPayPayout(order, vendor) {
+    const recipient = (vendor.faucetpay_email || vendor.payout_account || '').trim();
+    const fpAmount = toFaucetPayAmount(order.net_payout_amount);
+
+    if (!process.env.FAUCETPAY_API_KEY) {
+        throw new Error('FAUCETPAY_API_KEY manquant dans les variables Railway');
+    }
+
+    const formData = new URLSearchParams();
+    formData.append('api_key', process.env.FAUCETPAY_API_KEY);
+    formData.append('amount', String(fpAmount));
+    formData.append('to', recipient);
+    formData.append('currency', PAYOUT_CURRENCY);
+
+    const response = await axios.post('https://faucetpay.io/api/v1/send', formData.toString(), {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+
+    if (response.data && response.data.status === 200) {
+        return response.data.payout_id || response.data.txid || `FP-TRX-${Date.now()}`;
+    }
+
+    throw new Error(response.data?.message || 'Échec du transfert FaucetPay');
+}
+
+// Approuve une commande (clic client ou auto 24h), crédite le solde vendeur et envoie automatiquement sur FaucetPay en TRX
+async function approveAndPayOrder(orderId, autoApproved = false) {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+
+        const orderRes = await client.query(
+            `SELECT e.*, v.faucetpay_email, v.payout_account, v.balance
+             FROM escrow_orders e
+             JOIN vendors v ON e.vendor_id = v.id
+             WHERE e.id = $1 FOR UPDATE`,
+            [orderId]
+        );
+
+        if (orderRes.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return { ok: false, error: 'Commande introuvable' };
+        }
+
+        const order = orderRes.rows[0];
+
+        if (order.status === 'PAID_FAUCETPAY') {
+            await client.query('COMMIT');
+            return { ok: true, alreadyPaid: true, order };
+        }
+
+        const netAmount = Number(order.net_payout_amount);
+
+        // 1. Créditer la somme dans le solde du vendeur
+        await client.query(
+            'UPDATE vendors SET balance = COALESCE(balance, 0) + $1 WHERE id = $2',
+            [netAmount, order.vendor_id]
+        );
+
+        await client.query(
+            `UPDATE escrow_orders
+             SET status = 'APPROVED_CREDITED', validated_at = COALESCE(validated_at, NOW())
+             WHERE id = $1`,
+            [order.id]
+        );
+
+        await client.query('COMMIT');
+
+        // 2. Envoyer automatiquement vers FaucetPay en TRX et débiter le solde une fois confirmé
+        try {
+            const payoutRef = await sendFaucetPayPayout(order, order);
+
+            await pool.query(
+                `UPDATE escrow_orders
+                 SET status = 'PAID_FAUCETPAY', payout_reference = $1
+                 WHERE id = $2`,
+                [payoutRef, order.id]
+            );
+
+            await pool.query(
+                'UPDATE vendors SET balance = GREATEST(0, COALESCE(balance, 0) - $1) WHERE id = $2',
+                [netAmount, order.vendor_id]
+            );
+
+            console.log(`Commande ${order.shopify_order_id} (${autoApproved ? 'AUTO 24h' : 'MANUEL'}) payée sur FaucetPay en TRX : ${payoutRef}`);
+            return { ok: true, paid: true, payoutRef };
+        } catch (payoutErr) {
+            console.error(`Solde crédité mais envoi FaucetPay en attente pour commande ${order.id} :`, payoutErr.message);
+            await pool.query(
+                `UPDATE escrow_orders
+                 SET status = 'PAYOUT_FAILED', payout_reference = $1
+                 WHERE id = $2`,
+                [payoutErr.message.slice(0, 250), order.id]
+            );
+            return { ok: true, credited: true, payoutError: payoutErr.message };
+        }
+    } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+    } finally {
+        client.release();
+    }
+}
+
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
@@ -188,23 +313,30 @@ app.get('/auth/callback', async (req, res) => {
 
 app.post('/api/vendors', async (req, res) => {
     try {
-        const { email, shop_name, country_code, payment_method, payout_account } = req.body;
+        const { email, shop_name, country_code, payout_account, faucetpay_email } = req.body;
         const code = (country_code || '').toUpperCase();
+        const fpEmail = (faucetpay_email || payout_account || '').trim();
 
         if (!AFRICAN_COUNTRIES.includes(code)) {
-            return res.status(400).json({ error: 'Seuls les paiements locaux en Afrique sont autorises.' });
+            return res.status(400).json({ error: 'Code pays non pris en charge.' });
+        }
+
+        if (!fpEmail) {
+            return res.status(400).json({ error: 'L’adresse email FaucetPay est obligatoire.' });
         }
 
         const result = await pool.query(
-            `INSERT INTO vendors (email, shop_name, country_code, payment_method, payout_account)
-             VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO vendors (email, shop_name, country_code, payment_method, payout_account, faucetpay_email, currency)
+             VALUES ($1, $2, $3, 'FAUCETPAY', $4, $4, 'TRX')
              ON CONFLICT (email) DO UPDATE SET
                 shop_name = EXCLUDED.shop_name,
                 country_code = EXCLUDED.country_code,
-                payment_method = EXCLUDED.payment_method,
-                payout_account = EXCLUDED.payout_account
+                payment_method = 'FAUCETPAY',
+                payout_account = EXCLUDED.payout_account,
+                faucetpay_email = EXCLUDED.faucetpay_email,
+                currency = 'TRX'
              RETURNING *`,
-            [email, shop_name, code, payment_method, payout_account]
+            [email, shop_name, code, fpEmail]
         );
 
         res.json({ vendor: result.rows[0] });
@@ -286,6 +418,172 @@ app.post('/api/products', async (req, res) => {
         res.status(500).json({ error: 'Impossible de publier sur Shopify : ' + JSON.stringify(err.response?.data?.errors || err.response?.data || err.message) });
     }
 });
+
+function verifyShopifyWebhook(req) {
+    const hmacHeader = req.get('X-Shopify-Hmac-Sha256');
+    if (!hmacHeader || !process.env.SHOPIFY_CLIENT_SECRET || !req.rawBody) return false;
+    const generatedHash = crypto
+        .createHmac('sha256', process.env.SHOPIFY_CLIENT_SECRET)
+        .update(req.rawBody)
+        .digest('base64');
+    return crypto.timingSafeEqual(Buffer.from(generatedHash), Buffer.from(hmacHeader));
+}
+
+app.post('/webhooks/orders-paid', async (req, res) => {
+    try {
+        if (!verifyShopifyWebhook(req)) {
+            console.warn('Webhook Shopify rejeté : signature HMAC invalide');
+            return res.status(401).send('Signature invalide');
+        }
+
+        const order = req.body;
+        const shopifyOrderId = String(order.id);
+        const customerEmail = order.email || order.contact_email || 'client@inconnu.com';
+
+        for (const item of order.line_items || []) {
+            const shopifyProductId = String(item.product_id);
+            const prodRes = await pool.query(
+                `SELECT p.*, v.commission_rate FROM products p
+                 JOIN vendors v ON p.vendor_id = v.id
+                 WHERE p.shopify_product_id = $1`,
+                [shopifyProductId]
+            );
+
+            if (prodRes.rows.length > 0) {
+                const product = prodRes.rows[0];
+                const grossAmount = Number(item.price) * Number(item.quantity || 1);
+                const rate = Number(product.commission_rate || 10);
+                const commissionAmount = Number(((grossAmount * rate) / 100).toFixed(4));
+                const netPayoutAmount = Number((grossAmount - commissionAmount).toFixed(4));
+                const downloadToken = crypto.randomBytes(24).toString('hex');
+                const validationDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+                await pool.query(
+                    `INSERT INTO escrow_orders
+                     (shopify_order_id, product_id, vendor_id, customer_email, gross_amount, commission_amount, net_payout_amount, download_token, status, validation_deadline)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'PENDING_VALIDATION', $9)
+                     ON CONFLICT (shopify_order_id) DO NOTHING`,
+                    [shopifyOrderId, product.id, product.vendor_id, customerEmail, grossAmount, commissionAmount, netPayoutAmount, downloadToken, validationDeadline]
+                );
+
+                console.log(`Commande ${shopifyOrderId} créée. Lien produit/approbation : ${process.env.APP_BASE_URL}/download/${downloadToken}`);
+            }
+        }
+
+        res.status(200).send('OK');
+    } catch (err) {
+        console.error('Erreur webhook orders/paid :', err.message);
+        res.status(500).send('Erreur serveur');
+    }
+});
+
+// Page client : consulter le produit et cliquer sur "Approuver la commande"
+app.get('/download/:token', async (req, res) => {
+    try {
+        const resOrder = await pool.query(
+            `SELECT e.*, p.title, p.file_url, v.shop_name
+             FROM escrow_orders e
+             JOIN products p ON e.product_id = p.id
+             JOIN vendors v ON e.vendor_id = v.id
+             WHERE e.download_token = $1`,
+            [req.params.token]
+        );
+
+        if (resOrder.rows.length === 0) {
+            return res.status(404).send('Lien de commande invalide ou introuvable.');
+        }
+
+        const order = resOrder.rows[0];
+        const isApprovedOrPaid = order.status !== 'PENDING_VALIDATION';
+
+        res.send(`
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Produit & Approbation - ${order.title}</title>
+                <style>
+                    body { font-family: system-ui, sans-serif; background: #f4f6f9; padding: 30px; color: #1f2937; }
+                    .card { max-width: 580px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+                    .btn { display: inline-block; padding: 12px 20px; background: #059669; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; border: none; cursor: pointer; font-size: 1rem; margin-top: 12px; }
+                    .btn-blue { background: #2563eb; }
+                    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; background: #fef3c7; color: #92400e; }
+                    .badge-ok { background: #d1fae5; color: #065f46; }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <h1>Votre produit numérique est prêt</h1>
+                    <p><strong>Produit :</strong> ${order.title}</p>
+                    <p><strong>Vendeur :</strong> ${order.shop_name}</p>
+                    <p><strong>Statut :</strong> <span class="badge ${isApprovedOrPaid ? 'badge-ok' : ''}">${order.status}</span></p>
+                    <a class="btn" href="${order.file_url}" target="_blank">Voir / Télécharger le produit</a>
+                    <hr style="margin: 24px 0; border: 0; border-top: 1px solid #e5e7eb;">
+                    ${isApprovedOrPaid
+                        ? `<p>Commande approuvée. Le montant est crédité au vendeur et envoyé automatiquement sur FaucetPay${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
+                        : `<p>Consultez le produit ci-dessus. En cliquant sur <strong>Approuver la commande</strong>, la somme est ajoutée au solde du vendeur et envoyée automatiquement sur FaucetPay. Sans action de votre part, la commande sera approuvée automatiquement après 24h.</p>
+                           <form method="POST" action="/download/${order.download_token}/confirm">
+                               <button type="submit" class="btn btn-blue">Approuver la commande</button>
+                           </form>`
+                    }
+                </div>
+            </body>
+            </html>
+        `);
+    } catch (err) {
+        res.status(500).send('Erreur : ' + err.message);
+    }
+});
+
+// Clic client sur "Approuver la commande" -> solde vendeur + envoi automatique FaucetPay
+app.post('/download/:token/confirm', async (req, res) => {
+    try {
+        const resOrder = await pool.query(
+            'SELECT id FROM escrow_orders WHERE download_token = $1',
+            [req.params.token]
+        );
+        if (resOrder.rows.length === 0) {
+            return res.status(404).send('Commande introuvable.');
+        }
+
+        await approveAndPayOrder(resOrder.rows[0].id, false);
+        res.redirect(`/download/${req.params.token}`);
+    } catch (err) {
+        res.status(500).send('Erreur lors de l’approbation : ' + err.message);
+    }
+});
+
+app.get('/api/escrow-orders', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT e.*, p.title AS product_title, v.shop_name, v.faucetpay_email, v.balance AS vendor_balance
+            FROM escrow_orders e
+            LEFT JOIN products p ON e.product_id = p.id
+            LEFT JOIN vendors v ON e.vendor_id = v.id
+            ORDER BY e.created_at DESC
+        `);
+        res.json({ orders: result.rows });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Approbation automatique après 24h + crédit solde + envoi FaucetPay
+setInterval(async () => {
+    try {
+        const expiredOrders = await pool.query(`
+            SELECT id FROM escrow_orders
+            WHERE status = 'PENDING_VALIDATION' AND validation_deadline <= NOW()
+        `);
+
+        for (const row of expiredOrders.rows) {
+            await approveAndPayOrder(row.id, true);
+        }
+    } catch (err) {
+        console.error('Erreur tâche automatique 24h FaucetPay :', err.message);
+    }
+}, 5 * 60 * 1000);
 
 app.get('/', (req, res) => {
     res.redirect('/vendeur.html');
