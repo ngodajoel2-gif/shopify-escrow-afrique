@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J & N GODA — Espace Créateur Pro</title>
+    <title>J & N GODA — Espace Créateur & Boutique</title>
     <style>
         :root {
             --bg: #f8fafc;
@@ -14,7 +14,6 @@
             --primary: #059669;
             --primary-hover: #047857;
             --accent: #2563eb;
-            --danger: #dc2626;
             --warning-bg: #fef3c7;
             --warning-text: #92400e;
             --success-bg: #d1fae5;
@@ -39,24 +38,25 @@
             gap: 12px;
         }
         .brand {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 700;
             display: flex;
             align-items: center;
             gap: 10px;
         }
+        .brand a { color: #fff; text-decoration: none; }
         .brand span {
             background: var(--primary);
             padding: 4px 10px;
             border-radius: 6px;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
         }
         .header-actions {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             font-size: 0.9rem;
         }
         .container {
@@ -66,7 +66,7 @@
         }
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
             gap: 16px;
             margin-bottom: 26px;
         }
@@ -75,20 +75,17 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 18px 20px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
         .stat-label {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: var(--muted);
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
         }
         .stat-value {
-            font-size: 1.65rem;
-            font-weight: 700;
+            font-size: 1.6rem;
+            font-weight: 800;
             margin-top: 6px;
-            color: var(--text);
         }
         .stat-sub {
             font-size: 0.8rem;
@@ -112,7 +109,6 @@
             cursor: pointer;
             border-bottom: 3px solid transparent;
             margin-bottom: -2px;
-            width: auto;
         }
         .tab-btn.active {
             color: var(--primary);
@@ -125,32 +121,17 @@
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 26px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
-        .card h2 {
-            margin-top: 0;
-            font-size: 1.2rem;
-            margin-bottom: 6px;
-        }
-        .card p.subtitle {
-            margin-top: 0;
-            color: var(--muted);
-            font-size: 0.92rem;
-            margin-bottom: 20px;
-        }
+        .card h2 { margin-top: 0; font-size: 1.2rem; margin-bottom: 6px; }
+        .card p.subtitle { margin-top: 0; color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 16px;
         }
         .form-group { margin-bottom: 14px; }
-        label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.88rem;
-            margin-bottom: 6px;
-        }
+        label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; }
         input, select, textarea {
             width: 100%;
             padding: 10px 12px;
@@ -161,11 +142,6 @@
             background: #fff;
         }
         textarea { min-height: 105px; resize: vertical; }
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
-        }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -194,7 +170,7 @@
         .alert {
             padding: 13px 16px;
             border-radius: 8px;
-            margin-top: 16px;
+            margin-top: 14px;
             display: none;
             font-size: 0.92rem;
             font-weight: 500;
@@ -203,7 +179,7 @@
         .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
         .products-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 20px;
         }
         .product-card {
@@ -223,38 +199,14 @@
             align-items: center;
             justify-content: center;
             color: var(--muted);
-            font-size: 0.9rem;
         }
-        .product-body {
-            padding: 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        .product-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-        }
-        .product-title {
-            font-weight: 700;
-            font-size: 1.05rem;
-            margin: 0;
-        }
-        .badge {
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
+        .product-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+        .product-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .product-title { font-weight: 700; font-size: 1.05rem; margin: 0; }
+        .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
         .badge-active { background: var(--success-bg); color: var(--success-text); }
         .badge-draft { background: var(--warning-bg); color: var(--warning-text); }
-        .product-meta {
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin: 8px 0 12px;
-        }
+        .product-meta { font-size: 0.85rem; color: var(--muted); margin: 8px 0 12px; }
         .promo-box {
             background: #f8fafc;
             border: 1px dashed #cbd5e1;
@@ -267,47 +219,13 @@
             gap: 8px;
             margin-bottom: 14px;
         }
-        .promo-url {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: var(--accent);
-            font-weight: 500;
-        }
-        .product-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: auto;
-        }
-        .media-preview-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-        .media-preview-row img {
-            width: 72px;
-            height: 72px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-        }
-        th, td {
-            text-align: left;
-            padding: 12px 10px;
-            border-bottom: 1px solid var(--border);
-        }
-        th {
-            color: var(--muted);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-        }
+        .promo-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); font-weight: 500; }
+        .product-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+        .media-preview-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .media-preview-row img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -328,23 +246,35 @@
             overflow-y: auto;
             padding: 26px;
         }
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 24px 28px;
+            font-size: 0.86rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        footer a { color: #cbd5e1; text-decoration: none; }
+        footer a:hover { color: #fff; text-decoration: underline; }
     </style>
 </head>
 <body>
 
 <header>
     <div class="brand">
-        J & N GODA <span>Espace Créateur Pro</span>
+        <a href="/">J & N GODA</a> <span>Espace Créateur</span>
     </div>
     <div class="header-actions">
         <span id="headerVendorBadge">Aucun profil chargé</span>
         <a id="headerStoreBtn" href="/boutique" target="_blank" class="btn btn-secondary btn-sm">Voir ma boutique</a>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="logoutVendor()">Changer de compte</button>
     </div>
 </header>
 
 <div class="container">
 
-    <!-- Statistiques personnelles -->
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">Revenus Nets Totaux</div>
@@ -354,7 +284,7 @@
         <div class="stat-card">
             <div class="stat-label">Solde Disponible</div>
             <div class="stat-value" id="statBalance">0.00</div>
-            <div class="stat-sub">En attente de transfert FaucetPay</div>
+            <div class="stat-sub">Envoi auto FaucetPay (TRX)</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">En Séquestre (24h)</div>
@@ -364,7 +294,7 @@
         <div class="stat-card">
             <div class="stat-label">Payé sur FaucetPay</div>
             <div class="stat-value" id="statPaidFaucetPay">0.00</div>
-            <div class="stat-sub">Transferts automatiques effectués</div>
+            <div class="stat-sub">Transferts TRX effectués</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">Produits Actifs</div>
@@ -373,12 +303,11 @@
         </div>
     </div>
 
-    <!-- Navigation -->
     <div class="tabs">
         <button class="tab-btn active" data-tab="tab-products">Mes Produits & Liens Promo</button>
         <button class="tab-btn" data-tab="tab-create">+ Publier un Produit</button>
-        <button class="tab-btn" data-tab="tab-orders">Ventes & Paiements FaucetPay</button>
-        <button class="tab-btn" data-tab="tab-profile">Mon Profil Vendeur</button>
+        <button class="tab-btn" data-tab="tab-orders">Ventes & FaucetPay</button>
+        <button class="tab-btn" data-tab="tab-profile">Connexion / Créer Boutique</button>
     </div>
 
     <!-- ONGLET 1 : MES PRODUITS -->
@@ -387,12 +316,12 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
                 <div>
                     <h2 style="margin:0;">Catalogue de votre boutique</h2>
-                    <p class="subtitle" style="margin:4px 0 0;">Copiez vos liens de promotion pour partager sur TikTok, WhatsApp ou Facebook, ou modifiez vos fiches à tout moment.</p>
+                    <p class="subtitle" style="margin:4px 0 0;">Partagez vos liens promo ou modifiez vos fiches à tout moment.</p>
                 </div>
                 <button class="btn" onclick="switchTab('tab-create')">+ Nouveau produit</button>
             </div>
             <div id="productsContainer" class="products-grid">
-                <p style="color:var(--muted);">Renseignez ou chargez votre profil vendeur pour afficher vos produits.</p>
+                <p style="color:var(--muted);">Connectez-vous ou créez votre boutique dans l'onglet <strong>Connexion / Créer Boutique</strong>.</p>
             </div>
         </div>
     </div>
@@ -401,13 +330,13 @@
     <div id="tab-create" class="tab-panel">
         <div class="card">
             <h2>Publier un nouveau produit numérique</h2>
-            <p class="subtitle">Ajoutez une description complète, jusqu'à 4 visuels haute qualité et 1 vidéo de présentation pour maximiser vos ventes.</p>
+            <p class="subtitle">Titre, description, catégorie, prix, lien fichier, jusqu'à 4 images et 1 vidéo.</p>
 
             <form id="productForm">
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Titre du produit *</label>
-                        <input type="text" id="title" placeholder="Ex: Formation Complète E-commerce & IA 2026" required>
+                        <input type="text" id="title" placeholder="Ex: Formation Complète E-commerce & IA" required>
                     </div>
                     <div class="form-group">
                         <label>Catégorie *</label>
@@ -424,7 +353,7 @@
 
                 <div class="form-group">
                     <label>Description détaillée du produit *</label>
-                    <textarea id="description" placeholder="Décrivez le contenu du produit, les bénéfices pour l'acheteur, le format des fichiers inclus..." required></textarea>
+                    <textarea id="description" placeholder="Décrivez le contenu, les bénéfices et les fichiers inclus..." required></textarea>
                 </div>
 
                 <div class="form-grid">
@@ -433,7 +362,7 @@
                         <input type="number" step="0.01" min="0.50" id="price" placeholder="Ex: 15.00" required>
                     </div>
                     <div class="form-group">
-                        <label>Lien du fichier numérique à livrer après achat *</label>
+                        <label>Lien du fichier numérique à livrer *</label>
                         <input type="url" id="file_url" placeholder="https://drive.google.com/... ou lien sécurisé" required>
                     </div>
                 </div>
@@ -459,13 +388,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Vidéo de présentation (1 max — lien YouTube ou fichier MP4 direct)</label>
+                    <label>Vidéo de présentation (1 max — URL YouTube ou MP4)</label>
                     <input type="url" id="video_url" placeholder="https://www.youtube.com/watch?v=... ou https://.../demo.mp4">
                 </div>
 
                 <div id="createPreview" class="media-preview-row"></div>
-
-                <button type="submit" class="btn" style="margin-top:14px;">Publier le produit sur la boutique</button>
+                <button type="submit" class="btn" style="margin-top:14px;">Publier le produit</button>
             </form>
             <div id="productAlert" class="alert"></div>
         </div>
@@ -474,8 +402,8 @@
     <!-- ONGLET 3 : VENTES & FAUCETPAY -->
     <div id="tab-orders" class="tab-panel">
         <div class="card">
-            <h2>Historique des ventes et paiements FaucetPay</h2>
-            <p class="subtitle">Chaque commande est automatiquement créditée et envoyée sur votre compte FaucetPay dès approbation client ou après 24h.</p>
+            <h2>Historique des ventes et paiements FaucetPay (TRX)</h2>
+            <p class="subtitle">Chaque commande est créditée et envoyée sur FaucetPay après approbation client ou délai de 24h.</p>
             <div style="overflow-x:auto;">
                 <table>
                     <thead>
@@ -497,25 +425,43 @@
         </div>
     </div>
 
-    <!-- ONGLET 4 : PROFIL VENDEUR -->
+    <!-- ONGLET 4 : CONNEXION / CRÉATION BOUTIQUE -->
     <div id="tab-profile" class="tab-panel">
-        <div class="card">
-            <h2>Paramètres de votre compte vendeur</h2>
-            <p class="subtitle">Identifiez-vous avec votre email pour charger vos produits existants ou mettre à jour votre adresse de réception FaucetPay.</p>
+        <div class="form-grid">
+            <div class="card" id="loginCard">
+                <h2>Déjà inscrit ? Se connecter</h2>
+                <p class="subtitle">Entrez votre email créateur pour accéder immédiatement à votre tableau de bord et votre boutique.</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Votre Email *</label>
+                        <input type="email" id="login_email" placeholder="createur@email.com" required>
+                    </div>
+                    <button type="submit" class="btn btn-accent">Se connecter à mon espace</button>
+                </form>
+                <div id="loginAlert" class="alert"></div>
+            </div>
 
-            <form id="vendorForm">
-                <div class="form-grid">
+            <div class="card" id="createShopCard">
+                <h2>Créer / Mettre à jour ma boutique</h2>
+                <p class="subtitle">Ouvert à tous les pays, langues et devises. Renseignez votre email FaucetPay pour recevoir vos gains automatiquement en TRX.</p>
+                <form id="vendorForm">
                     <div class="form-group">
                         <label>Nom de votre marque / boutique *</label>
-                        <input type="text" id="shop_name" placeholder="Ex: Studio RK" required>
+                        <input type="text" id="shop_name" placeholder="Ex: Studio Digital Global" required>
                     </div>
                     <div class="form-group">
-                        <label>Votre Email de connexion *</label>
+                        <label>Votre Email *</label>
                         <input type="email" id="email" placeholder="vendeur@email.com" required>
                     </div>
                     <div class="form-group">
                         <label>Pays *</label>
                         <select id="country_code" required>
+                            <option value="FR">France</option>
+                            <option value="CA">Canada</option>
+                            <option value="BE">Belgique</option>
+                            <option value="CH">Suisse</option>
+                            <option value="US">États-Unis</option>
+                            <option value="GB">Royaume-Uni</option>
                             <option value="CI">Côte d'Ivoire</option>
                             <option value="SN">Sénégal</option>
                             <option value="CM">Cameroun</option>
@@ -529,22 +475,28 @@
                             <option value="CD">RD Congo</option>
                             <option value="MA">Maroc</option>
                             <option value="ZA">Afrique du Sud</option>
+                            <option value="ES">Espagne</option>
+                            <option value="IT">Italie</option>
+                            <option value="DE">Allemagne</option>
+                            <option value="AE">Émirats arabes unis</option>
+                            <option value="BR">Brésil</option>
+                            <option value="IN">Inde</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Email FaucetPay (réception automatique des gains) *</label>
+                        <label>Email FaucetPay (réception automatique en TRX) *</label>
                         <input type="email" id="faucetpay_email" placeholder="compte-faucetpay@email.com" required>
                     </div>
-                </div>
-                <button type="submit" class="btn">Enregistrer / Charger mon espace vendeur</button>
-            </form>
-            <div id="vendorAlert" class="alert"></div>
+                    <button type="submit" class="btn">Créer / Enregistrer ma boutique</button>
+                </form>
+                <div id="vendorAlert" class="alert"></div>
+            </div>
         </div>
     </div>
 
 </div>
 
-<!-- MODALE D'ÉDITION DE PRODUIT -->
+<!-- MODALE D'ÉDITION -->
 <div id="editModal" class="modal-backdrop">
     <div class="modal">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -615,6 +567,17 @@
     </div>
 </div>
 
+<footer>
+    <div>© 2026 J & N GODA — Espace Créateur</div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;">
+        <a href="/">Accueil</a>
+        <a href="/legal.html#mentions">Mentions Légales</a>
+        <a href="/legal.html#cgu">CGU / CGV</a>
+        <a href="/legal.html#confidentialite">Confidentialité</a>
+        <a href="/legal.html#sequestre">Séquestre 24h</a>
+    </div>
+</footer>
+
 <script>
     let currentVendorId = localStorage.getItem('jngoda_vendor_id') || '';
     let dashboardCache = null;
@@ -624,11 +587,19 @@
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
     }
 
+    function logoutVendor() {
+        localStorage.removeItem('jngoda_vendor_id');
+        currentVendorId = '';
+        dashboardCache = null;
+        document.getElementById('headerVendorBadge').textContent = 'Aucun profil chargé';
+        document.getElementById('headerStoreBtn').href = '/boutique';
+        switchTab('tab-profile');
+    }
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Aperçu instantané des 4 images lors de la création
     document.querySelectorAll('.create-img').forEach(input => {
         input.addEventListener('input', () => {
             const preview = document.getElementById('createPreview');
@@ -660,15 +631,14 @@
             const data = await res.json();
             dashboardCache = data;
 
-            // Remplir le profil
             document.getElementById('shop_name').value = data.vendor.shop_name || '';
             document.getElementById('email').value = data.vendor.email || '';
-            document.getElementById('country_code').value = data.vendor.country_code || 'CI';
+            document.getElementById('login_email').value = data.vendor.email || '';
+            document.getElementById('country_code').value = data.vendor.country_code || 'FR';
             document.getElementById('faucetpay_email').value = data.vendor.faucetpay_email || '';
-            document.getElementById('headerVendorBadge').textContent = `${data.vendor.shop_name} (ID #${data.vendor.id})`;
+            document.getElementById('headerVendorBadge').textContent = `${data.vendor.shop_name} (#${data.vendor.id})`;
             document.getElementById('headerStoreBtn').href = data.vendor.storefront_url || `/boutique?vendor=${data.vendor.id}`;
 
-            // Statistiques
             document.getElementById('statNetRevenue').textContent = `${data.stats.net_revenue} $`;
             document.getElementById('statBalance').textContent = `${data.stats.available_balance} $`;
             document.getElementById('statEscrow').textContent = `${data.stats.escrow_pending_amount} $`;
@@ -687,7 +657,7 @@
     function renderProducts(products) {
         const container = document.getElementById('productsContainer');
         if (!products || products.length === 0) {
-            container.innerHTML = `<p style="color:var(--muted);">Vous n'avez pas encore publié de produit. Cliquez sur <strong>+ Nouveau produit</strong> pour commencer.</p>`;
+            container.innerHTML = `<p style="color:var(--muted);">Aucun produit publié pour le moment. Cliquez sur <strong>+ Nouveau produit</strong> pour commencer.</p>`;
             return;
         }
 
@@ -775,7 +745,31 @@
         document.getElementById('editModal').classList.remove('open');
     }
 
-    // Sauvegarde Profil Vendeur
+    // Connexion par email
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('loginAlert');
+        const res = await fetch('/api/vendors/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: document.getElementById('login_email').value })
+        });
+        const data = await res.json();
+        alertBox.style.display = 'block';
+        if (res.ok) {
+            currentVendorId = String(data.vendor.id);
+            localStorage.setItem('jngoda_vendor_id', currentVendorId);
+            alertBox.className = 'alert success';
+            alertBox.textContent = `Connexion réussie (${data.vendor.shop_name}).`;
+            await loadDashboard();
+            switchTab('tab-products');
+        } else {
+            alertBox.className = 'alert error';
+            alertBox.textContent = data.error;
+        }
+    });
+
+    // Création / mise à jour boutique
     document.getElementById('vendorForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const alertBox = document.getElementById('vendorAlert');
@@ -798,7 +792,7 @@
             currentVendorId = String(data.vendor.id);
             localStorage.setItem('jngoda_vendor_id', currentVendorId);
             alertBox.className = 'alert success';
-            alertBox.textContent = `Profil connecté (ID Vendeur #${data.vendor.id}). Chargement de votre espace...`;
+            alertBox.textContent = `Boutique prête ! Lien : ${data.vendor.storefront_url}`;
             await loadDashboard();
             switchTab('tab-products');
         } else {
@@ -807,14 +801,14 @@
         }
     });
 
-    // Création Produit
+    // Création produit
     document.getElementById('productForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const alertBox = document.getElementById('productAlert');
         if (!currentVendorId) {
             alertBox.style.display = 'block';
             alertBox.className = 'alert error';
-            alertBox.textContent = 'Veuillez d’abord enregistrer votre profil vendeur.';
+            alertBox.textContent = 'Veuillez d’abord vous connecter ou créer votre boutique.';
             switchTab('tab-profile');
             return;
         }
@@ -826,7 +820,7 @@
 
         alertBox.style.display = 'block';
         alertBox.className = 'alert success';
-        alertBox.textContent = 'Publication du produit et synchronisation des médias sur Shopify...';
+        alertBox.textContent = 'Publication du produit en cours...';
 
         const res = await fetch('/api/products', {
             method: 'POST',
@@ -845,7 +839,7 @@
         const data = await res.json();
         if (res.ok) {
             alertBox.className = 'alert success';
-            alertBox.innerHTML = `Produit publié avec succès ! Lien de promotion : <a href="${data.product.promo_url}" target="_blank">${data.product.promo_url}</a>`;
+            alertBox.innerHTML = `Produit publié ! Lien promo : <a href="${data.product.promo_url}" target="_blank">${data.product.promo_url}</a>`;
             document.getElementById('productForm').reset();
             document.getElementById('createPreview').innerHTML = '';
             await loadDashboard();
@@ -856,7 +850,7 @@
         }
     });
 
-    // Édition Produit
+    // Édition produit
     document.getElementById('editProductForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const alertBox = document.getElementById('editAlert');
@@ -868,7 +862,7 @@
 
         alertBox.style.display = 'block';
         alertBox.className = 'alert success';
-        alertBox.textContent = 'Mise à jour sur Shopify et dans votre catalogue...';
+        alertBox.textContent = 'Mise à jour en cours...';
 
         const res = await fetch(`/api/products/${productId}`, {
             method: 'PUT',
@@ -894,6 +888,10 @@
             alertBox.textContent = 'Erreur : ' + data.error;
         }
     });
+
+    if (window.location.hash === '#login' || window.location.hash === '#create') {
+        switchTab('tab-profile');
+    }
 
     loadDashboard();
 </script>

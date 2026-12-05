@@ -24,11 +24,12 @@ const pool = new Pool({
 const PAYOUT_CURRENCY = 'TRX';
 const APP_BASE = (process.env.APP_BASE_URL || 'https://shopify-escrow-afrique-production.up.railway.app').replace(/\/$/, '');
 
-const AFRICAN_COUNTRIES = [
+const ALL_COUNTRIES = [
     'DZ','AO','BJ','BW','BF','BI','CV','CM','CF','TD','KM','CG','CD','CI','DJ',
     'EG','GQ','ER','SZ','ET','GA','GM','GH','GN','GW','KE','LS','LR','LY','MG',
     'MW','ML','MR','MU','MA','MZ','NA','NE','NG','RW','ST','SN','SC','SL','SO',
-    'ZA','SS','SD','TZ','TG','TN','UG','ZM','ZW'
+    'ZA','SS','SD','TZ','TG','TN','UG','ZM','ZW',
+    'FR','BE','CH','CA','US','GB','DE','ES','IT','PT','NL','BR','IN','AE','SA','JP'
 ];
 
 function slugifyShopName(name, id) {
@@ -435,16 +436,47 @@ app.get('/auth/callback', async (req, res) => {
     }
 });
 
-// Enregistrer ou récupérer un vendeur avec son slug de boutique personnalisé
+// Connexion vendeur existant par email
+app.post('/api/vendors/login', async (req, res) => {
+    try {
+        const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+        if (!cleanEmail) {
+            return res.status(400).json({ error: 'Veuillez renseigner votre adresse email.' });
+        }
+
+        const result = await pool.query('SELECT * FROM vendors WHERE LOWER(email) = $1', [cleanEmail]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Aucun compte trouvé avec cet email. Créez votre boutique ci-dessous.' });
+        }
+
+        let vendor = result.rows[0];
+        if (!vendor.shop_slug) {
+            const slug = slugifyShopName(vendor.shop_name, vendor.id);
+            const upd = await pool.query('UPDATE vendors SET shop_slug = $1 WHERE id = $2 RETURNING *', [slug, vendor.id]);
+            vendor = upd.rows[0];
+        }
+
+        res.json({
+            vendor: {
+                ...vendor,
+                storefront_url: `${APP_BASE}/boutique/${vendor.shop_slug}`
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Enregistrer ou mettre à jour un vendeur avec son slug personnalisé
 app.post('/api/vendors', async (req, res) => {
     try {
         const { email, shop_name, country_code, payout_account, faucetpay_email } = req.body;
-        const code = (country_code || '').toUpperCase();
+        const code = (country_code || 'FR').toUpperCase();
         const fpEmail = (faucetpay_email || payout_account || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanShopName = String(shop_name || '').trim();
 
-        if (!AFRICAN_COUNTRIES.includes(code)) {
+        if (!ALL_COUNTRIES.includes(code)) {
             return res.status(400).json({ error: 'Code pays non pris en charge.' });
         }
 
@@ -461,7 +493,7 @@ app.post('/api/vendors', async (req, res) => {
              VALUES ($1, $2, $3, $4, 'FAUCETPAY', $5, $5, 'TRX')
              ON CONFLICT (email) DO UPDATE SET
                 shop_name = EXCLUDED.shop_name,
-                shop_slug = COALESCE(NULLIF(vendors.shop_slug, ''), EXCLUDED.shop_slug),
+                shop_slug = EXCLUDED.shop_slug,
                 country_code = EXCLUDED.country_code,
                 payment_method = 'FAUCETPAY',
                 payout_account = EXCLUDED.payout_account,
@@ -489,7 +521,7 @@ app.post('/api/vendors', async (req, res) => {
     }
 });
 
-// Données publiques de la boutique personnalisée d'un vendeur (par slug ou ID)
+// Données publiques de la boutique personnalisée d'un vendeur
 app.get('/api/storefront/:identifier', async (req, res) => {
     try {
         const ident = String(req.params.identifier || '').trim();
@@ -668,7 +700,7 @@ app.post('/api/products', async (req, res) => {
     }
 });
 
-// Éditer un produit existant du vendeur (PostgreSQL + Shopify)
+// Éditer un produit existant du vendeur
 app.put('/api/products/:id', async (req, res) => {
     try {
         const productId = Number(req.params.id);
@@ -813,9 +845,12 @@ app.post('/webhooks/orders-paid', async (req, res) => {
     }
 });
 
-// Page boutique personnalisée d'un vendeur
 app.get(['/boutique/:slug', '/boutique'], (req, res) => {
     res.sendFile('boutique.html', { root: 'public' });
+});
+
+app.get('/legal', (req, res) => {
+    res.sendFile('legal.html', { root: 'public' });
 });
 
 app.get('/download/:token', async (req, res) => {
@@ -927,7 +962,7 @@ setInterval(async () => {
 }, 5 * 60 * 1000);
 
 app.get('/', (req, res) => {
-    res.redirect('/vendeur.html');
+    res.sendFile('index.html', { root: 'public' });
 });
 
 const PORT = process.env.PORT || 3000;

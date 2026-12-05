@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informations Légales — J & N GODA</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            line-height: 1.65;
+        }
+        header {
+            background: #0f172a;
+            color: #fff;
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        header a { color: #e2e8f0; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .layout {
+            max-width: 1080px;
+            margin: 30px auto;
+            padding: 0 20px 60px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 820px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+        aside {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        aside a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        aside a:hover { background: #f1f5f9; color: #059669; }
+        main section {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+        h1 { margin: 0; font-size: 1.2rem; }
+        h2 { margin-top: 0; font-size: 1.35rem; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+        h3 { font-size: 1rem; margin-top: 18px; color: #1e293b; }
+        p, li { color: #334155; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Centre Juridique & Conformité — J & N GODA</h1>
+    <div style="display:flex;gap:16px;">
+        <a href="/">Accueil</a>
+        <a href="/vendeur.html">Espace Créateur</a>
+    </div>
+</header>
+
+<div class="layout">
+    <aside>
+        <a href="#mentions">1. Mentions Légales</a>
+        <a href="#cgu">2. CGU & Conditions Créateurs</a>
+        <a href="#confidentialite">3. Politique de Confidentialité</a>
+        <a href="#sequestre">4. Séquestre 24h & Litiges</a>
+        <a href="#cookies">5. Cookies & Stockage Local</a>
+    </aside>
+
+    <main>
+        <section id="mentions">
+            <h2>1. Mentions Légales</h2>
+            <p>La plateforme et l'espace créateur sont opérés sous la marque <strong>J & N GODA</strong>.</p>
+            <ul>
+                <li><strong>Éditeur de la plateforme :</strong> J & N GODA (direction & administration : Joel NGODA).</li>
+                <li><strong>Infrastructure & Hébergement :</strong> Application web hébergée sur Railway et base de données PostgreSQL managée, reliée à l'infrastructure e-commerce Shopify.</li>
+                <li><strong>Contact officiel :</strong> Pour toute demande légale, de modération ou de support créateur, utilisez l'adresse associée à votre compte ou le canal officiel de la plateforme.</li>
+            </ul>
+        </section>
+
+        <section id="cgu">
+            <h2>2. Conditions Générales d'Utilisation (CGU / CGV Créateurs)</h2>
+            <h3>2.1 Accès international</h3>
+            <p>L'espace créateur est accessible aux vendeurs de produits numériques de tous pays, quelle que soit leur langue ou leur devise d'origine, sous réserve de respecter les lois applicables dans leur juridiction et les règles de la plateforme.</p>
+            <h3>2.2 Responsabilité sur les produits numériques</h3>
+            <p>Chaque créateur est seul responsable de l'exactitude des informations (titre, description, prix, images, vidéo), de la disponibilité du fichier numérique livré et du respect des droits d'auteur / propriété intellectuelle. Tout contenu illégal, frauduleux, trompeur ou portant atteinte aux droits de tiers est strictement interdit.</p>
+            <h3>2.3 Commissions et versements en TRX</h3>
+            <p>Une commission de plateforme est appliquée sur les ventes selon les conditions configurées sur le compte créateur. Le montant net revenant au créateur est crédité après validation de la commande et envoyé automatiquement en <strong>TRX</strong> vers l'adresse email FaucetPay renseignée par le créateur.</p>
+        </section>
+
+        <section id="confidentialite">
+            <h2>3. Politique de Confidentialité & Protection des Données</h2>
+            <ul>
+                <li><strong>Données collectées :</strong> Nom de boutique, adresse email, code pays, adresse email FaucetPay, fiches produits, statistiques de vente et informations de commande nécessaires à la livraison du produit et au règlement.</li>
+                <li><strong>Finalités :</strong> Création et gestion de la boutique personnalisée du créateur, synchronisation catalogue, livraison du lien de produit, gestion du séquestre 24h et exécution des versements automatisés.</li>
+                <li><strong>Conservation & Sécurité :</strong> Les données sont stockées dans une base PostgreSQL sécurisée et ne sont jamais vendues à des courtiers de données tiers.</li>
+                <li><strong>Vos droits :</strong> Vous pouvez demander la mise à jour ou la suppression de votre profil vendeur et de vos données personnelles conformément aux réglementations applicables (dont le RGPD lorsque applicable).</li>
+            </ul>
+        </section>
+
+        <section id="sequestre">
+            <h2>4. Politique de Séquestre 24h, Approbation & Litiges</h2>
+            <p>Afin de protéger les acheteurs tout en garantissant un paiement rapide et prévisible aux créateurs :</p>
+            <ul>
+                <li><strong>Accès au produit :</strong> Dès la commande validée, l'acheteur accède à sa page de produit/téléchargement.</li>
+                <li><strong>Approbation manuelle :</strong> Si l'acheteur clique sur <em>Approuver la commande</em>, la somme est immédiatement ajoutée au solde du créateur et envoyée automatiquement vers FaucetPay en TRX.</li>
+                <li><strong>Approbation automatique après 24h :</strong> À défaut d'action de l'acheteur dans le délai de 24 heures, la commande est approuvée automatiquement par le système, le solde du créateur est crédité et le transfert TRX vers FaucetPay est déclenché automatiquement.</li>
+                <li><strong>Réclamations :</strong> En cas de fichier corrompu ou non conforme signalé avant validation, la plateforme peut suspendre ou examiner le dossier avant libération définitive.</li>
+            </ul>
+        </section>
+
+        <section id="cookies">
+            <h2>5. Politique de Cookies & Stockage Local</h2>
+            <p>La plateforme utilise uniquement le stockage local du navigateur (<code>localStorage</code>) strictement nécessaire au fonctionnement de l'interface :</p>
+            <ul>
+                <li>Mémorisation de l'identifiant du créateur connecté pour recharger rapidement son tableau de bord.</li>
+                <li>Mémorisation de la langue sélectionnée sur la page d'accueil.</li>
+            </ul>
+            <p>Vous pouvez effacer ces données à tout moment via les paramètres de votre navigateur ou en vous déconnectant.</p>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

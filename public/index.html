@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J & N GODA — Lancez & Automatisez Votre Boutique Numérique</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --dark: #0f172a;
+            --dark-2: #1e293b;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #059669;
+            --primary-hover: #047857;
+            --accent: #2563eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+        nav {
+            background: var(--dark);
+            color: #fff;
+            padding: 15px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .brand {
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand span {
+            background: var(--primary);
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .nav-links a:hover { color: #fff; }
+        select.lang-select {
+            background: var(--dark-2);
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.16); }
+        .btn-sm { padding: 8px 14px; font-size: 0.86rem; }
+
+        .hero {
+            background: radial-gradient(circle at top right, #064e3b, var(--dark) 60%);
+            color: #fff;
+            padding: 64px 24px 72px;
+        }
+        .hero-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 36px;
+            align-items: center;
+        }
+        .pill {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1.15;
+            margin: 0 0 16px;
+        }
+        .hero p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            margin: 0 0 24px;
+        }
+        .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+        .hero-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .hero-box h3 { margin: 0 0 14px; font-size: 1.1rem; color: #fff; }
+        .check-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+        .check-dot { color: #34d399; font-weight: 800; }
+
+        .section {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 56px 24px;
+        }
+        .section-head {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 38px;
+        }
+        .section-head h2 {
+            font-size: 1.85rem;
+            margin: 0 0 10px;
+        }
+        .section-head p { color: var(--muted); margin: 0; }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+        }
+        .step-num {
+            display: inline-flex;
+            width: 34px;
+            height: 34px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #ecfdf5;
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .feature-card h3 { margin: 0 0 8px; font-size: 1.12rem; }
+        .feature-card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+        .tunnel-band {
+            background: #ecfdf5;
+            border-top: 1px solid #a7f3d0;
+            border-bottom: 1px solid #a7f3d0;
+            padding: 46px 24px;
+        }
+        .tunnel-box {
+            max-width: 920px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid #d1fae5;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            align-items: center;
+        }
+        .tunnel-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        footer {
+            background: var(--dark);
+            color: #94a3b8;
+            padding: 34px 24px;
+            font-size: 0.88rem;
+        }
+        .footer-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+        .footer-links a:hover { color: #fff; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="brand">J & N GODA <span>Global Creator Hub</span></div>
+    <div class="nav-links">
+        <a href="#how-it-works" id="navHow">Comment ça marche</a>
+        <a href="#features" id="navFeatures">Avantages Créateurs</a>
+        <a href="/vendeur.html#login" id="navLogin">Connexion</a>
+        <a href="/vendeur.html#create" class="btn btn-primary btn-sm" id="navCreate">Créer ma boutique</a>
+        <select id="langSelect" class="lang-select" aria-label="Langue">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="ar">🇸🇦 العربية</option>
+        </select>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div>
+            <div class="pill" id="heroPill">Ouvert aux créateurs du monde entier • Paiements automatisés en TRX</div>
+            <h1 id="heroTitle">Créez votre boutique numérique, partagez vos liens et encaissez sans friction.</h1>
+            <p id="heroSubtitle">Où que vous soyez dans le monde, quelle que soit votre langue ou votre devise d'origine, publiez vos produits numériques enrichis (jusqu'à 4 images + 1 vidéo), suivez vos statistiques et recevez vos gains automatiquement sur FaucetPay en TRX après validation client ou délai de 24h.</p>
+            <div class="hero-cta">
+                <a href="/vendeur.html#create" class="btn btn-primary" id="ctaCreate">Lancer ma boutique gratuitement</a>
+                <a href="/vendeur.html#login" class="btn btn-outline" id="ctaLogin">Se connecter à mon espace</a>
+            </div>
+        </div>
+        <div class="hero-box">
+            <h3 id="boxTitle">Pourquoi des créateurs choisissent notre infrastructure</h3>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b1">Boutique personnalisée dédiée à vos propres produits (affichage clair même lorsqu'elle est vide).</span></div>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b2">Fiches produits complètes : titre, description, catégorie, prix, jusqu'à 4 images et 1 vidéo.</span></div>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b3">Liens de promotion copiables en un clic pour TikTok, WhatsApp, YouTube ou Instagram.</span></div>
+            <div class="check-item"><span class="check-dot">✓</span><span id="b4">Séquestre 24h transparent : approbation acheteur ou déblocage automatique puis envoi TRX sur FaucetPay.</span></div>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="section">
+    <div class="section-head">
+        <h2 id="stepsTitle">Votre tunnel créateur en 3 étapes simples</h2>
+        <p id="stepsSub">Tout est pensé pour que vous passiez de l'idée à votre première vente en quelques minutes.</p>
+    </div>
+    <div class="grid-3">
+        <div class="feature-card">
+            <div class="step-num">1</div>
+            <h3 id="s1Title">Créez ou ouvrez votre espace</h3>
+            <p id="s1Desc">Indiquez le nom de votre marque, votre email et votre adresse FaucetPay. Votre boutique personnalisée est prête immédiatement.</p>
+        </div>
+        <div class="feature-card">
+            <div class="step-num">2</div>
+            <h3 id="s2Title">Publiez & promouvez vos produits</h3>
+            <p id="s2Desc">Ajoutez description, prix, fichier numérique, jusqu'à 4 images et 1 vidéo. Copiez votre lien promo et partagez-le à votre audience.</p>
+        </div>
+        <div class="feature-card">
+            <div class="step-num">3</div>
+            <h3 id="s3Title">Encaissez automatiquement en TRX</h3>
+            <p id="s3Desc">Après achat et validation client (ou automatiquement après 24h), votre gain est crédité et envoyé sur FaucetPay en TRX à faibles frais.</p>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="section" style="padding-top:0;">
+    <div class="section-head">
+        <h2 id="advTitle">Conçu pour la confiance et la performance</h2>
+        <p id="advSub">Des outils professionnels pour gérer votre catalogue et suivre vos performances en temps réel.</p>
+    </div>
+    <div class="grid-3">
+        <div class="feature-card">
+            <h3 id="f1Title">Statistiques personnelles en direct</h3>
+            <p id="f1Desc">Visualisez vos revenus nets, votre solde disponible, les montants en séquestre 24h, vos versements FaucetPay et vos ventes par produit.</p>
+        </div>
+        <div class="feature-card">
+            <h3 id="f2Title">Édition & contrôle total</h3>
+            <p id="f2Desc">Modifiez à tout moment le prix, la description, les visuels, la vidéo ou le statut (Actif / Brouillon) de chacun de vos produits.</p>
+        </div>
+        <div class="feature-card">
+            <h3 id="f3Title">Sans frontières de langue ou de devise</h3>
+            <p id="f3Desc">Vendez à une audience internationale avec des règlements rapides et légers en TRX via FaucetPay, sans blocage bancaire local.</p>
+        </div>
+    </div>
+</section>
+
+<div class="tunnel-band">
+    <div class="tunnel-box">
+        <div>
+            <h2 style="margin:0 0 8px;" id="bandTitle">Prêt à démarrer votre boutique ?</h2>
+            <p style="margin:0;color:var(--muted);" id="bandDesc">Créez votre espace vendeur en quelques secondes ou connectez-vous pour gérer vos produits et liens de promotion.</p>
+        </div>
+        <div class="tunnel-actions">
+            <a href="/vendeur.html#create" class="btn btn-primary" id="bandCreate">Créer ma boutique maintenant</a>
+            <a href="/vendeur.html#login" class="btn btn-outline" style="color:var(--dark);border-color:#cbd5e1;background:#f8fafc;" id="bandLogin">J'ai déjà un compte vendeur</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div>© 2026 J & N GODA — Tous droits réservés.</div>
+        <div class="footer-links">
+            <a href="/legal.html#mentions">Mentions Légales</a>
+            <a href="/legal.html#cgu">CGU / CGV Créateurs</a>
+            <a href="/legal.html#confidentialite">Confidentialité</a>
+            <a href="/legal.html#sequestre">Séquestre 24h & Remboursements</a>
+            <a href="/legal.html#cookies">Cookies</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const I18N = {
+        fr: {
+            dir: 'ltr',
+            heroPill: 'Ouvert aux créateurs du monde entier • Paiements automatisés en TRX',
+            heroTitle: 'Créez votre boutique numérique, partagez vos liens et encaissez sans friction.',
+            heroSubtitle: "Où que vous soyez dans le monde, quelle que soit votre langue ou votre devise d'origine, publiez vos produits numériques enrichis (jusqu'à 4 images + 1 vidéo), suivez vos statistiques et recevez vos gains automatiquement sur FaucetPay en TRX après validation client ou délai de 24h.",
+            ctaCreate: 'Lancer ma boutique gratuitement',
+            ctaLogin: 'Se connecter à mon espace',
+            navHow: 'Comment ça marche',
+            navFeatures: 'Avantages Créateurs',
+            navLogin: 'Connexion',
+            navCreate: 'Créer ma boutique',
+            bandTitle: 'Prêt à démarrer votre boutique ?',
+            bandDesc: 'Créez votre espace vendeur en quelques secondes ou connectez-vous pour gérer vos produits et liens de promotion.',
+            bandCreate: 'Créer ma boutique maintenant',
+            bandLogin: "J'ai déjà un compte vendeur"
+        },
+        en: {
+            dir: 'ltr',
+            heroPill: 'Open to creators worldwide • Automated TRX payouts',
+            heroTitle: 'Launch your digital store, share your links, and get paid effortlessly.',
+            heroSubtitle: 'Wherever you are in the world, whatever your language or home currency, publish rich digital products (up to 4 images + 1 video), track real-time stats, and receive automatic TRX payouts on FaucetPay after buyer approval or 24h.',
+            ctaCreate: 'Start your store for free',
+            ctaLogin: 'Sign in to my space',
+            navHow: 'How it works',
+            navFeatures: 'Creator Benefits',
+            navLogin: 'Sign in',
+            navCreate: 'Create store',
+            bandTitle: 'Ready to launch your store?',
+            bandDesc: 'Create your creator account in seconds or sign in to manage your products and promo links.',
+            bandCreate: 'Create my store now',
+            bandLogin: 'I already have a creator account'
+        },
+        es: {
+            dir: 'ltr',
+            heroPill: 'Abierto a creadores de todo el mundo • Pagos automáticos en TRX',
+            heroTitle: 'Crea tu tienda digital, comparte tus enlaces y cobra sin fricción.',
+            heroSubtitle: 'Estés donde estés en el mundo, sin importar tu idioma o moneda local, publica productos digitales completos (hasta 4 imágenes + 1 video), revisa tus estadísticas y recibe pagos automáticos en TRX en FaucetPay tras la aprobación del cliente o 24h.',
+            ctaCreate: 'Crear mi tienda gratis',
+            ctaLogin: 'Iniciar sesión',
+            navHow: 'Cómo funciona',
+            navFeatures: 'Beneficios',
+            navLogin: 'Iniciar sesión',
+            navCreate: 'Crear tienda',
+            bandTitle: '¿Listo para empezar tu tienda?',
+            bandDesc: 'Crea tu cuenta de creador en segundos o inicia sesión para gestionar tus productos y enlaces.',
+            bandCreate: 'Crear mi tienda ahora',
+            bandLogin: 'Ya tengo una cuenta de creador'
+        },
+        ar: {
+            dir: 'rtl',
+            heroPill: 'متاح للمبدعين حول العالم • دفعات تلقائية بعملة TRX',
+            heroTitle: 'أنشئ متجرك الرقمي، شارك روابطك، واستلم أرباحك بسهولة.',
+            heroSubtitle: 'أينما كنت في العالم وبأي لغة أو عملة تستخدمها، انشر منتجاتك الرقمية مع وصف وصور وفيديو، وتابع إحصائياتك، واستلم دفعاتك تلقائياً عبر FaucetPay بعملة TRX بعد تأكيد المشتري أو مرور 24 ساعة.',
+            ctaCreate: 'أنشئ متجرك مجاناً',
+            ctaLogin: 'تسجيل الدخول إلى حسابي',
+            navHow: 'كيف يعمل',
+            navFeatures: 'المزايا',
+            navLogin: 'دخول',
+            navCreate: 'إنشاء متجر',
+            bandTitle: 'هل أنت مستعد لإطلاق متجرك؟',
+            bandDesc: 'أنشئ حساب المبدع في ثوانٍ أو سجل الدخول لإدارة منتجاتك وروابط الترويج.',
+            bandCreate: 'إنشاء متجري الآن',
+            bandLogin: 'لدي حساب مبدع بالفعل'
+        }
+    };
+
+    const langSelect = document.getElementById('langSelect');
+    function applyLang(lang) {
+        const d = I18N[lang] || I18N.fr;
+        document.documentElement.dir = d.dir;
+        document.documentElement.lang = lang;
+        Object.keys(d).forEach(k => {
+            if (k === 'dir') return;
+            const el = document.getElementById(k);
+            if (el) el.textContent = d[k];
+        });
+        localStorage.setItem('jngoda_lang', lang);
+    }
+
+    langSelect.addEventListener('change', e => applyLang(e.target.value));
+    const savedLang = localStorage.getItem('jngoda_lang') || 'fr';
+    langSelect.value = savedLang;
+    applyLang(savedLang);
+</script>
+</body>
+</html>
