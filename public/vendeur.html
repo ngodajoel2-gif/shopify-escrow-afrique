@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail Vendeur - Marketplace Afrique</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1f2937; }
+        .container { max-width: 650px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        h1 { margin-top: 0; color: #059669; }
+        h2 { font-size: 1.2rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-top: 25px; }
+        label { display: block; font-weight: 600; margin-top: 12px; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 12px; background: #059669; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #047857; }
+        .alert { padding: 12px; border-radius: 6px; margin-top: 15px; display: none; font-size: 0.95rem; }
+        .success { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Espace Créateur Afrique</h1>
+        <p>Vendez vos produits numériques et recevez vos paiements automatiquement par Mobile Money (après validation client sous 24h).</p>
+
+        <h2>1. Créer / Identifier votre compte vendeur</h2>
+        <form id="vendorForm">
+            <label>Nom de votre marque / boutique</label>
+            <input type="text" id="shop_name" placeholder="Ex: Académie Digital Dakar" required>
+
+            <label>Votre Email</label>
+            <input type="email" id="email" placeholder="vendeur@email.com" required>
+
+            <label>Pays (Afrique uniquement)</label>
+            <select id="country_code" required>
+                <option value="CI">Côte d'Ivoire (XOF)</option>
+                <option value="SN">Sénégal (XOF)</option>
+                <option value="CM">Cameroun (XAF)</option>
+                <option value="BJ">Bénin (XOF)</option>
+                <option value="TG">Togo (XOF)</option>
+                <option value="ML">Mali (XOF)</option>
+                <option value="BF">Burkina Faso (XOF)</option>
+                <option value="NG">Nigeria (NGN)</option>
+                <option value="GH">Ghana (GHS)</option>
+                <option value="KE">Kenya (KES)</option>
+            </select>
+
+            <label>Moyen de paiement local</label>
+            <select id="payment_method" required>
+                <option value="WAVE">Wave Mobile Money</option>
+                <option value="ORANGE_MONEY">Orange Money</option>
+                <option value="MTN_MOMO">MTN Mobile Money</option>
+                <option value="MOOV_MONEY">Moov Money</option>
+                <option value="MPESA">M-Pesa</option>
+                <option value="BANK_LOCAL">Virement Bancaire Local</option>
+            </select>
+
+            <label>Numéro Mobile Money (avec indicatif pays, ex: +2250700000000)</label>
+            <input type="text" id="payout_account" placeholder="+225..." required>
+
+            <button type="submit">Enregistrer mon profil vendeur</button>
+        </form>
+        <div id="vendorAlert" class="alert"></div>
+
+        <h2>2. Publier un produit numérique</h2>
+        <form id="productForm">
+            <label>Votre ID Vendeur (obtenu juste au-dessus)</label>
+            <input type="number" id="vendor_id" placeholder="Ex: 1" required>
+
+            <label>Titre du produit numérique</label>
+            <input type="text" id="title" placeholder="Ex: Guide complet E-commerce 2026 (PDF)" required>
+
+            <label>Prix de vente (dans la devise de ta boutique Shopify)</label>
+            <input type="number" step="0.01" id="price" placeholder="Ex: 15.00" required>
+
+            <label>Lien du fichier numérique (Google Drive, Dropbox, S3...)</label>
+            <input type="url" id="file_url" placeholder="https://..." required>
+
+            <button type="submit">Publier sur la boutique</button>
+        </form>
+        <div id="productAlert" class="alert"></div>
+    </div>
+
+    <script>
+        document.getElementById('vendorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('vendorAlert');
+            const payload = {
+                shop_name: document.getElementById('shop_name').value,
+                email: document.getElementById('email').value,
+                country_code: document.getElementById('country_code').value,
+                payment_method: document.getElementById('payment_method').value,
+                payout_account: document.getElementById('payout_account').value
+            };
+
+            const res = await fetch('/api/vendors', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            alertBox.style.display = 'block';
+            if (res.ok) {
+                alertBox.className = 'alert success';
+                alertBox.innerHTML = `✅ Profil enregistré ! Votre <b>ID Vendeur est : ${data.vendor.id}</b>. Utilisez-le ci-dessous pour publier.`;
+                document.getElementById('vendor_id').value = data.vendor.id;
+            } else {
+                alertBox.className = 'alert error';
+                alertBox.textContent = '❌ Erreur : ' + data.error;
+            }
+        });
+
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('productAlert');
+            const payload = {
+                vendor_id: document.getElementById('vendor_id').value,
+                title: document.getElementById('title').value,
+                price: document.getElementById('price').value,
+                file_url: document.getElementById('file_url').value
+            };
+
+            alertBox.style.display = 'block';
+            alertBox.className = 'alert success';
+            alertBox.textContent = '⏳ Publication en cours sur Shopify...';
+
+            const res = await fetch('/api/products', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alertBox.className = 'alert success';
+                alertBox.innerHTML = `🎉 Produit publié sur Shopify ! (ID Shopify : ${data.product.shopify_product_id})`;
+                document.getElementById('productForm').reset();
+            } else {
+                alertBox.className = 'alert error';
+                alertBox.textContent = '❌ Erreur : ' + data.error;
+            }
+        });
+    </script>
+</body>
+</html>
