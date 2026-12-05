@@ -22,7 +22,7 @@ const pool = new Pool({
 });
 
 const PAYOUT_CURRENCY = 'TRX';
-const PUBLIC_STORE_URL = (process.env.PUBLIC_STORE_URL || 'https://jngoda.com').replace(/\/$/, '');
+const APP_BASE = (process.env.APP_BASE_URL || 'https://shopify-escrow-afrique-production.up.railway.app').replace(/\/$/, '');
 
 const AFRICAN_COUNTRIES = [
     'DZ','AO','BJ','BW','BF','BI','CV','CM','CF','TD','KM','CG','CD','CI','DJ',
@@ -30,6 +30,16 @@ const AFRICAN_COUNTRIES = [
     'MW','ML','MR','MU','MA','MZ','NA','NE','NG','RW','ST','SN','SC','SL','SO',
     'ZA','SS','SD','TZ','TG','TN','UG','ZM','ZW'
 ];
+
+function slugifyShopName(name, id) {
+    const base = String(name || 'boutique')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'boutique';
+    return id ? `${base}-${id}` : base;
+}
 
 async function initDatabase() {
     const client = await pool.connect();
@@ -50,6 +60,7 @@ async function initDatabase() {
                 id SERIAL PRIMARY KEY,
                 email VARCHAR(255) UNIQUE NOT NULL,
                 shop_name VARCHAR(255) NOT NULL,
+                shop_slug VARCHAR(255) UNIQUE,
                 country_code VARCHAR(5) NOT NULL,
                 payment_method VARCHAR(50) DEFAULT 'FAUCETPAY',
                 payout_account VARCHAR(255) NOT NULL,
@@ -60,6 +71,7 @@ async function initDatabase() {
                 created_at TIMESTAMP DEFAULT NOW()
             );
 
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS shop_slug VARCHAR(255);
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS faucetpay_email VARCHAR(255);
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS balance NUMERIC(12,4) DEFAULT 0.0000;
 
@@ -105,6 +117,12 @@ async function initDatabase() {
                 created_at TIMESTAMP DEFAULT NOW()
             );
         `);
+
+        const missingSlugs = await client.query('SELECT id, shop_name FROM vendors WHERE shop_slug IS NULL OR shop_slug = \'\'');
+        for (const v of missingSlugs.rows) {
+            await client.query('UPDATE vendors SET shop_slug = $1 WHERE id = $2', [slugifyShopName(v.shop_name, v.id), v.id]);
+        }
+
         console.log('Tables PostgreSQL pretes.');
     } finally {
         client.release();
@@ -388,11 +406,10 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
     }
 }
 
-// Authentification OAuth Shopify
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
-    const redirectUri = `${process.env.APP_BASE_URL}/auth/callback`;
+    const redirectUri = `${APP_BASE}/auth/callback`;
     const installUrl = `https://${shop}/admin/oauth/authorize?client_id=${process.env.SHOPIFY_CLIENT_ID}&scope=${scopes}&redirect_uri=${encodeURIComponent(redirectUri)}`;
     res.redirect(installUrl);
 });
@@ -418,12 +435,14 @@ app.get('/auth/callback', async (req, res) => {
     }
 });
 
-// Enregistrer ou récupérer un vendeur
+// Enregistrer ou récupérer un vendeur avec son slug de boutique personnalisé
 app.post('/api/vendors', async (req, res) => {
     try {
         const { email, shop_name, country_code, payout_account, faucetpay_email } = req.body;
         const code = (country_code || '').toUpperCase();
         const fpEmail = (faucetpay_email || payout_account || '').trim();
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const cleanShopName = String(shop_name || '').trim();
 
         if (!AFRICAN_COUNTRIES.includes(code)) {
             return res.status(400).json({ error: 'Code pays non pris en charge.' });
@@ -433,21 +452,81 @@ app.post('/api/vendors', async (req, res) => {
             return res.status(400).json({ error: 'L’adresse email FaucetPay est obligatoire.' });
         }
 
+        const existingRes = await pool.query('SELECT id FROM vendors WHERE email = $1', [cleanEmail]);
+        const targetId = existingRes.rows[0]?.id || null;
+        const slug = slugifyShopName(cleanShopName, targetId);
+
         const result = await pool.query(
-            `INSERT INTO vendors (email, shop_name, country_code, payment_method, payout_account, faucetpay_email, currency)
-             VALUES ($1, $2, $3, 'FAUCETPAY', $4, $4, 'TRX')
+            `INSERT INTO vendors (email, shop_name, shop_slug, country_code, payment_method, payout_account, faucetpay_email, currency)
+             VALUES ($1, $2, $3, $4, 'FAUCETPAY', $5, $5, 'TRX')
              ON CONFLICT (email) DO UPDATE SET
                 shop_name = EXCLUDED.shop_name,
+                shop_slug = COALESCE(NULLIF(vendors.shop_slug, ''), EXCLUDED.shop_slug),
                 country_code = EXCLUDED.country_code,
                 payment_method = 'FAUCETPAY',
                 payout_account = EXCLUDED.payout_account,
                 faucetpay_email = EXCLUDED.faucetpay_email,
                 currency = 'TRX'
              RETURNING *`,
-            [email.trim().toLowerCase(), shop_name.trim(), code, fpEmail]
+            [cleanEmail, cleanShopName, slug, code, fpEmail]
         );
 
-        res.json({ vendor: result.rows[0] });
+        let vendor = result.rows[0];
+        if (!vendor.shop_slug) {
+            const finalSlug = slugifyShopName(vendor.shop_name, vendor.id);
+            const upd = await pool.query('UPDATE vendors SET shop_slug = $1 WHERE id = $2 RETURNING *', [finalSlug, vendor.id]);
+            vendor = upd.rows[0];
+        }
+
+        res.json({
+            vendor: {
+                ...vendor,
+                storefront_url: `${APP_BASE}/boutique/${vendor.shop_slug}`
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Données publiques de la boutique personnalisée d'un vendeur (par slug ou ID)
+app.get('/api/storefront/:identifier', async (req, res) => {
+    try {
+        const ident = String(req.params.identifier || '').trim();
+        const isNumeric = /^\d+$/.test(ident);
+
+        const vendorRes = await pool.query(
+            isNumeric
+                ? 'SELECT id, shop_name, shop_slug, country_code FROM vendors WHERE id = $1'
+                : 'SELECT id, shop_name, shop_slug, country_code FROM vendors WHERE shop_slug = $1',
+            [isNumeric ? Number(ident) : ident]
+        );
+
+        if (vendorRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Boutique vendeur introuvable.' });
+        }
+
+        const vendor = vendorRes.rows[0];
+        const prodRes = await pool.query(
+            `SELECT id, vendor_id, title, description, category, price, images, video_url, shopify_product_id, shopify_handle, status, created_at
+             FROM products
+             WHERE vendor_id = $1 AND status = 'ACTIVE'
+             ORDER BY created_at DESC`,
+            [vendor.id]
+        );
+
+        const products = prodRes.rows.map(p => ({
+            ...p,
+            images: Array.isArray(p.images) ? p.images : []
+        }));
+
+        res.json({
+            vendor: {
+                ...vendor,
+                storefront_url: `${APP_BASE}/boutique/${vendor.shop_slug}`
+            },
+            products
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -462,6 +541,8 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
             return res.status(404).json({ error: 'Vendeur introuvable.' });
         }
         const vendor = vendorRes.rows[0];
+        const slug = vendor.shop_slug || slugifyShopName(vendor.shop_name, vendor.id);
+        const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
 
         const productsRes = await pool.query(
             `SELECT p.*,
@@ -501,14 +582,16 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
         const products = productsRes.rows.map(p => ({
             ...p,
             images: Array.isArray(p.images) ? p.images : [],
-            promo_url: p.shopify_handle
-                ? `${PUBLIC_STORE_URL}/products/${p.shopify_handle}`
-                : `${PUBLIC_STORE_URL}/collections/all`
+            promo_url: `${storefrontUrl}#product-${p.id}`
         }));
 
         res.json({
-            vendor,
-            store_url: PUBLIC_STORE_URL,
+            vendor: {
+                ...vendor,
+                shop_slug: slug,
+                storefront_url: storefrontUrl
+            },
+            store_url: storefrontUrl,
             stats: {
                 ...statsRes.rows[0],
                 active_products: products.filter(p => p.status === 'ACTIVE').length,
@@ -533,6 +616,8 @@ app.post('/api/products', async (req, res) => {
             return res.status(404).json({ error: 'Vendeur introuvable. Créez votre profil d’abord.' });
         }
         const vendor = vendorRes.rows[0];
+        const slug = vendor.shop_slug || slugifyShopName(vendor.shop_name, vendor.id);
+        const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
 
         const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
 
@@ -574,7 +659,7 @@ app.post('/api/products', async (req, res) => {
         );
 
         const product = dbProduct.rows[0];
-        product.promo_url = handle ? `${PUBLIC_STORE_URL}/products/${handle}` : PUBLIC_STORE_URL;
+        product.promo_url = `${storefrontUrl}#product-${product.id}`;
 
         res.json({ product });
     } catch (err) {
@@ -590,7 +675,7 @@ app.put('/api/products/:id', async (req, res) => {
         const { vendor_id, title, description, category, price, file_url, images, video_url, status } = req.body;
 
         const existingRes = await pool.query(
-            `SELECT p.*, v.shop_name FROM products p
+            `SELECT p.*, v.shop_name, v.shop_slug FROM products p
              JOIN vendors v ON p.vendor_id = v.id
              WHERE p.id = $1 AND p.vendor_id = $2`,
             [productId, Number(vendor_id)]
@@ -603,6 +688,8 @@ app.put('/api/products/:id', async (req, res) => {
         const existing = existingRes.rows[0];
         const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
         const nextStatus = status === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
+        const slug = existing.shop_slug || slugifyShopName(existing.shop_name, existing.vendor_id);
+        const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
 
         let updatedHandle = existing.shopify_handle;
 
@@ -659,7 +746,7 @@ app.put('/api/products/:id', async (req, res) => {
         );
 
         const updatedProduct = updatedRes.rows[0];
-        updatedProduct.promo_url = updatedHandle ? `${PUBLIC_STORE_URL}/products/${updatedHandle}` : PUBLIC_STORE_URL;
+        updatedProduct.promo_url = `${storefrontUrl}#product-${updatedProduct.id}`;
 
         res.json({ product: updatedProduct });
     } catch (err) {
@@ -668,7 +755,6 @@ app.put('/api/products/:id', async (req, res) => {
     }
 });
 
-// Vérification HMAC des webhooks Shopify
 function verifyShopifyWebhook(req) {
     const hmacHeader = req.get('X-Shopify-Hmac-Sha256');
     if (!hmacHeader || !process.env.SHOPIFY_CLIENT_SECRET || !req.rawBody) return false;
@@ -716,7 +802,7 @@ app.post('/webhooks/orders-paid', async (req, res) => {
                     [shopifyOrderId, product.id, product.vendor_id, customerEmail, grossAmount, commissionAmount, netPayoutAmount, downloadToken, validationDeadline]
                 );
 
-                console.log(`Commande ${shopifyOrderId} créée. Lien produit/approbation : ${process.env.APP_BASE_URL}/download/${downloadToken}`);
+                console.log(`Commande ${shopifyOrderId} créée. Lien produit/approbation : ${APP_BASE}/download/${downloadToken}`);
             }
         }
 
@@ -727,7 +813,11 @@ app.post('/webhooks/orders-paid', async (req, res) => {
     }
 });
 
-// Page client : voir le produit et cliquer sur "Approuver la commande"
+// Page boutique personnalisée d'un vendeur
+app.get(['/boutique/:slug', '/boutique'], (req, res) => {
+    res.sendFile('boutique.html', { root: 'public' });
+});
+
 app.get('/download/:token', async (req, res) => {
     try {
         const resOrder = await pool.query(
@@ -821,7 +911,6 @@ app.get('/api/escrow-orders', async (req, res) => {
     }
 });
 
-// Approbation automatique après 24h + crédit solde + envoi FaucetPay
 setInterval(async () => {
     try {
         const expiredOrders = await pool.query(`

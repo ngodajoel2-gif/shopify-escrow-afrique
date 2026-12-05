@@ -338,7 +338,7 @@
     </div>
     <div class="header-actions">
         <span id="headerVendorBadge">Aucun profil chargé</span>
-        <a href="https://jngoda.com" target="_blank" class="btn btn-secondary btn-sm">Voir la boutique</a>
+        <a id="headerStoreBtn" href="/boutique" target="_blank" class="btn btn-secondary btn-sm">Voir ma boutique</a>
     </div>
 </header>
 
@@ -666,6 +666,7 @@
             document.getElementById('country_code').value = data.vendor.country_code || 'CI';
             document.getElementById('faucetpay_email').value = data.vendor.faucetpay_email || '';
             document.getElementById('headerVendorBadge').textContent = `${data.vendor.shop_name} (ID #${data.vendor.id})`;
+            document.getElementById('headerStoreBtn').href = data.vendor.storefront_url || `/boutique?vendor=${data.vendor.id}`;
 
             // Statistiques
             document.getElementById('statNetRevenue').textContent = `${data.stats.net_revenue} $`;

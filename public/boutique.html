@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique Créateur</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+        }
+        header {
+            background: #0f172a;
+            color: #fff;
+            padding: 20px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .shop-title { font-size: 1.4rem; font-weight: 700; margin: 0; }
+        .shop-sub { font-size: 0.88rem; color: #94a3b8; margin-top: 4px; }
+        .container { max-width: 1140px; margin: 32px auto; padding: 0 20px 60px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 22px;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .thumb {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+        .body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+        .cat { font-size: 0.78rem; font-weight: 600; color: #059669; text-transform: uppercase; }
+        .title { font-size: 1.1rem; font-weight: 700; margin: 6px 0 8px; }
+        .desc { font-size: 0.9rem; color: #475569; line-height: 1.45; margin: 0 0 14px; }
+        .footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .price { font-size: 1.15rem; font-weight: 700; }
+        .btn {
+            background: #059669;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.88rem;
+        }
+        .btn:hover { background: #047857; }
+        .empty-state {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 48px 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1 class="shop-title" id="shopName">Chargement de la boutique...</h1>
+        <div class="shop-sub" id="shopInfo">Boutique officielle du créateur</div>
+    </div>
+    <a href="/vendeur.html" class="btn">Espace Créateur</a>
+</header>
+
+<div class="container">
+    <div id="productsGrid" class="grid"></div>
+</div>
+
+<script>
+    const SHOPIFY_DOMAIN = '36r11p-fp.myshopify.com';
+
+    function getIdentifier() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('vendor')) return params.get('vendor');
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        if (parts[0] === 'boutique' && parts[1]) return parts[1];
+        return '';
+    }
+
+    async function loadStorefront() {
+        const ident = getIdentifier();
+        const grid = document.getElementById('productsGrid');
+
+        if (!ident) {
+            document.getElementById('shopName').textContent = 'Boutique introuvable';
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun produit</div>`;
+            return;
+        }
+
+        const res = await fetch(`/api/storefront/${encodeURIComponent(ident)}`);
+        if (!res.ok) {
+            document.getElementById('shopName').textContent = 'Boutique introuvable';
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun produit</div>`;
+            return;
+        }
+
+        const data = await res.json();
+        document.title = `${data.vendor.shop_name} — Boutique`;
+        document.getElementById('shopName').textContent = data.vendor.shop_name;
+        document.getElementById('shopInfo').textContent = `Boutique personnalisée • ${data.products.length} produit(s)`;
+
+        if (!data.products || data.products.length === 0) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun produit</div>`;
+            return;
+        }
+
+        grid.innerHTML = data.products.map(p => {
+            const img = (p.images && p.images[0])
+                ? `<img class="thumb" src="${p.images[0]}" alt="${p.title}">`
+                : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:#64748b;">Aucun visuel</div>`;
+
+            const buyUrl = p.shopify_variant_id
+                ? `https://${SHOPIFY_DOMAIN}/cart/${p.shopify_variant_id}:1`
+                : (p.shopify_handle ? `https://${SHOPIFY_DOMAIN}/products/${p.shopify_handle}` : '#');
+
+            return `
+                <div class="card" id="product-${p.id}">
+                    ${img}
+                    <div class="body">
+                        <span class="cat">${p.category || 'Produit Numérique'}</span>
+                        <h2 class="title">${p.title}</h2>
+                        <p class="desc">${p.description || ''}</p>
+                        <div class="footer">
+                            <span class="price">${Number(p.price).toFixed(2)} $</span>
+                            <a class="btn" href="${buyUrl}" target="_blank">Commander</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    loadStorefront();
+</script>
+</body>
+</html>
