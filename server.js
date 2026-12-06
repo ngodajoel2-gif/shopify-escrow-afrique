@@ -50,7 +50,7 @@ const pool = new Pool({
 
 const PAYOUT_CURRENCY = 'TRX';
 const FAUCETPAY_REFERRAL_URL = 'https://faucetpay.io/r/10366524';
-const APP_BASE = (process.env.APP_BASE_URL || 'https://shopify-escrow-afrique-production.up.railway.app').replace(/\/$/, '');
+const APP_BASE = (process.env.APP_BASE_URL || 'https://jngoda.store').replace(/\/$/, '');
 
 const CAD_RATES = {
     CAD: 1, USD: 0.72, EUR: 0.67, GBP: 0.57, CHF: 0.63, JPY: 110, CNY: 5.2, INR: 60.5,
@@ -517,7 +517,7 @@ app.post('/api/upload', upload.array('images', 4), (req, res) => {
     }
 });
 
-// Authentification OAuth
+// Authentification OAuth Shopify (utilise https://jngoda.store/auth/callback)
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
@@ -1189,7 +1189,7 @@ app.get('/', (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 initDatabase().then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
         console.log(`Serveur demarre sur le port ${PORT}`);
     });
 });
