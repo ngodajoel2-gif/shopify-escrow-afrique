@@ -142,7 +142,7 @@ async function initDatabase() {
                 email VARCHAR(255) UNIQUE NOT NULL,
                 shop_name VARCHAR(255) NOT NULL,
                 shop_slug VARCHAR(255) UNIQUE,
-                country_code VARCHAR(5) NOT NULL,
+                country_code VARCHAR(10) NOT NULL,
                 preferred_lang VARCHAR(12) DEFAULT 'fr',
                 preferred_currency VARCHAR(12) DEFAULT 'CAD',
                 payment_method VARCHAR(50) DEFAULT 'FAUCETPAY',
@@ -151,6 +151,8 @@ async function initDatabase() {
                 balance NUMERIC(12,4) DEFAULT 0.0000,
                 currency VARCHAR(10) DEFAULT 'TRX',
                 commission_rate NUMERIC(5,2) DEFAULT 20.00,
+                legal_policy TEXT DEFAULT '',
+                legal_pages TEXT DEFAULT '',
                 created_at TIMESTAMP DEFAULT NOW()
             );
 
@@ -159,6 +161,8 @@ async function initDatabase() {
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS preferred_currency VARCHAR(12) DEFAULT 'CAD';
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS faucetpay_email VARCHAR(255);
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS balance NUMERIC(12,4) DEFAULT 0.0000;
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS legal_policy TEXT DEFAULT '';
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS legal_pages TEXT DEFAULT '';
 
             CREATE TABLE IF NOT EXISTS products (
                 id SERIAL PRIMARY KEY,
@@ -587,7 +591,7 @@ app.post('/api/vendors', async (req, res) => {
             preferred_currency
         } = req.body;
 
-        const code = String(country_code || 'FR').toUpperCase().slice(0, 5);
+        const code = String(country_code || 'FR').toUpperCase().slice(0, 10);
         const fpEmail = String(faucetpay_email || payout_account || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanShopName = String(shop_name || '').trim();
@@ -647,6 +651,31 @@ app.post('/api/vendors', async (req, res) => {
     }
 });
 
+// Enregistrer les politiques et pages légales rédigées par le vendeur pour sa boutique
+app.put('/api/vendors/:id/legal', async (req, res) => {
+    try {
+        const vendorId = Number(req.params.id);
+        const legalPolicy = String(req.body?.legal_policy || '').trim();
+        const legalPages = String(req.body?.legal_pages || '').trim();
+
+        const upd = await pool.query(
+            `UPDATE vendors
+             SET legal_policy = $1, legal_pages = $2
+             WHERE id = $3
+             RETURNING id, shop_name, shop_slug, legal_policy, legal_pages`,
+            [legalPolicy, legalPages, vendorId]
+        );
+
+        if (upd.rows.length === 0) {
+            return res.status(404).json({ error: 'Vendeur introuvable.' });
+        }
+
+        res.json({ vendor: upd.rows[0] });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Mise à jour rapide de la langue et de la devise du vendeur (répercutée sur sa boutique)
 app.patch('/api/vendors/:id/preferences', async (req, res) => {
     try {
@@ -693,7 +722,7 @@ app.post('/api/storefront/:identifier/visit', async (req, res) => {
     }
 });
 
-// Données publiques de la boutique personnalisée d'un vendeur
+// Données publiques de la boutique personnalisée d'un vendeur (incluant ses politiques & pages légales)
 app.get('/api/storefront/:identifier', async (req, res) => {
     try {
         const ident = String(req.params.identifier || '').trim();
@@ -701,8 +730,8 @@ app.get('/api/storefront/:identifier', async (req, res) => {
 
         const vendorRes = await pool.query(
             isNumeric
-                ? 'SELECT id, shop_name, shop_slug, country_code, preferred_lang, preferred_currency FROM vendors WHERE id = $1'
-                : 'SELECT id, shop_name, shop_slug, country_code, preferred_lang, preferred_currency FROM vendors WHERE shop_slug = $1',
+                ? 'SELECT id, shop_name, shop_slug, country_code, preferred_lang, preferred_currency, legal_policy, legal_pages FROM vendors WHERE id = $1'
+                : 'SELECT id, shop_name, shop_slug, country_code, preferred_lang, preferred_currency, legal_policy, legal_pages FROM vendors WHERE shop_slug = $1',
             [isNumeric ? Number(ident) : ident]
         );
 
@@ -957,7 +986,7 @@ app.put('/api/products/:id', async (req, res) => {
             [
                 String(title).trim(),
                 String(description || '').trim(),
-                (category || 'Produit Numerique').trim(),
+                (category || existing.category || 'Produit Numerique').trim(),
                 price,
                 String(file_url).trim(),
                 JSON.stringify(cleanImages),
@@ -1034,7 +1063,7 @@ app.post('/webhooks/orders-paid', async (req, res) => {
     }
 });
 
-app.get(['/boutique/:slug', '/boutique'], (req, res) => {
+app.get(['/boutique/:slug/legal', '/boutique/:slug', '/boutique'], (req, res) => {
     res.sendFile('boutique.html', { root: 'public' });
 });
 

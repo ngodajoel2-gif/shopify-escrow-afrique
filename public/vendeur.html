@@ -109,6 +109,7 @@
             background: #fff;
         }
         textarea { min-height: 100px; resize: vertical; }
+        textarea.legal-area { min-height: 150px; }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -238,6 +239,7 @@
     <div class="tabs">
         <button class="tab-btn active" data-tab="tab-products">Mes Produits & Liens Promo</button>
         <button class="tab-btn" data-tab="tab-create">+ Publier un Produit</button>
+        <button class="tab-btn" data-tab="tab-legal">Politiques & Pages Légales Boutique</button>
         <button class="tab-btn" data-tab="tab-orders">Ventes & FaucetPay</button>
         <button class="tab-btn" data-tab="tab-profile">Connexion / Créer Boutique</button>
     </div>
@@ -317,7 +319,28 @@
         </div>
     </div>
 
-    <!-- ONGLET 3 : VENTES & FAUCETPAY -->
+    <!-- ONGLET 3 : POLITIQUES & PAGES LÉGALES DE LA BOUTIQUE -->
+    <div id="tab-legal" class="tab-panel">
+        <div class="card">
+            <h2>Politiques & Pages Légales de votre boutique (visibles par vos visiteurs)</h2>
+            <p class="subtitle">Rédigez et publiez vos propres règles de vente, livraison numérique, remboursement et mentions légales. Vos visiteurs les verront dans votre boutique sans aucun lien vers la plateforme.</p>
+
+            <form id="vendorLegalForm">
+                <div class="form-group">
+                    <label>Politique de vente, livraison numérique & remboursement de votre boutique</label>
+                    <textarea id="legal_policy" class="legal-area" placeholder="Ex: Tous nos produits sont numériques et livrés par lien de téléchargement après commande. Conditions de support, licence d'utilisation et politique de remboursement..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Pages légales & mentions de votre marque (CGV, Confidentialité, Contact)</label>
+                    <textarea id="legal_pages" class="legal-area" placeholder="Ex: Nom commercial, email de contact client, protection des données de commande, conditions d'utilisation de vos produits numériques..."></textarea>
+                </div>
+                <button type="submit" class="btn">Publier mes politiques & pages légales</button>
+            </form>
+            <div id="legalAlert" class="alert"></div>
+        </div>
+    </div>
+
+    <!-- ONGLET 4 : VENTES & FAUCETPAY -->
     <div id="tab-orders" class="tab-panel">
         <div class="card">
             <h2>Historique des ventes et paiements FaucetPay (cryptomonnaie)</h2>
@@ -343,7 +366,7 @@
         </div>
     </div>
 
-    <!-- ONGLET 4 : CONNEXION / CRÉATION BOUTIQUE -->
+    <!-- ONGLET 5 : CONNEXION / CRÉATION BOUTIQUE -->
     <div id="tab-profile" class="tab-panel">
         <div class="form-grid">
             <div class="card">
@@ -375,34 +398,8 @@
                         <input type="email" id="email" placeholder="vendeur@email.com" required>
                     </div>
                     <div class="form-group">
-                        <label>Pays *</label>
-                        <select id="country_code" required>
-                            <option value="FR">France</option>
-                            <option value="CA">Canada</option>
-                            <option value="BE">Belgique</option>
-                            <option value="CH">Suisse</option>
-                            <option value="US">États-Unis</option>
-                            <option value="GB">Royaume-Uni</option>
-                            <option value="CI">Côte d'Ivoire</option>
-                            <option value="SN">Sénégal</option>
-                            <option value="CM">Cameroun</option>
-                            <option value="BJ">Bénin</option>
-                            <option value="TG">Togo</option>
-                            <option value="ML">Mali</option>
-                            <option value="BF">Burkina Faso</option>
-                            <option value="NG">Nigeria</option>
-                            <option value="GH">Ghana</option>
-                            <option value="KE">Kenya</option>
-                            <option value="CD">RD Congo</option>
-                            <option value="MA">Maroc</option>
-                            <option value="ZA">Afrique du Sud</option>
-                            <option value="ES">Espagne</option>
-                            <option value="IT">Italie</option>
-                            <option value="DE">Allemagne</option>
-                            <option value="AE">Émirats arabes unis</option>
-                            <option value="BR">Brésil</option>
-                            <option value="IN">Inde</option>
-                        </select>
+                        <label>Pays (tous les pays du monde) *</label>
+                        <select id="country_code" required></select>
                     </div>
                     <div class="form-group">
                         <label>Adresse FaucetPay (cryptomonnaie) *</label>
@@ -489,6 +486,39 @@
 </footer>
 
 <script>
+    const ALL_COUNTRIES = [
+        ['AF','Afghanistan'],['ZA','Afrique du Sud'],['AL','Albanie'],['DZ','Algérie'],['DE','Allemagne'],['AD','Andorre'],['AO','Angola'],['AG','Antigua-et-Barbuda'],['SA','Arabie saoudite'],['AR','Argentine'],['AM','Arménie'],['AU','Australie'],['AT','Autriche'],['AZ','Azerbaïdjan'],
+        ['BS','Bahamas'],['BH','Bahreïn'],['BD','Bangladesh'],['BB','Barbade'],['BE','Belgique'],['BZ','Belize'],['BJ','Bénin'],['BT','Bhoutan'],['BY','Biélorussie'],['BO','Bolivie'],['BA','Bosnie-Herzégovine'],['BW','Botswana'],['BR','Brésil'],['BN','Brunei'],['BG','Bulgarie'],['BF','Burkina Faso'],['BI','Burundi'],
+        ['KH','Cambodge'],['CM','Cameroun'],['CA','Canada'],['CV','Cap-Vert'],['CF','République centrafricaine'],['CL','Chili'],['CN','Chine'],['CY','Chypre'],['CO','Colombie'],['KM','Comores'],['CG','Congo-Brazzaville'],['CD','RD Congo'],['KP','Corée du Nord'],['KR','Corée du Sud'],['CR','Costa Rica'],['CI','Côte d\'Ivoire'],['HR','Croatie'],['CU','Cuba'],
+        ['DK','Danemark'],['DJ','Djibouti'],['DM','Dominique'],
+        ['EG','Égypte'],['AE','Émirats arabes unis'],['EC','Équateur'],['ER','Érythrée'],['ES','Espagne'],['EE','Estonie'],['SZ','Eswatini'],['US','États-Unis'],['ET','Éthiopie'],
+        ['FJ','Fidji'],['FI','Finlande'],['FR','France'],
+        ['GA','Gabon'],['GM','Gambie'],['GE','Géorgie'],['GH','Ghana'],['GR','Grèce'],['GD','Grenade'],['GT','Guatemala'],['GN','Guinée'],['GQ','Guinée équatoriale'],['GW','Guinée-Bissau'],['GY','Guyana'],
+        ['HT','Haïti'],['HN','Honduras'],['HU','Hongrie'],
+        ['IN','Inde'],['ID','Indonésie'],['IQ','Irak'],['IR','Iran'],['IE','Irlande'],['IS','Islande'],['IL','Israël'],['IT','Italie'],
+        ['JM','Jamaïque'],['JP','Japon'],['JO','Jordanie'],
+        ['KZ','Kazakhstan'],['KE','Kenya'],['KG','Kirghizistan'],['KI','Kiribati'],['KW','Koweït'],
+        ['LA','Laos'],['LS','Lesotho'],['LV','Lettonie'],['LB','Liban'],['LR','Liberia'],['LY','Libye'],['LI','Liechtenstein'],['LT','Lituanie'],['LU','Luxembourg'],
+        ['MK','Macédoine du Nord'],['MG','Madagascar'],['MY','Malaisie'],['MW','Malawi'],['MV','Maldives'],['ML','Mali'],['MT','Malte'],['MA','Maroc'],['MH','Îles Marshall'],['MU','Maurice'],['MR','Mauritanie'],['MX','Mexique'],['FM','Micronésie'],['MD','Moldavie'],['MC','Monaco'],['MN','Mongolie'],['ME','Monténégro'],['MZ','Mozambique'],['MM','Myanmar'],
+        ['NA','Namibie'],['NR','Nauru'],['NP','Népal'],['NI','Nicaragua'],['NE','Niger'],['NG','Nigeria'],['NO','Norvège'],['NZ','Nouvelle-Zélande'],
+        ['OM','Oman'],['UG','Ouganda'],['UZ','Ouzbékistan'],
+        ['PK','Pakistan'],['PW','Palaos'],['PA','Panama'],['PG','Papouasie-Nouvelle-Guinée'],['PY','Paraguay'],['NL','Pays-Bas'],['PE','Pérou'],['PH','Philippines'],['PL','Pologne'],['PT','Portugal'],['QA','Qatar'],
+        ['RO','Roumanie'],['GB','Royaume-Uni'],['RU','Russie'],['RW','Rwanda'],
+        ['KN','Saint-Kitts-et-Nevis'],['LC','Sainte-Lucie'],['VC','Saint-Vincent-et-les-Grenadines'],['SB','Îles Salomon'],['SV','Salvador'],['WS','Samoa'],['SM','Saint-Marin'],['ST','Sao Tomé-et-Principe'],['SN','Sénégal'],['RS','Serbie'],['SC','Seychelles'],['SL','Sierra Leone'],['SG','Singapour'],['SK','Slovaquie'],['SI','Slovénie'],['SO','Somalie'],['SD','Soudan'],['SS','Soudan du Sud'],['LK','Sri Lanka'],['SE','Suède'],['CH','Suisse'],['SR','Suriname'],['SY','Syrie'],
+        ['TJ','Tadjikistan'],['TZ','Tanzanie'],['TD','Tchad'],['CZ','Tchéquie'],['TH','Thaïlande'],['TL','Timor oriental'],['TG','Togo'],['TO','Tonga'],['TT','Trinité-et-Tobago'],['TN','Tunisie'],['TM','Turkménistan'],['TR','Turquie'],['TV','Tuvalu'],
+        ['UA','Ukraine'],['UY','Uruguay'],['VU','Vanuatu'],['VA','Vatican'],['VE','Venezuela'],['VN','Viêt Nam'],
+        ['YE','Yémen'],
+        ['ZM','Zambie'],['ZW','Zimbabwe']
+    ];
+
+    const countrySelect = document.getElementById('country_code');
+    ALL_COUNTRIES.forEach(([code, name]) => {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `${name} (${code})`;
+        countrySelect.appendChild(opt);
+    });
+
     const WORLD_LANGUAGES = [
         { code: 'fr', label: 'FR', rtl: false }, { code: 'en', label: 'EN', rtl: false },
         { code: 'es', label: 'ES', rtl: false }, { code: 'pt', label: 'PT', rtl: false },
@@ -515,7 +545,6 @@
 
     let currentVendorId = localStorage.getItem('jngoda_vendor_id') || '';
     let dashboardCache = null;
-    // Liste cumulative d'images sélectionnées (objets { file, previewUrl }) — max 4
     let stagedImages = [];
 
     const uiLangSelect = document.getElementById('uiLangSelect');
@@ -674,6 +703,8 @@
             document.getElementById('login_email').value = data.vendor.email || '';
             document.getElementById('country_code').value = data.vendor.country_code || 'FR';
             document.getElementById('faucetpay_email').value = data.vendor.faucetpay_email || '';
+            document.getElementById('legal_policy').value = data.vendor.legal_policy || '';
+            document.getElementById('legal_pages').value = data.vendor.legal_pages || '';
             document.getElementById('headerVendorBadge').textContent = `${data.vendor.shop_name} (#${data.vendor.id})`;
             document.getElementById('headerStoreBtn').href = data.vendor.storefront_url || `/boutique?vendor=${data.vendor.id}`;
 
@@ -774,6 +805,35 @@
     function closeEditModal() {
         document.getElementById('editModal').classList.remove('open');
     }
+
+    document.getElementById('vendorLegalForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('legalAlert');
+        if (!currentVendorId) {
+            alertBox.style.display = 'block';
+            alertBox.className = 'alert error';
+            alertBox.textContent = 'Connectez-vous ou créez votre boutique d’abord.';
+            return;
+        }
+        const res = await fetch(`/api/vendors/${currentVendorId}/legal`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                legal_policy: document.getElementById('legal_policy').value,
+                legal_pages: document.getElementById('legal_pages').value
+            })
+        });
+        const data = await res.json();
+        alertBox.style.display = 'block';
+        if (res.ok) {
+            alertBox.className = 'alert success';
+            alertBox.textContent = 'Politiques et pages légales enregistrées et publiées sur votre boutique.';
+            await loadDashboard();
+        } else {
+            alertBox.className = 'alert error';
+            alertBox.textContent = data.error;
+        }
+    });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
