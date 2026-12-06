@@ -27,18 +27,17 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, UPLOAD_DIR),
     filename: (req, file, cb) => {
         const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^a-z0-9.]/g, '');
-        const safeExt = ext || (file.mimetype.startsWith('video/') ? '.mp4' : '.jpg');
+        const safeExt = ext || '.jpg';
         cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
     }
 });
 
 const upload = multer({
     storage,
-    limits: { fileSize: 80 * 1024 * 1024 },
+    limits: { fileSize: 25 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-        const ok = file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/');
-        if (!ok) {
-            return cb(new Error('Seuls les fichiers image ou vidéo sont autorisés.'));
+        if (!file.mimetype.startsWith('image/')) {
+            return cb(new Error('Seuls les fichiers image sont autorisés pour l’upload.'));
         }
         cb(null, true);
     }
@@ -53,42 +52,14 @@ const PAYOUT_CURRENCY = 'TRX';
 const FAUCETPAY_REFERRAL_URL = 'https://faucetpay.io/r/10366524';
 const APP_BASE = (process.env.APP_BASE_URL || 'https://shopify-escrow-afrique-production.up.railway.app').replace(/\/$/, '');
 
-const COUNTRY_DEFAULTS = {
-    FR: { lang: 'fr', currency: 'EUR' },
-    BE: { lang: 'fr', currency: 'EUR' },
-    CH: { lang: 'fr', currency: 'CHF' },
-    CA: { lang: 'fr', currency: 'CAD' },
-    US: { lang: 'en', currency: 'USD' },
-    GB: { lang: 'en', currency: 'GBP' },
-    DE: { lang: 'de', currency: 'EUR' },
-    ES: { lang: 'es', currency: 'EUR' },
-    IT: { lang: 'it', currency: 'EUR' },
-    PT: { lang: 'pt', currency: 'EUR' },
-    BR: { lang: 'pt', currency: 'BRL' },
-    MA: { lang: 'ar', currency: 'MAD' },
-    DZ: { lang: 'ar', currency: 'DZD' },
-    TN: { lang: 'ar', currency: 'TND' },
-    EG: { lang: 'ar', currency: 'EGP' },
-    SA: { lang: 'ar', currency: 'SAR' },
-    AE: { lang: 'ar', currency: 'AED' },
-    CI: { lang: 'fr', currency: 'XOF' },
-    SN: { lang: 'fr', currency: 'XOF' },
-    ML: { lang: 'fr', currency: 'XOF' },
-    BF: { lang: 'fr', currency: 'XOF' },
-    BJ: { lang: 'fr', currency: 'XOF' },
-    TG: { lang: 'fr', currency: 'XOF' },
-    CM: { lang: 'fr', currency: 'XAF' },
-    GA: { lang: 'fr', currency: 'XAF' },
-    CG: { lang: 'fr', currency: 'XAF' },
-    TD: { lang: 'fr', currency: 'XAF' },
-    CD: { lang: 'fr', currency: 'CDF' },
-    NG: { lang: 'en', currency: 'NGN' },
-    GH: { lang: 'en', currency: 'GHS' },
-    KE: { lang: 'en', currency: 'KES' },
-    ZA: { lang: 'en', currency: 'ZAR' },
-    JP: { lang: 'ja', currency: 'JPY' },
-    CN: { lang: 'zh', currency: 'CNY' },
-    IN: { lang: 'hi', currency: 'INR' }
+const CAD_RATES = {
+    CAD: 1, USD: 0.72, EUR: 0.67, GBP: 0.57, CHF: 0.63, JPY: 110, CNY: 5.2, INR: 60.5,
+    AUD: 1.1, NZD: 1.2, BRL: 4.1, MXN: 14.5, ARS: 720, CLP: 690, COP: 3000, PEN: 2.7,
+    XOF: 440, XAF: 440, NGN: 1150, GHS: 11.5, KES: 93, ZAR: 13.2, MAD: 7.2, DZD: 97,
+    TND: 2.25, EGP: 35.5, UGX: 2650, TZS: 1900, RWF: 960, ETB: 88, CDF: 2000, BWP: 9.8,
+    MUR: 33.5, AED: 2.65, SAR: 2.7, QAR: 2.62, KWD: 0.22, BHD: 0.27, OMR: 0.28, JOD: 0.51,
+    TRY: 25, PLN: 2.9, SEK: 7.6, NOK: 7.8, DKK: 5.0, CZK: 16.8, HUF: 265, RON: 3.3,
+    THB: 25.5, VND: 18200, IDR: 11400, MYR: 3.2, PHP: 41.5, KRW: 990, SGD: 0.97, HKD: 5.6
 };
 
 function slugifyShopName(name, id) {
@@ -101,29 +72,10 @@ function slugifyShopName(name, id) {
     return id ? `${base}-${id}` : base;
 }
 
-// Calcule commission : 20% + 0.40 CAD (converti approx vers la devise du montant)
 function calculatePlatformFeeAndNet(grossAmount, currency = 'CAD') {
     const gross = Number(grossAmount || 0);
     const pctFee = gross * 0.20;
-    const cadRatesToDisplay = {
-        CAD: 1,
-        USD: 0.72,
-        EUR: 0.67,
-        GBP: 0.57,
-        CHF: 0.63,
-        XOF: 440,
-        XAF: 440,
-        NGN: 1150,
-        GHS: 11.5,
-        KES: 93,
-        ZAR: 13.2,
-        MAD: 7.2,
-        AED: 2.65,
-        SAR: 2.7,
-        BRL: 4.1,
-        INR: 60.5
-    };
-    const rate = cadRatesToDisplay[String(currency || 'CAD').toUpperCase()] || 1;
+    const rate = CAD_RATES[String(currency || 'CAD').toUpperCase()] || 1;
     const fixedFeeConverted = 0.40 * rate;
     const commissionAmount = Number((pctFee + fixedFeeConverted).toFixed(4));
     const netPayoutAmount = Number(Math.max(0, gross - commissionAmount).toFixed(4));
@@ -133,13 +85,13 @@ function calculatePlatformFeeAndNet(grossAmount, currency = 'CAD') {
 async function verifyFaucetPayAddress(address) {
     const cleanAddr = String(address || '').trim();
     if (!cleanAddr) {
-        return { valid: false, message: 'Veuillez saisir votre adresse email ou identifiant FaucetPay.' };
+        return { valid: false, message: 'Veuillez saisir votre adresse FaucetPay (cryptomonnaie).' };
     }
 
     if (!process.env.FAUCETPAY_API_KEY) {
         return {
             valid: true,
-            warning: 'FAUCETPAY_API_KEY non configurée : vérification FaucetPay ignorée en mode démo.'
+            warning: 'Vérification automatique FaucetPay indisponible côté serveur en mode test.'
         };
     }
 
@@ -160,12 +112,12 @@ async function verifyFaucetPayAddress(address) {
 
         return {
             valid: false,
-            message: `Adresse FaucetPay invalide ou non trouvée (${res.data?.message || 'vérification refusée'}). Vérifiez votre adresse ou créez un compte gratuit via ${FAUCETPAY_REFERRAL_URL}.`
+            message: `Adresse FaucetPay (cryptomonnaie) non reconnue (${res.data?.message || 'adresse invalide'}). Veuillez saisir une adresse FaucetPay valide ou créer un compte gratuitement via ${FAUCETPAY_REFERRAL_URL}.`
         };
     } catch (err) {
         return {
             valid: false,
-            message: `Impossible de valider l'adresse FaucetPay pour le moment. Vérifiez l'adresse saisie ou créez votre compte via ${FAUCETPAY_REFERRAL_URL}.`
+            message: `Impossible de vérifier l'adresse FaucetPay (cryptomonnaie) pour le moment. Vérifiez votre adresse ou créez un compte via ${FAUCETPAY_REFERRAL_URL}.`
         };
     }
 }
@@ -191,8 +143,8 @@ async function initDatabase() {
                 shop_name VARCHAR(255) NOT NULL,
                 shop_slug VARCHAR(255) UNIQUE,
                 country_code VARCHAR(5) NOT NULL,
-                preferred_lang VARCHAR(10) DEFAULT 'fr',
-                preferred_currency VARCHAR(10) DEFAULT 'CAD',
+                preferred_lang VARCHAR(12) DEFAULT 'fr',
+                preferred_currency VARCHAR(12) DEFAULT 'CAD',
                 payment_method VARCHAR(50) DEFAULT 'FAUCETPAY',
                 payout_account VARCHAR(255) NOT NULL,
                 faucetpay_email VARCHAR(255),
@@ -203,8 +155,8 @@ async function initDatabase() {
             );
 
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS shop_slug VARCHAR(255);
-            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS preferred_lang VARCHAR(10) DEFAULT 'fr';
-            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS preferred_currency VARCHAR(10) DEFAULT 'CAD';
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS preferred_lang VARCHAR(12) DEFAULT 'fr';
+            ALTER TABLE vendors ADD COLUMN IF NOT EXISTS preferred_currency VARCHAR(12) DEFAULT 'CAD';
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS faucetpay_email VARCHAR(255);
             ALTER TABLE vendors ADD COLUMN IF NOT EXISTS balance NUMERIC(12,4) DEFAULT 0.0000;
 
@@ -232,6 +184,13 @@ async function initDatabase() {
             ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT DEFAULT '';
             ALTER TABLE products ADD COLUMN IF NOT EXISTS shopify_handle VARCHAR(255);
             ALTER TABLE products ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+
+            CREATE TABLE IF NOT EXISTS storefront_visits (
+                id SERIAL PRIMARY KEY,
+                vendor_id INTEGER REFERENCES vendors(id) ON DELETE CASCADE,
+                visitor_key VARCHAR(128),
+                created_at TIMESTAMP DEFAULT NOW()
+            );
 
             CREATE TABLE IF NOT EXISTS escrow_orders (
                 id SERIAL PRIMARY KEY,
@@ -340,7 +299,7 @@ async function shopifyRequest(method, endpoint, data = null) {
     const shop = process.env.SHOPIFY_STORE_DOMAIN;
     let token = await getShopifyToken();
     if (!token) {
-        throw new Error('Boutique Shopify non connectée. Ouvrez /auth d’abord.');
+        throw new Error('Boutique non connectée. Ouvrez /auth d’abord.');
     }
 
     const url = `https://${shop}/admin/api/2026-10/${endpoint}`;
@@ -420,7 +379,7 @@ function buildProductHtml(description, shopName, videoUrl) {
             <p>${safeDesc || 'Produit numérique téléchargeable immédiatement après commande.'}</p>
             ${videoBlock}
             <p style="margin-top:16px;padding:10px;background:#f3f4f6;border-radius:6px;">
-                <strong>Créateur :</strong> ${shopName} &bull; <strong>Produit numérique &bull; Paiement sous 24h max</strong>
+                <strong>Créateur :</strong> ${shopName} &bull; <strong>Produit numérique &bull; Paiement en 24h ou moins</strong>
             </p>
         </div>
     `;
@@ -448,7 +407,7 @@ async function sendFaucetPayPayout(order, vendor) {
     const fpAmount = toFaucetPayAmount(order.net_payout_amount);
 
     if (!process.env.FAUCETPAY_API_KEY) {
-        throw new Error('FAUCETPAY_API_KEY manquant dans les variables Railway');
+        throw new Error('FAUCETPAY_API_KEY manquant');
     }
 
     const formData = new URLSearchParams();
@@ -465,7 +424,7 @@ async function sendFaucetPayPayout(order, vendor) {
         return response.data.payout_id || response.data.txid || `FP-TRX-${Date.now()}`;
     }
 
-    throw new Error(response.data?.message || 'Échec du transfert FaucetPay');
+    throw new Error(response.data?.message || 'Échec du transfert FaucetPay (cryptomonnaie)');
 }
 
 async function approveAndPayOrder(orderId, autoApproved = false) {
@@ -544,27 +503,17 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
     }
 }
 
-// Endpoint d'upload de fichiers images (max 4) et vidéo (max 1)
-app.post('/api/upload', upload.fields([
-    { name: 'images', maxCount: 4 },
-    { name: 'video', maxCount: 1 }
-]), (req, res) => {
+// Upload multi-images (max 4)
+app.post('/api/upload', upload.array('images', 4), (req, res) => {
     try {
-        const uploadedImages = (req.files?.images || []).map(f => `${APP_BASE}/uploads/${f.filename}`);
-        const uploadedVideo = (req.files?.video && req.files.video[0])
-            ? `${APP_BASE}/uploads/${req.files.video[0].filename}`
-            : '';
-
-        res.json({
-            images: uploadedImages,
-            video_url: uploadedVideo
-        });
+        const uploadedImages = (req.files || []).slice(0, 4).map(f => `${APP_BASE}/uploads/${f.filename}`);
+        res.json({ images: uploadedImages });
     } catch (err) {
         res.status(400).json({ error: err.message });
     }
 });
 
-// Authentification OAuth Shopify
+// Authentification OAuth
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
@@ -589,8 +538,8 @@ app.get('/auth/callback', async (req, res) => {
 
         res.send(`<h1>Application connectee avec succes a ${shop} !</h1><p><a href="/vendeur.html">Aller au Portail Vendeur</a></p>`);
     } catch (err) {
-        console.error('Erreur OAuth Shopify :', err.response?.data || err.message);
-        res.status(500).send('Erreur lors de la connexion a Shopify : ' + JSON.stringify(err.response?.data || err.message));
+        console.error('Erreur OAuth :', err.response?.data || err.message);
+        res.status(500).send('Erreur lors de la connexion : ' + JSON.stringify(err.response?.data || err.message));
     }
 });
 
@@ -625,7 +574,7 @@ app.post('/api/vendors/login', async (req, res) => {
     }
 });
 
-// Enregistrer ou mettre à jour un vendeur avec vérification FaucetPay + langue/devise
+// Enregistrer ou mettre à jour un vendeur avec vérification FaucetPay (cryptomonnaie)
 app.post('/api/vendors', async (req, res) => {
     try {
         const {
@@ -642,10 +591,8 @@ app.post('/api/vendors', async (req, res) => {
         const fpEmail = String(faucetpay_email || payout_account || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanShopName = String(shop_name || '').trim();
-
-        const defaults = COUNTRY_DEFAULTS[code] || { lang: 'fr', currency: 'CAD' };
-        const lang = String(preferred_lang || defaults.lang || 'fr').toLowerCase().slice(0, 10);
-        const curr = String(preferred_currency || defaults.currency || 'CAD').toUpperCase().slice(0, 10);
+        const lang = String(preferred_lang || 'fr').toLowerCase().slice(0, 12);
+        const curr = String(preferred_currency || 'CAD').toUpperCase().slice(0, 12);
 
         if (!cleanShopName || !cleanEmail) {
             return res.status(400).json({ error: 'Le nom de la boutique et l’email sont obligatoires.' });
@@ -700,6 +647,52 @@ app.post('/api/vendors', async (req, res) => {
     }
 });
 
+// Mise à jour rapide de la langue et de la devise du vendeur (répercutée sur sa boutique)
+app.patch('/api/vendors/:id/preferences', async (req, res) => {
+    try {
+        const vendorId = Number(req.params.id);
+        const lang = String(req.body?.preferred_lang || 'fr').toLowerCase().slice(0, 12);
+        const curr = String(req.body?.preferred_currency || 'CAD').toUpperCase().slice(0, 12);
+
+        const upd = await pool.query(
+            `UPDATE vendors SET preferred_lang = $1, preferred_currency = $2
+             WHERE id = $3 RETURNING id, preferred_lang, preferred_currency`,
+            [lang, curr, vendorId]
+        );
+        if (upd.rows.length === 0) {
+            return res.status(404).json({ error: 'Vendeur introuvable.' });
+        }
+        res.json({ preferences: upd.rows[0] });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Enregistrer une visite sur la boutique d'un vendeur
+app.post('/api/storefront/:identifier/visit', async (req, res) => {
+    try {
+        const ident = String(req.params.identifier || '').trim();
+        const isNumeric = /^\d+$/.test(ident);
+        const vendorRes = await pool.query(
+            isNumeric
+                ? 'SELECT id FROM vendors WHERE id = $1'
+                : 'SELECT id FROM vendors WHERE shop_slug = $1',
+            [isNumeric ? Number(ident) : ident]
+        );
+        if (vendorRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Boutique introuvable' });
+        }
+        const visitorKey = String(req.body?.visitor_key || '').slice(0, 128) || null;
+        await pool.query(
+            'INSERT INTO storefront_visits (vendor_id, visitor_key) VALUES ($1, $2)',
+            [vendorRes.rows[0].id, visitorKey]
+        );
+        res.json({ ok: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Données publiques de la boutique personnalisée d'un vendeur
 app.get('/api/storefront/:identifier', async (req, res) => {
     try {
@@ -743,7 +736,7 @@ app.get('/api/storefront/:identifier', async (req, res) => {
     }
 });
 
-// Statistiques personnelles complètes, produits et commandes du vendeur
+// Statistiques personnelles complètes (incluant visiteurs & taux de conversion)
 app.get('/api/vendors/:id/dashboard', async (req, res) => {
     try {
         const vendorId = Number(req.params.id);
@@ -790,6 +783,22 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
             [vendorId]
         );
 
+        const visitsRes = await pool.query(
+            `SELECT
+                COUNT(*)::int AS total_visits,
+                COUNT(DISTINCT COALESCE(visitor_key, id::text))::int AS unique_visitors
+             FROM storefront_visits
+             WHERE vendor_id = $1`,
+            [vendorId]
+        );
+
+        const totalVisits = visitsRes.rows[0]?.total_visits || 0;
+        const uniqueVisitors = visitsRes.rows[0]?.unique_visitors || 0;
+        const totalOrders = statsRes.rows[0]?.total_orders || 0;
+        const conversionRate = totalVisits > 0
+            ? Number(((totalOrders / totalVisits) * 100).toFixed(2))
+            : 0;
+
         const products = productsRes.rows.map(p => ({
             ...p,
             images: Array.isArray(p.images) ? p.images : [],
@@ -805,6 +814,9 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
             store_url: storefrontUrl,
             stats: {
                 ...statsRes.rows[0],
+                total_visits: totalVisits,
+                unique_visitors: uniqueVisitors,
+                conversion_rate: conversionRate,
                 active_products: products.filter(p => p.status === 'ACTIVE').length,
                 total_products: products.length,
                 available_balance: Number(vendor.balance || 0).toFixed(2)
@@ -817,7 +829,7 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
     }
 });
 
-// Créer un produit numérique avec description, jusqu'à 4 images et 1 vidéo
+// Créer un produit numérique avec description, jusqu'à 4 images et 1 vidéo (par lien)
 app.post('/api/products', async (req, res) => {
     try {
         const { vendor_id, title, description, category, price, file_url, images, video_url } = req.body;
@@ -874,8 +886,8 @@ app.post('/api/products', async (req, res) => {
 
         res.json({ product });
     } catch (err) {
-        console.error('Erreur création produit Shopify :', err.response?.data || err.message);
-        res.status(500).json({ error: 'Impossible de publier sur Shopify : ' + JSON.stringify(err.response?.data?.errors || err.response?.data || err.message) });
+        console.error('Erreur création produit :', err.response?.data || err.message);
+        res.status(500).json({ error: 'Impossible de publier le produit : ' + JSON.stringify(err.response?.data?.errors || err.response?.data || err.message) });
     }
 });
 
@@ -979,7 +991,7 @@ function verifyShopifyWebhook(req) {
 app.post('/webhooks/orders-paid', async (req, res) => {
     try {
         if (!verifyShopifyWebhook(req)) {
-            console.warn('Webhook Shopify rejeté : signature HMAC invalide');
+            console.warn('Webhook rejeté : signature HMAC invalide');
             return res.status(401).send('Signature invalide');
         }
 
@@ -1024,6 +1036,10 @@ app.post('/webhooks/orders-paid', async (req, res) => {
 
 app.get(['/boutique/:slug', '/boutique'], (req, res) => {
     res.sendFile('boutique.html', { root: 'public' });
+});
+
+app.get('/about', (req, res) => {
+    res.sendFile('about.html', { root: 'public' });
 });
 
 app.get('/legal', (req, res) => {
@@ -1076,8 +1092,8 @@ app.get('/download/:token', async (req, res) => {
                     <a class="btn" href="${order.file_url}" target="_blank">Accéder / Télécharger le produit</a>
                     <hr style="margin: 26px 0; border: 0; border-top: 1px solid #e2e8f0;">
                     ${isApprovedOrPaid
-                        ? `<p style="color:#065f46;font-weight:500;">Commande approuvée. Le montant a été crédité au vendeur et envoyé automatiquement sur FaucetPay en TRX${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
-                        : `<p style="color:#334155;">Vérifiez votre produit ci-dessus. En cliquant sur <strong>Approuver la commande</strong>, le paiement est immédiatement ajouté au solde du créateur et transféré sur FaucetPay en TRX. Sans action de votre part, la commande sera approuvée automatiquement sous 24h maximum.</p>
+                        ? `<p style="color:#065f46;font-weight:500;">Commande approuvée. Le montant a été crédité au vendeur et envoyé automatiquement en TRX sur FaucetPay (cryptomonnaie)${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
+                        : `<p style="color:#334155;">Vérifiez votre produit ci-dessus. En cliquant sur <strong>Approuver la commande</strong>, le paiement est immédiatement ajouté au solde du créateur et transféré en TRX sur FaucetPay (cryptomonnaie). Sans action de votre part, la commande sera approuvée automatiquement sous 24h maximum.</p>
                            <form method="POST" action="/download/${order.download_token}/confirm">
                                <button type="submit" class="btn btn-blue">Approuver la commande</button>
                            </form>`

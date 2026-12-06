@@ -3,33 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boutique Créateur</title>
+    <title>Boutique Numérique — J & N GODA</title>
     <style>
         * { box-sizing: border-box; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
             background: #f8fafc;
             color: #0f172a;
-            margin: 0;
         }
         header {
             background: #0f172a;
             color: #fff;
-            padding: 20px 28px;
+            padding: 16px 24px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
         }
-        .shop-title { font-size: 1.4rem; font-weight: 700; margin: 0; }
-        .shop-sub { font-size: 0.88rem; color: #94a3b8; margin-top: 4px; }
-        .container { max-width: 1140px; margin: 32px auto; padding: 0 20px 60px; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-            gap: 22px;
+        header a { color: #e2e8f0; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        select.picker {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.82rem;
         }
+        .container { max-width: 1120px; margin: 32px auto; padding: 0 20px 60px; }
+        .shop-banner {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 26px;
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
         .card {
             background: #fff;
             border: 1px solid #e2e8f0;
@@ -37,48 +47,32 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
         }
-        .thumb {
-            width: 100%;
-            height: 190px;
-            object-fit: cover;
-            background: #e2e8f0;
-        }
-        .body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
-        .cat { font-size: 0.78rem; font-weight: 600; color: #059669; text-transform: uppercase; }
-        .title { font-size: 1.1rem; font-weight: 700; margin: 6px 0 8px; }
-        .desc { font-size: 0.9rem; color: #475569; line-height: 1.45; margin: 0 0 14px; }
-        .footer {
-            margin-top: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding-top: 12px;
-            border-top: 1px solid #f1f5f9;
-        }
-        .price { font-size: 1.15rem; font-weight: 700; }
+        .card img { width: 100%; height: 190px; object-fit: cover; background: #e2e8f0; }
+        .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+        .price { font-size: 1.2rem; font-weight: 800; color: #059669; margin: 10px 0; }
         .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: auto;
+            padding: 11px 16px;
             background: #059669;
             color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 9px 14px;
-            font-weight: 600;
-            cursor: pointer;
             text-decoration: none;
-            font-size: 0.88rem;
+            border-radius: 8px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
         }
-        .btn:hover { background: #047857; }
-        .empty-state {
+        .empty-box {
             background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 48px 24px;
+            padding: 40px;
             text-align: center;
             color: #64748b;
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             font-weight: 600;
         }
     </style>
@@ -86,82 +80,163 @@
 <body>
 
 <header>
-    <div>
-        <h1 class="shop-title" id="shopName">Chargement de la boutique...</h1>
-        <div class="shop-sub" id="shopInfo">Boutique officielle du créateur</div>
+    <div style="font-weight:800;font-size:1.1rem;">J & N GODA — Boutique Numérique</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+        <a href="/">Accueil</a>
+        <a href="/about.html">À propos</a>
+        <a href="/vendeur.html">Espace Créateur</a>
+        <select id="shopLangSelect" class="picker" aria-label="Langue"></select>
+        <select id="shopCurrSelect" class="picker" aria-label="Devise"></select>
     </div>
-    <a href="/vendeur.html" class="btn">Espace Créateur</a>
 </header>
 
 <div class="container">
-    <div id="productsGrid" class="grid"></div>
+    <div class="shop-banner">
+        <h1 id="shopTitle" style="margin:0 0 6px;">Chargement de la boutique...</h1>
+        <p id="shopSub" style="margin:0;color:#64748b;">Produits numériques uniquement • Paiement en 24h ou moins</p>
+    </div>
+    <div id="storeContent"></div>
 </div>
 
 <script>
-    const SHOPIFY_DOMAIN = '36r11p-fp.myshopify.com';
+    const WORLD_LANGUAGES = [
+        { code: 'fr', label: 'FR', rtl: false }, { code: 'en', label: 'EN', rtl: false },
+        { code: 'es', label: 'ES', rtl: false }, { code: 'pt', label: 'PT', rtl: false },
+        { code: 'ar', label: 'AR', rtl: true }, { code: 'de', label: 'DE', rtl: false },
+        { code: 'it', label: 'IT', rtl: false }, { code: 'ru', label: 'RU', rtl: false },
+        { code: 'zh', label: 'ZH', rtl: false }, { code: 'ja', label: 'JA', rtl: false },
+        { code: 'ko', label: 'KO', rtl: false }, { code: 'hi', label: 'HI', rtl: false },
+        { code: 'tr', label: 'TR', rtl: false }, { code: 'nl', label: 'NL', rtl: false },
+        { code: 'pl', label: 'PL', rtl: false }, { code: 'sv', label: 'SV', rtl: false },
+        { code: 'th', label: 'TH', rtl: false }, { code: 'vi', label: 'VI', rtl: false },
+        { code: 'id', label: 'ID', rtl: false }, { code: 'sw', label: 'SW', rtl: false }
+    ];
 
-    function getIdentifier() {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('vendor')) return params.get('vendor');
-        const parts = window.location.pathname.split('/').filter(Boolean);
-        if (parts[0] === 'boutique' && parts[1]) return parts[1];
-        return '';
+    const CAD_RATES = {
+        CAD: 1, USD: 0.72, EUR: 0.67, GBP: 0.57, CHF: 0.63, JPY: 110, CNY: 5.2, INR: 60.5,
+        AUD: 1.1, NZD: 1.2, BRL: 4.1, MXN: 14.5, ARS: 720, CLP: 690, COP: 3000, PEN: 2.7,
+        XOF: 440, XAF: 440, NGN: 1150, GHS: 11.5, KES: 93, ZAR: 13.2, MAD: 7.2, DZD: 97,
+        TND: 2.25, EGP: 35.5, UGX: 2650, TZS: 1900, RWF: 960, ETB: 88, CDF: 2000, BWP: 9.8,
+        MUR: 33.5, AED: 2.65, SAR: 2.7, QAR: 2.62, KWD: 0.22, BHD: 0.27, OMR: 0.28, JOD: 0.51,
+        TRY: 25, PLN: 2.9, SEK: 7.6, NOK: 7.8, DKK: 5.0, CZK: 16.8, HUF: 265, RON: 3.3,
+        THB: 25.5, VND: 18200, IDR: 11400, MYR: 3.2, PHP: 41.5, KRW: 990, SGD: 0.97, HKD: 5.6
+    };
+
+    const shopLangSelect = document.getElementById('shopLangSelect');
+    const shopCurrSelect = document.getElementById('shopCurrSelect');
+
+    WORLD_LANGUAGES.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.code;
+        opt.textContent = l.label;
+        shopLangSelect.appendChild(opt);
+    });
+
+    Object.keys(CAD_RATES).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        shopCurrSelect.appendChild(opt);
+    });
+
+    let loadedProducts = [];
+
+    function fmtPrice(cadPrice) {
+        const curr = shopCurrSelect.value;
+        const rate = CAD_RATES[curr] || 1;
+        return `${(Number(cadPrice || 0) * rate).toFixed(2)} ${curr}`;
     }
 
-    async function loadStorefront() {
-        const ident = getIdentifier();
-        const grid = document.getElementById('productsGrid');
+    function renderStoreProducts() {
+        const wrap = document.getElementById('storeContent');
+        const hashId = (window.location.hash || '').replace('#product-', '');
+        const list = hashId ? loadedProducts.filter(p => String(p.id) === hashId) : loadedProducts;
 
-        if (!ident) {
-            document.getElementById('shopName').textContent = 'Boutique introuvable';
-            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun produit</div>`;
+        if (!list || list.length === 0) {
+            wrap.innerHTML = `<div class="empty-box">Aucun produit</div>`;
             return;
         }
 
-        const res = await fetch(`/api/storefront/${encodeURIComponent(ident)}`);
-        if (!res.ok) {
-            document.getElementById('shopName').textContent = 'Boutique introuvable';
-            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun produit</div>`;
-            return;
-        }
-
-        const data = await res.json();
-        document.title = `${data.vendor.shop_name} — Boutique`;
-        document.getElementById('shopName').textContent = data.vendor.shop_name;
-        document.getElementById('shopInfo').textContent = `Boutique personnalisée • ${data.products.length} produit(s)`;
-
-        if (!data.products || data.products.length === 0) {
-            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun produit</div>`;
-            return;
-        }
-
-        grid.innerHTML = data.products.map(p => {
-            const img = (p.images && p.images[0])
-                ? `<img class="thumb" src="${p.images[0]}" alt="${p.title}">`
-                : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:#64748b;">Aucun visuel</div>`;
-
-            const buyUrl = p.shopify_variant_id
-                ? `https://${SHOPIFY_DOMAIN}/cart/${p.shopify_variant_id}:1`
-                : (p.shopify_handle ? `https://${SHOPIFY_DOMAIN}/products/${p.shopify_handle}` : '#');
-
+        wrap.innerHTML = `<div class="grid">${list.map(p => {
+            const img = p.images && p.images[0] ? `<img src="${p.images[0]}" alt="${p.title}">` : '';
+            const videoHtml = p.video_url
+                ? `<div style="margin:10px 0;font-size:0.85rem;"><a href="${p.video_url}" target="_blank" rel="noopener">Voir la vidéo de présentation</a></div>`
+                : '';
             return `
                 <div class="card" id="product-${p.id}">
                     ${img}
-                    <div class="body">
-                        <span class="cat">${p.category || 'Produit Numérique'}</span>
-                        <h2 class="title">${p.title}</h2>
-                        <p class="desc">${p.description || ''}</p>
-                        <div class="footer">
-                            <span class="price">${Number(p.price).toFixed(2)} $</span>
-                            <a class="btn" href="${buyUrl}" target="_blank">Commander</a>
-                        </div>
+                    <div class="card-body">
+                        <h3 style="margin:0 0 6px;">${p.title}</h3>
+                        <p style="margin:0;color:#64748b;font-size:0.9rem;">${p.description || ''}</p>
+                        ${videoHtml}
+                        <div class="price">${fmtPrice(p.price)}</div>
+                        <a class="btn" href="/vendeur.html">Commander / Espace</a>
                     </div>
                 </div>
             `;
-        }).join('');
+        }).join('')}</div>`;
     }
 
-    loadStorefront();
+    shopLangSelect.addEventListener('change', () => {
+        const meta = WORLD_LANGUAGES.find(x => x.code === shopLangSelect.value) || { rtl: false };
+        document.documentElement.lang = shopLangSelect.value;
+        document.documentElement.dir = meta.rtl ? 'rtl' : 'ltr';
+    });
+    shopCurrSelect.addEventListener('change', renderStoreProducts);
+
+    async function initStorefront() {
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        const params = new URLSearchParams(window.location.search);
+        const ident = parts[1] || params.get('vendor') || '';
+
+        if (!ident) {
+            document.getElementById('shopTitle').textContent = 'Boutique numérique';
+            document.getElementById('storeContent').innerHTML = `<div class="empty-box">Aucun produit</div>`;
+            return;
+        }
+
+        let visitorKey = localStorage.getItem('jngoda_visitor_key');
+        if (!visitorKey) {
+            visitorKey = 'v-' + Math.random().toString(36).slice(2, 12);
+            localStorage.setItem('jngoda_visitor_key', visitorKey);
+        }
+        fetch(`/api/storefront/${encodeURIComponent(ident)}/visit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visitor_key: visitorKey })
+        }).catch(() => {});
+
+        try {
+            const res = await fetch(`/api/storefront/${encodeURIComponent(ident)}`);
+            if (!res.ok) {
+                document.getElementById('shopTitle').textContent = 'Boutique introuvable';
+                document.getElementById('storeContent').innerHTML = `<div class="empty-box">Aucun produit</div>`;
+                return;
+            }
+            const data = await res.json();
+            document.getElementById('shopTitle').textContent = data.vendor.shop_name;
+            document.getElementById('shopSub').textContent = `Boutique numérique • ${data.vendor.country_code || ''} • Paiement en 24h ou moins`;
+
+            const vendorLang = data.vendor.preferred_lang;
+            const vendorCurr = data.vendor.preferred_currency;
+            if (vendorLang && WORLD_LANGUAGES.some(x => x.code === vendorLang)) {
+                shopLangSelect.value = vendorLang;
+                const meta = WORLD_LANGUAGES.find(x => x.code === vendorLang);
+                document.documentElement.lang = vendorLang;
+                document.documentElement.dir = meta?.rtl ? 'rtl' : 'ltr';
+            }
+            if (vendorCurr && CAD_RATES[vendorCurr]) {
+                shopCurrSelect.value = vendorCurr;
+            }
+
+            loadedProducts = data.products || [];
+            renderStoreProducts();
+        } catch (err) {
+            document.getElementById('storeContent').innerHTML = `<div class="empty-box">Aucun produit</div>`;
+        }
+    }
+
+    initStorefront();
 </script>
 </body>
 </html>

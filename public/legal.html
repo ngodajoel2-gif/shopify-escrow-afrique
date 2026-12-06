@@ -32,9 +32,7 @@
             grid-template-columns: 260px 1fr;
             gap: 24px;
         }
-        @media (max-width: 820px) {
-            .layout { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
         aside {
             background: #fff;
             border: 1px solid #e2e8f0;
@@ -74,6 +72,7 @@
     <h1>Centre Juridique & Conformité — J & N GODA</h1>
     <div style="display:flex;gap:16px;">
         <a href="/">Accueil</a>
+        <a href="/about.html">À propos</a>
         <a href="/vendeur.html">Espace Créateur</a>
     </div>
 </header>
@@ -90,53 +89,46 @@
     <main>
         <section id="mentions">
             <h2>1. Mentions Légales</h2>
-            <p>La plateforme et l'espace créateur sont opérés sous la marque <strong>J & N GODA</strong>.</p>
+            <p>La plateforme et l'espace créateur sont édités et opérés sous la marque <strong>J & N GODA</strong> par la famille GODA.</p>
             <ul>
-                <li><strong>Éditeur de la plateforme :</strong> J & N GODA (direction & administration : Joel NGODA).</li>
-                <li><strong>Infrastructure & Hébergement :</strong> Application web hébergée sur Railway et base de données PostgreSQL managée, reliée à l'infrastructure e-commerce Shopify.</li>
-                <li><strong>Contact officiel :</strong> Pour toute demande légale, de modération ou de support créateur, utilisez l'adresse associée à votre compte ou le canal officiel de la plateforme.</li>
+                <li><strong>Éditeur :</strong> J & N GODA.</li>
+                <li><strong>Contact :</strong> via l'adresse email associée au compte créateur ou les canaux officiels de J & N GODA.</li>
             </ul>
         </section>
 
         <section id="cgu">
             <h2>2. Conditions Générales d'Utilisation (CGU / CGV Créateurs)</h2>
-            <h3>2.1 Accès international</h3>
-            <p>L'espace créateur est accessible aux vendeurs de produits numériques de tous pays, quelle que soit leur langue ou leur devise d'origine, sous réserve de respecter les lois applicables dans leur juridiction et les règles de la plateforme.</p>
-            <h3>2.2 Responsabilité sur les produits numériques</h3>
-            <p>Chaque créateur est seul responsable de l'exactitude des informations (titre, description, prix, images, vidéo), de la disponibilité du fichier numérique livré et du respect des droits d'auteur / propriété intellectuelle. Tout contenu illégal, frauduleux, trompeur ou portant atteinte aux droits de tiers est strictement interdit.</p>
-            <h3>2.3 Commissions et versements en TRX</h3>
-            <p>Une commission de plateforme est appliquée sur les ventes selon les conditions configurées sur le compte créateur. Le montant net revenant au créateur est crédité après validation de la commande et envoyé automatiquement en <strong>TRX</strong> vers l'adresse email FaucetPay renseignée par le créateur.</p>
+            <h3>2.1 Produits numériques uniquement</h3>
+            <p>Seuls les produits numériques sont autorisés sur la plateforme. Les produits physiques sont exclus.</p>
+            <h3>2.2 Accès mondial et absence de barrières bancaires</h3>
+            <p>La plateforme accueille les créateurs de tous pays, sans exiger d'entreprise constituée, de compte bancaire ni de vérification d'identité lourde, et accepte les créateurs situés dans des pays non éligibles sur les plateformes ordinaires.</p>
+            <h3>2.3 Tarification et versements</h3>
+            <p>Aucun frais mensuel n'est facturé pour maintenir la boutique. La commission est de <strong>20 % + 0,40 CAD</strong> (converti dans la devise affichée). Les versements sont effectués en <strong>24h ou moins</strong> en TRX via <strong>FaucetPay (cryptomonnaie)</strong>.</p>
+            <h3>2.4 Responsabilité des créateurs</h3>
+            <p>Chaque créateur garantit détenir les droits sur ses produits numériques et s'engage à ne publier aucun contenu illicite, frauduleux ou portant atteinte aux droits de tiers.</p>
         </section>
 
         <section id="confidentialite">
             <h2>3. Politique de Confidentialité & Protection des Données</h2>
             <ul>
-                <li><strong>Données collectées :</strong> Nom de boutique, adresse email, code pays, adresse email FaucetPay, fiches produits, statistiques de vente et informations de commande nécessaires à la livraison du produit et au règlement.</li>
-                <li><strong>Finalités :</strong> Création et gestion de la boutique personnalisée du créateur, synchronisation catalogue, livraison du lien de produit, gestion du séquestre 24h et exécution des versements automatisés.</li>
-                <li><strong>Conservation & Sécurité :</strong> Les données sont stockées dans une base PostgreSQL sécurisée et ne sont jamais vendues à des courtiers de données tiers.</li>
-                <li><strong>Vos droits :</strong> Vous pouvez demander la mise à jour ou la suppression de votre profil vendeur et de vos données personnelles conformément aux réglementations applicables (dont le RGPD lorsque applicable).</li>
+                <li><strong>Données traitées :</strong> nom de boutique, email, pays, préférences de langue et de devise, adresse FaucetPay (cryptomonnaie), fiches produits et statistiques de vente/visites.</li>
+                <li><strong>Utilisation :</strong> fonctionnement de la boutique personnalisée, livraison des produits numériques, calcul des commissions et versements.</li>
+                <li><strong>Droits des utilisateurs :</strong> vous pouvez demander la rectification ou la suppression de vos informations de profil selon les lois applicables.</li>
             </ul>
         </section>
 
         <section id="sequestre">
             <h2>4. Politique de Séquestre 24h, Approbation & Litiges</h2>
-            <p>Afin de protéger les acheteurs tout en garantissant un paiement rapide et prévisible aux créateurs :</p>
             <ul>
-                <li><strong>Accès au produit :</strong> Dès la commande validée, l'acheteur accède à sa page de produit/téléchargement.</li>
-                <li><strong>Approbation manuelle :</strong> Si l'acheteur clique sur <em>Approuver la commande</em>, la somme est immédiatement ajoutée au solde du créateur et envoyée automatiquement vers FaucetPay en TRX.</li>
-                <li><strong>Approbation automatique après 24h :</strong> À défaut d'action de l'acheteur dans le délai de 24 heures, la commande est approuvée automatiquement par le système, le solde du créateur est crédité et le transfert TRX vers FaucetPay est déclenché automatiquement.</li>
-                <li><strong>Réclamations :</strong> En cas de fichier corrompu ou non conforme signalé avant validation, la plateforme peut suspendre ou examiner le dossier avant libération définitive.</li>
+                <li><strong>Validation acheteur ou automatique 24h :</strong> après achat, le gain est libéré dès l'approbation du client ou automatiquement au bout de 24 heures maximum.</li>
+                <li><strong>Versement TRX :</strong> une fois validée, la somme nette est créditée et envoyée en TRX sur le compte FaucetPay (cryptomonnaie) du créateur.</li>
+                <li><strong>Litiges :</strong> tout produit non conforme ou signalé peut faire l'objet d'une vérification avant libération définitive.</li>
             </ul>
         </section>
 
         <section id="cookies">
             <h2>5. Politique de Cookies & Stockage Local</h2>
-            <p>La plateforme utilise uniquement le stockage local du navigateur (<code>localStorage</code>) strictement nécessaire au fonctionnement de l'interface :</p>
-            <ul>
-                <li>Mémorisation de l'identifiant du créateur connecté pour recharger rapidement son tableau de bord.</li>
-                <li>Mémorisation de la langue sélectionnée sur la page d'accueil.</li>
-            </ul>
-            <p>Vous pouvez effacer ces données à tout moment via les paramètres de votre navigateur ou en vous déconnectant.</p>
+            <p>Le navigateur utilise le stockage local (<code>localStorage</code>) pour mémoriser la session créateur active, la langue choisie et la devise sélectionnée. Vous pouvez effacer ces données à tout moment depuis votre navigateur.</p>
         </section>
     </main>
 </div>
