@@ -265,6 +265,8 @@
             color: #94a3b8;
             font-weight: 700;
             font-size: 0.9rem;
+            padding: 12px;
+            text-align: center;
         }
         .media-hint {
             position: absolute;
@@ -410,6 +412,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
         }
         .thumbs {
             display: flex;
@@ -1005,7 +1008,7 @@
         if (!I18N[browserLang]) browserLang = 'en';
 
         let autoLang = savedLang || browserLang;
-        let autoCurr = savedCurr || (storeData?.vendor?.preferred_currency) || 'CAD';
+        let autoCurr = savedCurr || 'CAD';
 
         if (!savedLang || !savedCurr) {
             try {
@@ -1027,7 +1030,7 @@
                     }
                 }
             } catch (_) {
-                // Repli silencieux sur la langue du navigateur et la devise vendeur/CAD
+                // Repli silencieux sur la langue du navigateur et CAD par défaut
             }
         }
 
@@ -1068,6 +1071,7 @@
         if (!product) return;
 
         const existing = cart.find(item => item.id === productId);
+        const itemSourceCurr = product.price_currency || storeData.vendor?.preferred_currency || 'CAD';
         if (existing) {
             existing.qty += 1;
         } else {
@@ -1075,7 +1079,7 @@
                 id: product.id,
                 title: product.title,
                 price: Number(product.price),
-                sourceCurrency: storeData.vendor?.preferred_currency || 'CAD',
+                sourceCurrency: itemSourceCurr,
                 image: (product.images && product.images[0]) || '',
                 shopify_variant_id: product.shopify_variant_id || '',
                 qty: 1
@@ -1113,7 +1117,7 @@
             totalInCurrentCurrency += convertedLine;
             return `
                 <div class="cart-item">
-                    ${item.image ? `<img src="${item.image}" alt="${item.title}">` : `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='46'%3E%3Crect width='100%25' height='100%25' fill='%230f172a'/%3E%3C/svg%3E" alt="">`}
+                    ${item.image ? `<img src="${item.image}" alt="${item.title}" onerror="this.style.display='none';">` : `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='46'%3E%3Crect width='100%25' height='100%25' fill='%230f172a'/%3E%3C/svg%3E" alt="">`}
                     <div class="cart-item-info">
                         <p class="cart-item-title">${item.title}</p>
                         <span class="cart-item-price">${formatPrice(item.price * item.qty, item.sourceCurrency)}</span>
@@ -1167,7 +1171,7 @@
 
         const images = Array.isArray(product.images) ? product.images : [];
         const firstImg = images[0] || '';
-        const srcCurr = storeData.vendor?.preferred_currency || 'CAD';
+        const srcCurr = product.price_currency || storeData.vendor?.preferred_currency || 'CAD';
 
         let videoHtml = '';
         if (product.video_url) {
@@ -1185,7 +1189,7 @@
         const thumbsHtml = images.length > 1
             ? `<div class="thumbs">${images.map((src, idx) => `
                 <div class="thumb ${idx === 0 ? 'active' : ''}" onclick="document.getElementById('modalMainImg').src='${src}';document.querySelectorAll('.thumb').forEach(el=>el.classList.remove('active'));this.classList.add('active');">
-                    <img src="${src}" alt="">
+                    <img src="${src}" alt="" onerror="this.parentElement.style.display='none';">
                 </div>`).join('')}</div>`
             : '';
 
@@ -1194,7 +1198,7 @@
                 <div>
                     <div class="main-preview">
                         ${firstImg
-                            ? `<img id="modalMainImg" src="${firstImg}" alt="${product.title}">`
+                            ? `<img id="modalMainImg" src="${firstImg}" alt="${product.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="media-placeholder" style="display:none;">${product.title}</div>`
                             : `<div class="media-placeholder">${product.title}</div>`}
                     </div>
                     ${thumbsHtml}
@@ -1229,7 +1233,6 @@
     function renderProducts() {
         const grid = document.getElementById('productsGrid');
         const products = storeData?.products || [];
-        const srcCurr = storeData?.vendor?.preferred_currency || 'CAD';
         document.getElementById('productCountLabel').textContent = `${products.length}`;
 
         if (products.length === 0) {
@@ -1239,11 +1242,12 @@
 
         grid.innerHTML = products.map(p => {
             const cover = Array.isArray(p.images) && p.images[0] ? p.images[0] : '';
+            const srcCurr = p.price_currency || storeData.vendor?.preferred_currency || 'CAD';
             return `
                 <article class="product-card" id="product-${p.id}">
                     <div class="product-media" onclick="openProductModal(${p.id})">
                         ${cover
-                            ? `<img src="${cover}" alt="${p.title}">`
+                            ? `<img src="${cover}" alt="${p.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="media-placeholder" style="display:none;">${p.title}</div>`
                             : `<div class="media-placeholder">${p.title}</div>`}
                         <span class="media-hint">${t('see_details_hint')}</span>
                     </div>

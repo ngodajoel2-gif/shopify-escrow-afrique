@@ -82,6 +82,13 @@ function calculatePlatformFeeAndNet(grossAmount, currency = 'CAD') {
     return { commissionAmount, netPayoutAmount };
 }
 
+function convertBetweenCurrencies(amount, fromCurr = 'CAD', toCurr = 'CAD') {
+    const num = Number(amount || 0);
+    const fromRate = CAD_RATES[String(fromCurr || 'CAD').toUpperCase()] || 1;
+    const toRate = CAD_RATES[String(toCurr || 'CAD').toUpperCase()] || 1;
+    return Number(((num / fromRate) * toRate).toFixed(2));
+}
+
 async function verifyFaucetPayAddress(address) {
     const cleanAddr = String(address || '').trim();
     if (!cleanAddr) {
@@ -171,6 +178,7 @@ async function initDatabase() {
                 description TEXT DEFAULT '',
                 category VARCHAR(100) DEFAULT 'Produit Numerique',
                 price NUMERIC(12,2) NOT NULL,
+                price_currency VARCHAR(12) DEFAULT 'CAD',
                 file_url TEXT NOT NULL,
                 images JSONB DEFAULT '[]'::jsonb,
                 video_url TEXT DEFAULT '',
@@ -184,6 +192,7 @@ async function initDatabase() {
 
             ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';
             ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(100) DEFAULT 'Produit Numerique';
+            ALTER TABLE products ADD COLUMN IF NOT EXISTS price_currency VARCHAR(12) DEFAULT 'CAD';
             ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb;
             ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT DEFAULT '';
             ALTER TABLE products ADD COLUMN IF NOT EXISTS shopify_handle VARCHAR(255);
@@ -715,7 +724,6 @@ app.post('/api/storefront/:identifier/visit', async (req, res) => {
     }
 });
 
-// Données publiques de la boutique personnalisée d'un vendeur (avec variantes & checkout Shopify)
 app.get('/api/storefront/:identifier', async (req, res) => {
     try {
         const ident = String(req.params.identifier || '').trim();
@@ -734,7 +742,7 @@ app.get('/api/storefront/:identifier', async (req, res) => {
 
         const vendor = vendorRes.rows[0];
         const prodRes = await pool.query(
-            `SELECT id, vendor_id, title, description, category, price, images, video_url, shopify_product_id, shopify_variant_id, shopify_handle, status, created_at
+            `SELECT id, vendor_id, title, description, category, price, price_currency, images, video_url, shopify_product_id, shopify_variant_id, shopify_handle, status, created_at
              FROM products
              WHERE vendor_id = $1 AND status = 'ACTIVE'
              ORDER BY created_at DESC`,
@@ -743,6 +751,7 @@ app.get('/api/storefront/:identifier', async (req, res) => {
 
         const products = prodRes.rows.map(p => ({
             ...p,
+            price_currency: String(p.price_currency || vendor.preferred_currency || 'CAD').toUpperCase(),
             images: Array.isArray(p.images) ? p.images : []
         }));
 
@@ -767,6 +776,7 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
             return res.status(404).json({ error: 'Vendeur introuvable.' });
         }
         const vendor = vendorRes.rows[0];
+        const vendorCurrency = String(vendor.preferred_currency || 'CAD').toUpperCase();
         const slug = vendor.shop_slug || slugifyShopName(vendor.shop_name, vendor.id);
         const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
 
@@ -821,11 +831,21 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
             ? Number(((totalOrders / totalVisits) * 100).toFixed(2))
             : 0;
 
-        const products = productsRes.rows.map(p => ({
-            ...p,
-            images: Array.isArray(p.images) ? p.images : [],
-            promo_url: `${storefrontUrl}#product-${p.id}`
-        }));
+        const products = productsRes.rows.map(p => {
+            const originCurr = String(p.price_currency || vendorCurrency || 'CAD').toUpperCase();
+            const displayPrice = originCurr === vendorCurrency
+                ? Number(Number(p.price || 0).toFixed(2))
+                : convertBetweenCurrencies(p.price, originCurr, vendorCurrency);
+            return {
+                ...p,
+                origin_price: Number(p.price || 0),
+                price_currency: originCurr,
+                display_price: displayPrice,
+                display_currency: vendorCurrency,
+                images: Array.isArray(p.images) ? p.images : [],
+                promo_url: `${storefrontUrl}#product-${p.id}`
+            };
+        });
 
         res.json({
             vendor: {
@@ -853,13 +873,17 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
 
 app.post('/api/products', async (req, res) => {
     try {
-        const { vendor_id, title, description, category, price, file_url, images, video_url } = req.body;
+        const { vendor_id, title, description, category, price, price_currency, file_url, images, video_url } = req.body;
 
         const vendorRes = await pool.query('SELECT * FROM vendors WHERE id = $1', [vendor_id]);
         if (vendorRes.rows.length === 0) {
             return res.status(404).json({ error: 'Vendeur introuvable. Créez votre profil d’abord.' });
         }
         const vendor = vendorRes.rows[0];
+        const vendorCurr = String(vendor.preferred_currency || 'CAD').toUpperCase();
+        const productCurrency = String(price_currency || vendorCurr || 'CAD').toUpperCase().slice(0, 12);
+        const numericPrice = Number(price);
+
         const slug = vendor.shop_slug || slugifyShopName(vendor.shop_name, vendor.id);
         const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
 
@@ -873,7 +897,7 @@ app.post('/api/products', async (req, res) => {
                 product_type: (category || 'Produit Numerique').trim(),
                 status: 'active',
                 images: cleanImages.map(src => ({ src })),
-                variants: [{ price: String(price), requires_shipping: false, taxable: false }]
+                variants: [{ price: String(numericPrice), requires_shipping: false, taxable: false }]
             }
         };
 
@@ -884,15 +908,16 @@ app.post('/api/products', async (req, res) => {
 
         const dbProduct = await pool.query(
             `INSERT INTO products
-             (vendor_id, title, description, category, price, file_url, images, video_url, shopify_product_id, shopify_variant_id, shopify_handle, status)
-             VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, 'ACTIVE')
+             (vendor_id, title, description, category, price, price_currency, file_url, images, video_url, shopify_product_id, shopify_variant_id, shopify_handle, status)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, $12, 'ACTIVE')
              RETURNING *`,
             [
                 vendor_id,
                 String(title).trim(),
                 String(description || '').trim(),
                 (category || 'Produit Numerique').trim(),
-                price,
+                numericPrice,
+                productCurrency,
                 String(file_url).trim(),
                 JSON.stringify(cleanImages),
                 cleanVideo,
@@ -903,6 +928,10 @@ app.post('/api/products', async (req, res) => {
         );
 
         const product = dbProduct.rows[0];
+        product.display_price = productCurrency === vendorCurr
+            ? numericPrice
+            : convertBetweenCurrencies(numericPrice, productCurrency, vendorCurr);
+        product.display_currency = vendorCurr;
         product.promo_url = `${storefrontUrl}#product-${product.id}`;
 
         res.json({ product });
@@ -915,10 +944,10 @@ app.post('/api/products', async (req, res) => {
 app.put('/api/products/:id', async (req, res) => {
     try {
         const productId = Number(req.params.id);
-        const { vendor_id, title, description, category, price, file_url, images, video_url, status } = req.body;
+        const { vendor_id, title, description, category, price, price_currency, file_url, images, video_url, status } = req.body;
 
         const existingRes = await pool.query(
-            `SELECT p.*, v.shop_name, v.shop_slug FROM products p
+            `SELECT p.*, v.shop_name, v.shop_slug, v.preferred_currency FROM products p
              JOIN vendors v ON p.vendor_id = v.id
              WHERE p.id = $1 AND p.vendor_id = $2`,
             [productId, Number(vendor_id)]
@@ -929,6 +958,14 @@ app.put('/api/products/:id', async (req, res) => {
         }
 
         const existing = existingRes.rows[0];
+        const vendorCurr = String(existing.preferred_currency || 'CAD').toUpperCase();
+        const prevCurr = String(existing.price_currency || vendorCurr || 'CAD').toUpperCase();
+        const nextCurr = String(price_currency || vendorCurr || prevCurr).toUpperCase().slice(0, 12);
+        const incomingPrice = Number(price);
+        const finalPrice = prevCurr !== nextCurr
+            ? convertBetweenCurrencies(incomingPrice, prevCurr, nextCurr)
+            : incomingPrice;
+
         const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
         const nextStatus = status === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
         const slug = existing.shop_slug || slugifyShopName(existing.shop_name, existing.vendor_id);
@@ -948,7 +985,7 @@ app.put('/api/products/:id', async (req, res) => {
                     variants: [
                         {
                             id: existing.shopify_variant_id ? Number(existing.shopify_variant_id) : undefined,
-                            price: String(price),
+                            price: String(finalPrice),
                             requires_shipping: false,
                             taxable: false
                         }
@@ -966,19 +1003,21 @@ app.put('/api/products/:id', async (req, res) => {
                  description = $2,
                  category = $3,
                  price = $4,
-                 file_url = $5,
-                 images = $6::jsonb,
-                 video_url = $7,
-                 status = $8,
-                 shopify_handle = $9,
+                 price_currency = $5,
+                 file_url = $6,
+                 images = $7::jsonb,
+                 video_url = $8,
+                 status = $9,
+                 shopify_handle = $10,
                  updated_at = NOW()
-             WHERE id = $10
+             WHERE id = $11
              RETURNING *`,
             [
                 String(title).trim(),
                 String(description || '').trim(),
                 (category || existing.category || 'Produit Numerique').trim(),
-                price,
+                finalPrice,
+                nextCurr,
                 String(file_url).trim(),
                 JSON.stringify(cleanImages),
                 cleanVideo,
@@ -989,6 +1028,10 @@ app.put('/api/products/:id', async (req, res) => {
         );
 
         const updatedProduct = updatedRes.rows[0];
+        updatedProduct.display_price = nextCurr === vendorCurr
+            ? finalPrice
+            : convertBetweenCurrencies(finalPrice, nextCurr, vendorCurr);
+        updatedProduct.display_currency = vendorCurr;
         updatedProduct.promo_url = `${storefrontUrl}#product-${updatedProduct.id}`;
 
         res.json({ product: updatedProduct });
