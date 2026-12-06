@@ -99,6 +99,18 @@ function convertBetweenCurrencies(amount, fromCurr = 'CAD', toCurr = 'CAD') {
     return Number(((num / fromRate) * toRate).toFixed(2));
 }
 
+async function detectShopifyShopCurrency() {
+    if (process.env.SHOPIFY_SHOP_CURRENCY) {
+        return normalizeCurrency(process.env.SHOPIFY_SHOP_CURRENCY, 'EUR');
+    }
+    try {
+        const shopRes = await shopifyRequest('GET', 'shop.json');
+        const curr = shopRes.data?.shop?.currency;
+        if (curr) return normalizeCurrency(curr, 'EUR');
+    } catch (_) {}
+    return 'EUR';
+}
+
 async function verifyFaucetPayAddress(address) {
     const cleanAddr = String(address || '').trim();
     if (!cleanAddr) {
@@ -760,12 +772,18 @@ app.get('/api/storefront/:identifier', async (req, res) => {
             [vendor.id]
         );
 
-        const products = prodRes.rows.map(p => ({
-            ...p,
-            price: Number(Number(p.price || 0).toFixed(2)),
-            price_currency: normalizeCurrency(p.price_currency, fallbackCurr),
-            images: Array.isArray(p.images) ? p.images : []
-        }));
+        // `p.price` est stocké en CAD : on expose la valeur en devise vendeur (`fallbackCurr`) pour compatibilité
+        const products = prodRes.rows.map(p => {
+            const cadPrice = Number(p.price || 0);
+            const vendorPrice = convertBetweenCurrencies(cadPrice, 'CAD', fallbackCurr);
+            return {
+                ...p,
+                price: vendorPrice,
+                price_cad: Number(cadPrice.toFixed(2)),
+                price_currency: fallbackCurr,
+                images: Array.isArray(p.images) ? p.images : []
+            };
+        });
 
         res.json({
             vendor: {
@@ -844,17 +862,15 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
             ? Number(((totalOrders / totalVisits) * 100).toFixed(2))
             : 0;
 
+        // `p.price` est stocké en CAD : on le convertit vers la devise actuelle de la boutique vendeur
         const products = productsRes.rows.map(p => {
-            const rawPrice = Number(Number(p.price || 0).toFixed(2));
-            const originCurr = normalizeCurrency(p.price_currency, vendorCurrency);
-            const displayPrice = originCurr === vendorCurrency
-                ? rawPrice
-                : convertBetweenCurrencies(rawPrice, originCurr, vendorCurrency);
+            const cadPrice = Number(p.price || 0);
+            const displayPrice = convertBetweenCurrencies(cadPrice, 'CAD', vendorCurrency);
             return {
                 ...p,
                 price: displayPrice,
-                origin_price: rawPrice,
-                price_currency: originCurr,
+                price_cad: Number(cadPrice.toFixed(2)),
+                price_currency: vendorCurrency,
                 display_price: displayPrice,
                 display_currency: vendorCurrency,
                 images: Array.isArray(p.images) ? p.images : [],
@@ -897,8 +913,14 @@ app.post('/api/products', async (req, res) => {
         }
         const vendor = vendorRes.rows[0];
         const vendorCurr = normalizeCurrency(vendor.preferred_currency, 'CAD');
-        const productCurrency = normalizeCurrency(price_currency, vendorCurr);
-        const numericPrice = Number(Number(price || 0).toFixed(2));
+        const inputCurrency = normalizeCurrency(price_currency, vendorCurr);
+        const rawInputPrice = Number(price || 0);
+
+        // Conversion du prix saisi (ex. 8000 XOF) vers CAD pour stockage et vers la devise Shopify (ex. EUR) pour la caisse Shopify
+        const priceInCad = convertBetweenCurrencies(rawInputPrice, inputCurrency, 'CAD');
+        const shopifyCurrency = await detectShopifyShopCurrency();
+        const shopifyPrice = convertBetweenCurrencies(priceInCad, 'CAD', shopifyCurrency);
+        const displayPrice = convertBetweenCurrencies(priceInCad, 'CAD', vendorCurr);
 
         const slug = vendor.shop_slug || slugifyShopName(vendor.shop_name, vendor.id);
         const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
@@ -913,7 +935,7 @@ app.post('/api/products', async (req, res) => {
                 product_type: (category || 'Produit Numerique').trim(),
                 status: 'active',
                 images: cleanImages.map(src => ({ src })),
-                variants: [{ price: String(numericPrice), requires_shipping: false, taxable: false }]
+                variants: [{ price: String(shopifyPrice), requires_shipping: false, taxable: false }]
             }
         };
 
@@ -932,8 +954,8 @@ app.post('/api/products', async (req, res) => {
                 String(title).trim(),
                 String(description || '').trim(),
                 (category || 'Produit Numerique').trim(),
-                numericPrice,
-                productCurrency,
+                priceInCad,
+                vendorCurr,
                 String(file_url).trim(),
                 JSON.stringify(cleanImages),
                 cleanVideo,
@@ -944,12 +966,11 @@ app.post('/api/products', async (req, res) => {
         );
 
         const product = dbProduct.rows[0];
-        const displayPrice = productCurrency === vendorCurr
-            ? numericPrice
-            : convertBetweenCurrencies(numericPrice, productCurrency, vendorCurr);
         product.price = displayPrice;
         product.display_price = displayPrice;
         product.display_currency = vendorCurr;
+        product.shopify_price = shopifyPrice;
+        product.shopify_currency = shopifyCurrency;
         product.promo_url = `${storefrontUrl}#product-${product.id}`;
 
         res.json({ product });
@@ -977,12 +998,13 @@ app.put('/api/products/:id', async (req, res) => {
 
         const existing = existingRes.rows[0];
         const vendorCurr = normalizeCurrency(existing.preferred_currency, 'CAD');
-        const prevCurr = normalizeCurrency(existing.price_currency, vendorCurr);
-        const nextCurr = normalizeCurrency(price_currency, vendorCurr);
-        const incomingPrice = Number(Number(price || 0).toFixed(2));
-        const finalPrice = prevCurr !== nextCurr
-            ? convertBetweenCurrencies(incomingPrice, prevCurr, nextCurr)
-            : incomingPrice;
+        const inputCurr = normalizeCurrency(price_currency, vendorCurr);
+        const rawInputPrice = Number(price || 0);
+
+        const priceInCad = convertBetweenCurrencies(rawInputPrice, inputCurr, 'CAD');
+        const shopifyCurrency = await detectShopifyShopCurrency();
+        const shopifyPrice = convertBetweenCurrencies(priceInCad, 'CAD', shopifyCurrency);
+        const displayPrice = convertBetweenCurrencies(priceInCad, 'CAD', vendorCurr);
 
         const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
         const nextStatus = status === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
@@ -1003,7 +1025,7 @@ app.put('/api/products/:id', async (req, res) => {
                     variants: [
                         {
                             id: existing.shopify_variant_id ? Number(existing.shopify_variant_id) : undefined,
-                            price: String(finalPrice),
+                            price: String(shopifyPrice),
                             requires_shipping: false,
                             taxable: false
                         }
@@ -1034,8 +1056,8 @@ app.put('/api/products/:id', async (req, res) => {
                 String(title).trim(),
                 String(description || '').trim(),
                 (category || existing.category || 'Produit Numerique').trim(),
-                finalPrice,
-                nextCurr,
+                priceInCad,
+                vendorCurr,
                 String(file_url).trim(),
                 JSON.stringify(cleanImages),
                 cleanVideo,
@@ -1046,12 +1068,11 @@ app.put('/api/products/:id', async (req, res) => {
         );
 
         const updatedProduct = updatedRes.rows[0];
-        const displayPrice = nextCurr === vendorCurr
-            ? finalPrice
-            : convertBetweenCurrencies(finalPrice, nextCurr, vendorCurr);
         updatedProduct.price = displayPrice;
         updatedProduct.display_price = displayPrice;
         updatedProduct.display_currency = vendorCurr;
+        updatedProduct.shopify_price = shopifyPrice;
+        updatedProduct.shopify_currency = shopifyCurrency;
         updatedProduct.promo_url = `${storefrontUrl}#product-${updatedProduct.id}`;
 
         res.json({ product: updatedProduct });
