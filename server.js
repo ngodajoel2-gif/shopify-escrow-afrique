@@ -507,7 +507,6 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
     }
 }
 
-// Upload multi-images (max 4)
 app.post('/api/upload', upload.array('images', 4), (req, res) => {
     try {
         const uploadedImages = (req.files || []).slice(0, 4).map(f => `${APP_BASE}/uploads/${f.filename}`);
@@ -517,7 +516,6 @@ app.post('/api/upload', upload.array('images', 4), (req, res) => {
     }
 });
 
-// Authentification OAuth Shopify (utilise https://jngoda.store/auth/callback)
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
@@ -547,7 +545,6 @@ app.get('/auth/callback', async (req, res) => {
     }
 });
 
-// Connexion vendeur existant par email
 app.post('/api/vendors/login', async (req, res) => {
     try {
         const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
@@ -578,7 +575,6 @@ app.post('/api/vendors/login', async (req, res) => {
     }
 });
 
-// Enregistrer ou mettre à jour un vendeur avec vérification FaucetPay (cryptomonnaie)
 app.post('/api/vendors', async (req, res) => {
     try {
         const {
@@ -651,7 +647,6 @@ app.post('/api/vendors', async (req, res) => {
     }
 });
 
-// Enregistrer les politiques et pages légales rédigées par le vendeur pour sa boutique
 app.put('/api/vendors/:id/legal', async (req, res) => {
     try {
         const vendorId = Number(req.params.id);
@@ -676,7 +671,6 @@ app.put('/api/vendors/:id/legal', async (req, res) => {
     }
 });
 
-// Mise à jour rapide de la langue et de la devise du vendeur (répercutée sur sa boutique)
 app.patch('/api/vendors/:id/preferences', async (req, res) => {
     try {
         const vendorId = Number(req.params.id);
@@ -697,7 +691,6 @@ app.patch('/api/vendors/:id/preferences', async (req, res) => {
     }
 });
 
-// Enregistrer une visite sur la boutique d'un vendeur
 app.post('/api/storefront/:identifier/visit', async (req, res) => {
     try {
         const ident = String(req.params.identifier || '').trim();
@@ -722,7 +715,7 @@ app.post('/api/storefront/:identifier/visit', async (req, res) => {
     }
 });
 
-// Données publiques de la boutique personnalisée d'un vendeur (incluant ses politiques & pages légales)
+// Données publiques de la boutique personnalisée d'un vendeur (avec variantes & checkout Shopify)
 app.get('/api/storefront/:identifier', async (req, res) => {
     try {
         const ident = String(req.params.identifier || '').trim();
@@ -741,7 +734,7 @@ app.get('/api/storefront/:identifier', async (req, res) => {
 
         const vendor = vendorRes.rows[0];
         const prodRes = await pool.query(
-            `SELECT id, vendor_id, title, description, category, price, images, video_url, shopify_product_id, shopify_handle, status, created_at
+            `SELECT id, vendor_id, title, description, category, price, images, video_url, shopify_product_id, shopify_variant_id, shopify_handle, status, created_at
              FROM products
              WHERE vendor_id = $1 AND status = 'ACTIVE'
              ORDER BY created_at DESC`,
@@ -758,6 +751,7 @@ app.get('/api/storefront/:identifier', async (req, res) => {
                 ...vendor,
                 storefront_url: `${APP_BASE}/boutique/${vendor.shop_slug}`
             },
+            checkout_domain: process.env.SHOPIFY_STORE_DOMAIN || '',
             products
         });
     } catch (err) {
@@ -765,7 +759,6 @@ app.get('/api/storefront/:identifier', async (req, res) => {
     }
 });
 
-// Statistiques personnelles complètes (incluant visiteurs & taux de conversion)
 app.get('/api/vendors/:id/dashboard', async (req, res) => {
     try {
         const vendorId = Number(req.params.id);
@@ -858,7 +851,6 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
     }
 });
 
-// Créer un produit numérique avec description, jusqu'à 4 images et 1 vidéo (par lien)
 app.post('/api/products', async (req, res) => {
     try {
         const { vendor_id, title, description, category, price, file_url, images, video_url } = req.body;
@@ -920,7 +912,6 @@ app.post('/api/products', async (req, res) => {
     }
 });
 
-// Éditer un produit existant du vendeur
 app.put('/api/products/:id', async (req, res) => {
     try {
         const productId = Number(req.params.id);
@@ -1025,10 +1016,11 @@ app.post('/webhooks/orders-paid', async (req, res) => {
         }
 
         const order = req.body;
-        const shopifyOrderId = String(order.id);
+        const baseOrderId = String(order.id);
         const customerEmail = order.email || order.contact_email || 'client@inconnu.com';
 
-        for (const item of order.line_items || []) {
+        for (let idx = 0; idx < (order.line_items || []).length; idx++) {
+            const item = order.line_items[idx];
             const shopifyProductId = String(item.product_id);
             const prodRes = await pool.query(
                 `SELECT p.*, v.preferred_currency FROM products p
@@ -1043,16 +1035,17 @@ app.post('/webhooks/orders-paid', async (req, res) => {
                 const { commissionAmount, netPayoutAmount } = calculatePlatformFeeAndNet(grossAmount, product.preferred_currency || 'CAD');
                 const downloadToken = crypto.randomBytes(24).toString('hex');
                 const validationDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000);
+                const lineOrderKey = `${baseOrderId}-${item.id || idx}`;
 
                 await pool.query(
                     `INSERT INTO escrow_orders
                      (shopify_order_id, product_id, vendor_id, customer_email, gross_amount, commission_amount, net_payout_amount, download_token, status, validation_deadline)
                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'PENDING_VALIDATION', $9)
                      ON CONFLICT (shopify_order_id) DO NOTHING`,
-                    [shopifyOrderId, product.id, product.vendor_id, customerEmail, grossAmount, commissionAmount, netPayoutAmount, downloadToken, validationDeadline]
+                    [lineOrderKey, product.id, product.vendor_id, customerEmail, grossAmount, commissionAmount, netPayoutAmount, downloadToken, validationDeadline]
                 );
 
-                console.log(`Commande ${shopifyOrderId} créée. Lien produit/approbation : ${APP_BASE}/download/${downloadToken}`);
+                console.log(`Commande ${lineOrderKey} créée. Lien produit/approbation : ${APP_BASE}/download/${downloadToken}`);
             }
         }
 
