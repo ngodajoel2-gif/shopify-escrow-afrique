@@ -62,6 +62,16 @@ const CAD_RATES = {
     THB: 25.5, VND: 18200, IDR: 11400, MYR: 3.2, PHP: 41.5, KRW: 990, SGD: 0.97, HKD: 5.6
 };
 
+function convertCurrency(amount, fromCurr = 'CAD', toCurr = 'CAD') {
+    const val = Number(amount || 0);
+    const from = String(fromCurr || 'CAD').toUpperCase();
+    const to = String(toCurr || 'CAD').toUpperCase();
+    if (from === to) return val;
+    const fromRate = CAD_RATES[from] || 1;
+    const toRate = CAD_RATES[to] || 1;
+    return (val / fromRate) * toRate;
+}
+
 function slugifyShopName(name, id) {
     const base = String(name || 'boutique')
         .normalize('NFD')
@@ -518,6 +528,32 @@ app.post('/api/upload', upload.array('images', 4), (req, res) => {
     }
 });
 
+// Synchronise le prix du variant Shopify en EUR avant le checkout pour éviter l'envoi d'un montant XOF brut en EUR
+app.post('/api/checkout/prepare', async (req, res) => {
+    try {
+        const items = Array.isArray(req.body?.items) ? req.body.items : [];
+        for (const item of items) {
+            const variantId = Number(item.shopify_variant_id);
+            const checkoutPrice = Number(item.checkout_price);
+            if (variantId && Number.isFinite(checkoutPrice) && checkoutPrice > 0) {
+                try {
+                    await shopifyRequest('PUT', `variants/${variantId}.json`, {
+                        variant: {
+                            id: variantId,
+                            price: checkoutPrice.toFixed(2)
+                        }
+                    });
+                } catch (syncErr) {
+                    console.warn(`Sync variant ${variantId} ignorée :`, syncErr.response?.data || syncErr.message);
+                }
+            }
+        }
+        res.json({ ok: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 app.get('/auth', (req, res) => {
     const shop = req.query.shop || process.env.SHOPIFY_STORE_DOMAIN;
     const scopes = 'write_products,read_products,read_orders';
@@ -866,6 +902,7 @@ app.post('/api/products', async (req, res) => {
         const slug = vendor.shop_slug || slugifyShopName(vendor.shop_name, vendor.id);
         const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
         const prodCurr = String(price_currency || vendor.preferred_currency || 'CAD').toUpperCase().slice(0, 12);
+        const shopifyEurPrice = Math.max(0.50, convertCurrency(price, prodCurr, 'EUR')).toFixed(2);
 
         const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
 
@@ -877,7 +914,7 @@ app.post('/api/products', async (req, res) => {
                 product_type: (category || 'Produit Numerique').trim(),
                 status: 'active',
                 images: cleanImages.map(src => ({ src })),
-                variants: [{ price: String(price), requires_shipping: false, taxable: false }]
+                variants: [{ price: String(shopifyEurPrice), requires_shipping: false, taxable: false }]
             }
         };
 
@@ -937,6 +974,7 @@ app.put('/api/products/:id', async (req, res) => {
         const { cleanImages, cleanVideo } = sanitizeMediaInputs(images, video_url);
         const nextStatus = status === 'DRAFT' ? 'DRAFT' : 'ACTIVE';
         const prodCurr = String(price_currency || existing.price_currency || existing.preferred_currency || 'CAD').toUpperCase().slice(0, 12);
+        const shopifyEurPrice = Math.max(0.50, convertCurrency(price, prodCurr, 'EUR')).toFixed(2);
         const slug = existing.shop_slug || slugifyShopName(existing.shop_name, existing.vendor_id);
         const storefrontUrl = `${APP_BASE}/boutique/${slug}`;
 
@@ -954,7 +992,7 @@ app.put('/api/products/:id', async (req, res) => {
                     variants: [
                         {
                             id: existing.shopify_variant_id ? Number(existing.shopify_variant_id) : undefined,
-                            price: String(price),
+                            price: String(shopifyEurPrice),
                             requires_shipping: false,
                             taxable: false
                         }

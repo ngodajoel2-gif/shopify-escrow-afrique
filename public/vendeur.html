@@ -250,7 +250,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
                 <div>
                     <h2 style="margin:0;">Catalogue numérique de votre boutique</h2>
-                    <p class="subtitle" style="margin:4px 0 0;">Produits numériques uniquement • Prix affiché dans la devise du produit sans double conversion.</p>
+                    <p class="subtitle" style="margin:4px 0 0;">Produits numériques uniquement • Conversion instantanée dans votre tableau de bord et votre boutique.</p>
                 </div>
                 <button class="btn" onclick="switchTab('tab-create')">+ Nouveau produit</button>
             </div>
@@ -293,7 +293,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Prix de vente (<span class="curr-label">CAD</span>) *</label>
-                        <input type="number" step="0.01" min="0.50" id="price" placeholder="Ex: 15.00" required>
+                        <input type="number" step="0.01" min="0.01" id="price" placeholder="Ex: 10500" required>
                     </div>
                     <div class="form-group">
                         <label>Lien du fichier numérique à livrer après achat *</label>
@@ -564,26 +564,27 @@
         uiCurrSelect.appendChild(opt);
     });
 
-    // Conversion uniquement depuis une devise source explicite vers la devise choisie (sans double conversion)
-    function convertBetween(amount, fromCurr = 'CAD', toCurr = null) {
+    function convertValue(amount, fromCurr = 'CAD', toCurr = null) {
         const target = String(toCurr || uiCurrSelect.value || 'CAD').toUpperCase();
         const source = String(fromCurr || 'CAD').toUpperCase();
         const val = Number(amount || 0);
-        if (source === target) return `${val.toFixed(2)} ${target}`;
+        if (source === target) return val;
         const fromRate = CAD_RATES[source] || 1;
         const toRate = CAD_RATES[target] || 1;
-        const converted = (val / fromRate) * toRate;
-        return `${converted.toFixed(2)} ${target}`;
+        return (val / fromRate) * toRate;
     }
 
     function fmtMoney(cadAmount) {
-        return convertBetween(cadAmount, 'CAD', uiCurrSelect.value);
+        const target = String(uiCurrSelect.value || 'CAD').toUpperCase();
+        return `${convertValue(cadAmount, 'CAD', target).toFixed(2)} ${target}`;
     }
 
     function fmtProductPrice(product) {
         const raw = Number(product?.price || 0);
         const prodCurr = String(product?.price_currency || dashboardCache?.vendor?.preferred_currency || uiCurrSelect.value || 'CAD').toUpperCase();
-        return `${raw.toFixed(2)} ${prodCurr}`;
+        const selectedCurr = String(uiCurrSelect.value || prodCurr).toUpperCase();
+        const converted = convertValue(raw, prodCurr, selectedCurr);
+        return `${converted.toFixed(2)} ${selectedCurr}`;
     }
 
     async function syncPreferencesToServer(lang, curr) {
@@ -607,6 +608,7 @@
         if (dashboardCache) {
             renderStats(dashboardCache);
             renderProducts(dashboardCache.products);
+            renderOrders(dashboardCache.orders);
         }
     }
 
@@ -705,13 +707,20 @@
             const data = await res.json();
             dashboardCache = data;
 
-            if (data.vendor.preferred_lang && WORLD_LANGUAGES.some(x => x.code === data.vendor.preferred_lang)) {
-                uiLangSelect.value = data.vendor.preferred_lang;
-                localStorage.setItem('jngoda_lang', data.vendor.preferred_lang);
-            }
-            if (data.vendor.preferred_currency && CAD_RATES[data.vendor.preferred_currency]) {
+            const savedCurr = localStorage.getItem('jngoda_currency');
+            if (savedCurr && CAD_RATES[savedCurr]) {
+                uiCurrSelect.value = savedCurr;
+            } else if (data.vendor.preferred_currency && CAD_RATES[data.vendor.preferred_currency]) {
                 uiCurrSelect.value = data.vendor.preferred_currency;
                 localStorage.setItem('jngoda_currency', data.vendor.preferred_currency);
+            }
+
+            const savedLang = localStorage.getItem('jngoda_lang');
+            if (savedLang && WORLD_LANGUAGES.some(x => x.code === savedLang)) {
+                uiLangSelect.value = savedLang;
+            } else if (data.vendor.preferred_lang && WORLD_LANGUAGES.some(x => x.code === data.vendor.preferred_lang)) {
+                uiLangSelect.value = data.vendor.preferred_lang;
+                localStorage.setItem('jngoda_lang', data.vendor.preferred_lang);
             }
 
             document.getElementById('shop_name').value = data.vendor.shop_name || '';
