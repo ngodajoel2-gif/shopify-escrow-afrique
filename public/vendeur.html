@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail Vendeur — Boutique Numérique &amp; Paiements</title>
+    <title>Portail Vendeur — Boutique &amp; Paiements</title>
     <style>
         :root {
             --bg: #f1f5f9;
@@ -292,7 +292,6 @@
 </header>
 
 <main class="container">
-    <!-- Connexion / Création de compte vendeur -->
     <section id="authSection" class="grid-2">
         <div class="card">
             <h2 style="margin-top:0;">Connexion vendeur</h2>
@@ -354,7 +353,6 @@
         </div>
     </section>
 
-    <!-- Tableau de bord vendeur -->
     <section id="dashboardSection" style="display:none;">
         <div class="store-banner">
             <div>
@@ -370,7 +368,6 @@
             </div>
         </div>
 
-        <!-- Statistiques vendeur -->
         <div class="stats-grid">
             <div class="stat-box">
                 <div class="stat-label">Visites totales</div>
@@ -402,7 +399,6 @@
             </div>
         </div>
 
-        <!-- Catalogue produits -->
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
                 <div>
@@ -416,7 +412,6 @@
             <div id="productsGrid" class="products-grid"></div>
         </div>
 
-        <!-- Mentions légales & Politique de la boutique -->
         <div class="card">
             <h2 style="margin-top:0;">Mentions légales &amp; Politique de votre boutique</h2>
             <p style="color:var(--muted);font-size:0.86rem;">Ces informations apparaissent sur la page légale de votre boutique personnalisée.</p>
@@ -434,7 +429,6 @@
             </form>
         </div>
 
-        <!-- Commandes -->
         <div class="card">
             <h2 style="margin-top:0;">Historique des commandes</h2>
             <div style="overflow-x:auto;">
@@ -455,7 +449,6 @@
     </section>
 </main>
 
-<!-- Modale Création / Modification Produit -->
 <div class="modal-bg" id="productModal" onclick="if(event.target===this) closeProductModal()">
     <div class="modal-card">
         <h2 id="productModalTitle" style="margin-top:0;">Publier un produit numérique</h2>
