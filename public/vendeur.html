@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail Vendeur — Boutique &amp; Paiements</title>
+    <title>Portail Vendeur — Boutique Numérique &amp; Paiements</title>
     <style>
         :root {
             --bg: #f1f5f9;
@@ -31,7 +31,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.08);
         }
         .header-inner {
-            max-width: 1220px;
+            max-width: 1240px;
             margin: 0 auto;
             display: flex;
             align-items: center;
@@ -50,7 +50,7 @@
             color: #94a3b8;
         }
         .container {
-            max-width: 1220px;
+            max-width: 1240px;
             margin: 0 auto;
             padding: 26px 20px 70px;
         }
@@ -64,12 +64,12 @@
         }
         .grid-2 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
             gap: 20px;
         }
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
             gap: 14px;
             margin-bottom: 22px;
         }
@@ -85,7 +85,7 @@
             font-weight: 600;
         }
         .stat-val {
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             font-weight: 800;
             margin-top: 4px;
             color: var(--text);
@@ -201,6 +201,17 @@
             font-weight: 700;
             white-space: nowrap;
         }
+        .prod-cat {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-top: 6px;
+            width: fit-content;
+        }
         .prod-price {
             font-size: 1.05rem;
             font-weight: 800;
@@ -250,7 +261,7 @@
         .modal-card {
             background: #fff;
             border-radius: 16px;
-            max-width: 560px;
+            max-width: 580px;
             width: 100%;
             max-height: 90vh;
             overflow-y: auto;
@@ -260,6 +271,8 @@
         .msg-ok { color: #047857; font-weight: 600; font-size: 0.88rem; margin-top: 8px; }
         table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
         th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+        .helper-link { font-size: 0.82rem; color: var(--accent); text-decoration: none; font-weight: 600; }
+        .helper-link:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -268,145 +281,162 @@
     <div class="header-inner">
         <div>
             <h1 class="header-title">Portail Vendeur</h1>
-            <p class="header-sub">Gérez votre boutique, vos produits numériques et vos paiements FaucetPay (TRX)</p>
+            <p class="header-sub">Créez votre boutique, publiez vos produits numériques et recevez vos paiements en TRX via FaucetPay</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="headerActions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="/" class="btn btn-secondary btn-sm">Accueil</a>
+            <a href="/about" class="btn btn-secondary btn-sm">À propos</a>
+            <a href="/legal" class="btn btn-secondary btn-sm">Conditions</a>
         </div>
     </div>
 </header>
 
 <main class="container">
-    <!-- Section Connexion / Création Boutique -->
+    <!-- Connexion / Création de compte vendeur -->
     <section id="authSection" class="grid-2">
         <div class="card">
             <h2 style="margin-top:0;">Connexion vendeur</h2>
-            <p style="color:var(--muted);font-size:0.9rem;">Retrouvez votre boutique et votre tableau de bord avec votre email.</p>
+            <p style="color:var(--muted);font-size:0.9rem;">Connectez-vous avec votre adresse email pour retrouver votre boutique, vos produits et vos statistiques.</p>
             <form id="loginForm">
                 <div class="field">
-                    <label for="loginEmail">Email vendeur</label>
+                    <label for="loginEmail">Adresse email du vendeur</label>
                     <input type="email" id="loginEmail" required placeholder="vendeur@exemple.com">
                 </div>
-                <button type="submit" class="btn btn-blue">Accéder à mon tableau de bord</button>
+                <button type="submit" class="btn btn-blue">Ouvrir mon tableau de bord</button>
                 <div id="loginMsg"></div>
             </form>
         </div>
 
         <div class="card">
-            <h2 style="margin-top:0;">Créer ou mettre à jour ma boutique</h2>
+            <h2 style="margin-top:0;">Créer ou configurer ma boutique</h2>
+            <p style="color:var(--muted);font-size:0.88rem;">Ouvert à tous les pays du monde avec conversion automatique des devises.</p>
             <form id="vendorForm">
                 <div class="field">
                     <label for="shopName">Nom de la boutique</label>
                     <input type="text" id="shopName" required placeholder="Ex: Studio Afrique Digital">
                 </div>
                 <div class="field">
-                    <label for="vendorEmail">Email vendeur</label>
+                    <label for="vendorEmail">Adresse email du vendeur</label>
                     <input type="email" id="vendorEmail" required placeholder="vendeur@exemple.com">
+                </div>
+                <div class="field">
+                    <label for="countryCode">Pays (tous les pays du monde)</label>
+                    <select id="countryCode"></select>
                 </div>
                 <div class="grid-2" style="gap:12px;">
                     <div class="field">
-                        <label for="countryCode">Pays</label>
-                        <input type="text" id="countryCode" value="SN" maxlength="10">
+                        <label for="preferredCurrency">Devise de la boutique</label>
+                        <select id="preferredCurrency"></select>
                     </div>
                     <div class="field">
-                        <label for="preferredCurrency">Devise de la boutique</label>
-                        <select id="preferredCurrency">
-                            <option value="XOF">XOF (FCFA Ouest)</option>
-                            <option value="XAF">XAF (FCFA Centre)</option>
-                            <option value="CAD">CAD ($ CA)</option>
-                            <option value="USD">USD ($ US)</option>
-                            <option value="EUR">EUR (€)</option>
-                            <option value="GBP">GBP (£)</option>
-                            <option value="NGN">NGN (₦)</option>
-                            <option value="GHS">GHS (GH₵)</option>
-                            <option value="KES">KES (KSh)</option>
-                            <option value="ZAR">ZAR (R)</option>
-                            <option value="MAD">MAD (DH)</option>
+                        <label for="preferredLang">Langue de la boutique</label>
+                        <select id="preferredLang">
+                            <option value="fr">Français</option>
+                            <option value="en">English</option>
+                            <option value="es">Español</option>
+                            <option value="pt">Português</option>
+                            <option value="ar">العربية</option>
+                            <option value="de">Deutsch</option>
+                            <option value="it">Italiano</option>
                         </select>
                     </div>
                 </div>
                 <div class="field">
-                    <label for="preferredLang">Langue préférée</label>
-                    <select id="preferredLang">
-                        <option value="fr">Français</option>
-                        <option value="en">English</option>
-                        <option value="es">Español</option>
-                        <option value="pt">Português</option>
-                        <option value="ar">العربية</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="faucetpayAccount">Adresse ou email FaucetPay (réception TRX)</label>
+                    <label for="faucetpayAccount">Adresse ou email FaucetPay (paiements en TRX)</label>
                     <input type="text" id="faucetpayAccount" required placeholder="Adresse TRX ou email FaucetPay">
+                    <div style="margin-top:4px;">
+                        <a class="helper-link" href="https://faucetpay.io/r/10366524" target="_blank">Pas encore de compte FaucetPay ? Créer un compte gratuitement</a>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-primary">Enregistrer ma boutique</button>
+                <button type="submit" class="btn btn-primary">Créer / Enregistrer ma boutique</button>
                 <div id="vendorMsg"></div>
             </form>
         </div>
     </section>
 
-    <!-- Section Tableau de Bord Vendeur -->
+    <!-- Tableau de bord vendeur -->
     <section id="dashboardSection" style="display:none;">
         <div class="store-banner">
             <div>
-                <div style="font-size:0.82rem;color:#065f46;font-weight:700;">BOUTIQUE ACTIVE</div>
+                <div style="font-size:0.8rem;color:#065f46;font-weight:700;">BOUTIQUE EN LIGNE</div>
                 <div style="font-size:1.15rem;font-weight:800;" id="dashShopName">Boutique</div>
                 <div style="font-size:0.85rem;color:#334155;" id="dashShopUrl"></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <select id="dashCurrencySelect" style="width:auto;padding:8px 10px;">
-                    <option value="XOF">XOF (FCFA Ouest)</option>
-                    <option value="XAF">XAF (FCFA Centre)</option>
-                    <option value="CAD">CAD ($ CA)</option>
-                    <option value="USD">USD ($ US)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="GBP">GBP (£)</option>
-                    <option value="NGN">NGN (₦)</option>
-                    <option value="GHS">GHS (GH₵)</option>
-                    <option value="KES">KES (KSh)</option>
-                    <option value="ZAR">ZAR (R)</option>
-                    <option value="MAD">MAD (DH)</option>
-                </select>
-                <button class="btn btn-secondary btn-sm" onclick="copyText(currentStoreUrl)">Copier le lien</button>
+                <select id="dashCurrencySelect" style="width:auto;padding:8px 10px;"></select>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyText(currentStoreUrl)">Copier lien boutique</button>
                 <a id="openStoreBtn" href="#" target="_blank" class="btn btn-blue btn-sm">Voir ma boutique</a>
-                <button class="btn btn-secondary btn-sm" onclick="logoutVendor()">Déconnexion</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="logoutVendor()">Déconnexion</button>
             </div>
         </div>
 
+        <!-- Statistiques vendeur -->
         <div class="stats-grid">
             <div class="stat-box">
-                <div class="stat-label">Visites boutique</div>
+                <div class="stat-label">Visites totales</div>
                 <div class="stat-val" id="statVisits">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Visiteurs uniques</div>
+                <div class="stat-val" id="statUniqueVisitors">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Taux de conversion</div>
+                <div class="stat-val" id="statConversion">0%</div>
             </div>
             <div class="stat-box">
                 <div class="stat-label">Commandes</div>
                 <div class="stat-val" id="statOrders">0</div>
             </div>
             <div class="stat-box">
-                <div class="stat-label">En séquestre 24h</div>
-                <div class="stat-val" id="statEscrow">0.00</div>
+                <div class="stat-label">Séquestre (24h max)</div>
+                <div class="stat-val" id="statEscrow">0.00 TRX</div>
             </div>
             <div class="stat-box">
-                <div class="stat-label">Payé FaucetPay (TRX)</div>
-                <div class="stat-val" id="statPaid">0.00</div>
+                <div class="stat-label">Payé FaucetPay</div>
+                <div class="stat-val" id="statPaid">0.00 TRX</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Solde disponible</div>
+                <div class="stat-val" id="statBalance">0.00 TRX</div>
             </div>
         </div>
 
+        <!-- Catalogue produits -->
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
                 <div>
                     <h2 style="margin:0;">Catalogue numérique de votre boutique</h2>
                     <p style="margin:2px 0 0;color:var(--muted);font-size:0.86rem;">
-                        Le prix affiché correspond exactement à la devise sélectionnée (<strong id="activeCurrencyTag">XOF</strong>).
+                        Devise active : <strong id="activeCurrencyTag">XOF</strong> — les prix saisis s'affichent tel quel dans cette devise et se convertissent automatiquement lors du changement de devise ou au paiement.
                     </p>
                 </div>
-                <button class="btn btn-primary" onclick="openProductModal()">+ Nouveau produit</button>
+                <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Nouveau produit</button>
             </div>
             <div id="productsGrid" class="products-grid"></div>
         </div>
 
+        <!-- Mentions légales & Politique de la boutique -->
         <div class="card">
-            <h2 style="margin-top:0;">Commandes &amp; Versements</h2>
+            <h2 style="margin-top:0;">Mentions légales &amp; Politique de votre boutique</h2>
+            <p style="color:var(--muted);font-size:0.86rem;">Ces informations apparaissent sur la page légale de votre boutique personnalisée.</p>
+            <form id="legalForm">
+                <div class="field">
+                    <label for="legalPolicy">Politique de livraison numérique &amp; remboursement</label>
+                    <textarea id="legalPolicy" placeholder="Ex: Produit numérique livré immédiatement après paiement. Validation ou approbation automatique sous 24h maximum."></textarea>
+                </div>
+                <div class="field">
+                    <label for="legalPages">Mentions légales / Contact vendeur</label>
+                    <textarea id="legalPages" placeholder="Ex: Nom commercial, email de support, conditions d'utilisation du produit numérique."></textarea>
+                </div>
+                <button type="submit" class="btn btn-blue btn-sm">Enregistrer les mentions légales</button>
+                <span id="legalMsg" style="margin-left:10px;"></span>
+            </form>
+        </div>
+
+        <!-- Commandes -->
+        <div class="card">
+            <h2 style="margin-top:0;">Historique des commandes</h2>
             <div style="overflow-x:auto;">
                 <table>
                     <thead>
@@ -436,32 +466,40 @@
                 <input type="text" id="prodTitle" required placeholder="Ex: Formation en ligne">
             </div>
             <div class="field">
-                <label for="prodCategory">Catégorie</label>
-                <input type="text" id="prodCategory" value="Produit Numérique">
+                <label for="prodCategory">Catégorie du produit</label>
+                <select id="prodCategory">
+                    <option value="Formation en ligne">Formation en ligne</option>
+                    <option value="E-book & PDF">E-book &amp; PDF</option>
+                    <option value="Templates & Design">Templates &amp; Design</option>
+                    <option value="Logiciels & Scripts">Logiciels &amp; Scripts</option>
+                    <option value="Audio, Vidéo & Musique">Audio, Vidéo &amp; Musique</option>
+                    <option value="Coaching & Services numériques">Coaching &amp; Services numériques</option>
+                    <option value="Produit Numérique">Autre produit numérique</option>
+                </select>
             </div>
             <div class="field">
                 <label id="productPriceLabel" for="prodPrice">Prix (XOF)</label>
                 <input type="number" step="0.01" min="0.01" id="prodPrice" required placeholder="Ex: 8000">
             </div>
             <div class="field">
-                <label for="prodFileUrl">Lien de téléchargement / accès produit</label>
+                <label for="prodFileUrl">Lien de téléchargement ou d'accès au produit</label>
                 <input type="url" id="prodFileUrl" required placeholder="https://...">
             </div>
             <div class="field">
-                <label for="prodImagesFiles">Images produit (jusqu'à 4)</label>
+                <label for="prodImagesFiles">Images du produit (jusqu'à 4)</label>
                 <input type="file" id="prodImagesFiles" accept="image/*" multiple>
                 <div id="uploadedImagesList" style="font-size:0.8rem;color:var(--muted);margin-top:6px;"></div>
             </div>
             <div class="field">
-                <label for="prodVideoUrl">Lien vidéo (YouTube ou MP4 direct, optionnel)</label>
+                <label for="prodVideoUrl">Lien vidéo de présentation (YouTube ou MP4, optionnel)</label>
                 <input type="url" id="prodVideoUrl" placeholder="https://...">
             </div>
             <div class="field">
                 <label for="prodDesc">Description</label>
-                <textarea id="prodDesc" placeholder="Décrivez votre produit numérique..."></textarea>
+                <textarea id="prodDesc" placeholder="Décrivez clairement ce que l'acheteur reçoit..."></textarea>
             </div>
             <div class="field">
-                <label for="prodStatus">Statut</label>
+                <label for="prodStatus">Statut de publication</label>
                 <select id="prodStatus">
                     <option value="ACTIVE">En ligne (ACTIVE)</option>
                     <option value="DRAFT">Brouillon (DRAFT)</option>
@@ -469,7 +507,7 @@
             </div>
             <div style="display:flex;gap:10px;justify-content:flex-end;">
                 <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Annuler</button>
-                <button type="submit" class="btn btn-primary" id="saveProductBtn">Publier</button>
+                <button type="submit" class="btn btn-primary" id="saveProductBtn">Publier le produit</button>
             </div>
             <div id="productFormMsg"></div>
         </form>
@@ -477,6 +515,119 @@
 </div>
 
 <script>
+    const CURRENCIES = [
+        { code: 'XOF', label: 'XOF — Franc CFA BCEAO (FCFA)' },
+        { code: 'XAF', label: 'XAF — Franc CFA BEAC (FCFA)' },
+        { code: 'CAD', label: 'CAD — Dollar canadien ($ CA)' },
+        { code: 'USD', label: 'USD — Dollar américain ($ US)' },
+        { code: 'EUR', label: 'EUR — Euro (€)' },
+        { code: 'GBP', label: 'GBP — Livre sterling (£)' },
+        { code: 'NGN', label: 'NGN — Naira nigérian (₦)' },
+        { code: 'GHS', label: 'GHS — Cedi ghanéen (GH₵)' },
+        { code: 'KES', label: 'KES — Shilling kényan (KSh)' },
+        { code: 'ZAR', label: 'ZAR — Rand sud-africain (R)' },
+        { code: 'MAD', label: 'MAD — Dirham marocain (DH)' },
+        { code: 'DZD', label: 'DZD — Dinar algérien (DA)' },
+        { code: 'TND', label: 'TND — Dinar tunisien (DT)' },
+        { code: 'EGP', label: 'EGP — Livre égyptienne (E£)' },
+        { code: 'UGX', label: 'UGX — Shilling ougandais (USh)' },
+        { code: 'TZS', label: 'TZS — Shilling tanzanien (TSh)' },
+        { code: 'RWF', label: 'RWF — Franc rwandais (RF)' },
+        { code: 'ETB', label: 'ETB — Birr éthiopien (Br)' },
+        { code: 'CDF', label: 'CDF — Franc congolais (FC)' },
+        { code: 'BWP', label: 'BWP — Pula botswanais (P)' },
+        { code: 'MUR', label: 'MUR — Roupie mauricienne (₨)' },
+        { code: 'AED', label: 'AED — Dirham des Émirats (AED)' },
+        { code: 'SAR', label: 'SAR — Riyal saoudien (SAR)' },
+        { code: 'QAR', label: 'QAR — Riyal qatari (QAR)' },
+        { code: 'KWD', label: 'KWD — Dinar koweïtien (KWD)' },
+        { code: 'BHD', label: 'BHD — Dinar bahreïni (BHD)' },
+        { code: 'OMR', label: 'OMR — Rial omanais (OMR)' },
+        { code: 'JOD', label: 'JOD — Dinar jordanien (JOD)' },
+        { code: 'CHF', label: 'CHF — Franc suisse (CHF)' },
+        { code: 'SEK', label: 'SEK — Couronne suédoise (kr)' },
+        { code: 'NOK', label: 'NOK — Couronne norvégienne (kr)' },
+        { code: 'DKK', label: 'DKK — Couronne danoise (kr)' },
+        { code: 'PLN', label: 'PLN — Złoty polonais (zł)' },
+        { code: 'CZK', label: 'CZK — Couronne tchèque (Kč)' },
+        { code: 'HUF', label: 'HUF — Forint hongrois (Ft)' },
+        { code: 'RON', label: 'RON — Leu roumain (lei)' },
+        { code: 'TRY', label: 'TRY — Livre turque (₺)' },
+        { code: 'AUD', label: 'AUD — Dollar australien ($ AU)' },
+        { code: 'NZD', label: 'NZD — Dollar néo-zélandais ($ NZ)' },
+        { code: 'BRL', label: 'BRL — Réal brésilien (R$)' },
+        { code: 'MXN', label: 'MXN — Peso mexicain ($ MX)' },
+        { code: 'ARS', label: 'ARS — Peso argentin ($ AR)' },
+        { code: 'CLP', label: 'CLP — Peso chilien ($ CL)' },
+        { code: 'COP', label: 'COP — Peso colombien ($ CO)' },
+        { code: 'PEN', label: 'PEN — Sol péruvien (S/)' },
+        { code: 'JPY', label: 'JPY — Yen japonais (¥)' },
+        { code: 'CNY', label: 'CNY — Yuan chinois (¥)' },
+        { code: 'INR', label: 'INR — Roupie indienne (₹)' },
+        { code: 'KRW', label: 'KRW — Won sud-coréen (₩)' },
+        { code: 'SGD', label: 'SGD — Dollar de Singapour (S$)' },
+        { code: 'HKD', label: 'HKD — Dollar de Hong Kong (HK$)' },
+        { code: 'THB', label: 'THB — Baht thaïlandais (฿)' },
+        { code: 'VND', label: 'VND — Dong vietnamien (₫)' },
+        { code: 'IDR', label: 'IDR — Roupie indonésienne (Rp)' },
+        { code: 'MYR', label: 'MYR — Ringgit malaisien (RM)' },
+        { code: 'PHP', label: 'PHP — Peso philippin (₱)' }
+    ];
+
+    const FALLBACK_COUNTRIES = [
+        ['FR', 'France'], ['CA', 'Canada'], ['SN', 'Sénégal'], ['CI', "Côte d'Ivoire"],
+        ['CM', 'Cameroun'], ['CD', 'RD Congo'], ['CG', 'Congo-Brazzaville'], ['ML', 'Mali'],
+        ['BF', 'Burkina Faso'], ['BJ', 'Bénin'], ['TG', 'Togo'], ['NE', 'Niger'],
+        ['GA', 'Gabon'], ['TD', 'Tchad'], ['GN', 'Guinée'], ['MG', 'Madagascar'],
+        ['MA', 'Maroc'], ['DZ', 'Algérie'], ['TN', 'Tunisie'], ['EG', 'Égypte'],
+        ['NG', 'Nigeria'], ['GH', 'Ghana'], ['KE', 'Kenya'], ['ZA', 'Afrique du Sud'],
+        ['RW', 'Rwanda'], ['UG', 'Ouganda'], ['TZ', 'Tanzanie'], ['ET', 'Éthiopie'],
+        ['US', 'États-Unis'], ['GB', 'Royaume-Uni'], ['BE', 'Belgique'], ['CH', 'Suisse'],
+        ['DE', 'Allemagne'], ['ES', 'Espagne'], ['IT', 'Italie'], ['PT', 'Portugal'],
+        ['BR', 'Brésil'], ['AE', 'Émirats arabes unis'], ['SA', 'Arabie saoudite'], ['IN', 'Inde']
+    ];
+
+    function populateCountriesAndCurrencies() {
+        const countrySelect = document.getElementById('countryCode');
+        const currSelect = document.getElementById('preferredCurrency');
+        const dashCurrSelect = document.getElementById('dashCurrencySelect');
+
+        let countries = FALLBACK_COUNTRIES;
+        if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+            try {
+                const dn = new Intl.DisplayNames(['fr'], { type: 'region' });
+                const list = [];
+                for (let i = 65; i <= 90; i++) {
+                    for (let j = 65; j <= 90; j++) {
+                        const code = String.fromCharCode(i) + String.fromCharCode(j);
+                        const name = dn.of(code);
+                        if (name && name !== code && !/unknown region/i.test(name)) {
+                            list.push([code, name]);
+                        }
+                    }
+                }
+                if (list.length > 100) {
+                    list.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+                    countries = list;
+                }
+            } catch (_) {}
+        }
+
+        countrySelect.innerHTML = countries
+            .map(([code, name]) => `<option value="${code}">${name} (${code})</option>`)
+            .join('');
+        countrySelect.value = 'SN';
+
+        const currOptionsHtml = CURRENCIES
+            .map(c => `<option value="${c.code}">${c.label}</option>`)
+            .join('');
+        currSelect.innerHTML = currOptionsHtml;
+        dashCurrSelect.innerHTML = currOptionsHtml;
+        currSelect.value = 'XOF';
+    }
+
+    populateCountriesAndCurrencies();
+
     let currentVendor = null;
     let currentStoreUrl = '';
     let vendorCurrency = 'XOF';
@@ -538,16 +689,22 @@
         }
         updatePriceFieldCurrencyUI(vendorCurrency);
 
-        document.getElementById('statVisits').textContent = data.stats?.total_visits ?? 0;
-        document.getElementById('statOrders').textContent = data.stats?.total_orders ?? 0;
-        document.getElementById('statEscrow').textContent = `${data.stats?.escrow_pending_amount ?? '0.00'} TRX`;
-        document.getElementById('statPaid').textContent = `${data.stats?.total_paid_faucetpay ?? '0.00'} TRX`;
+        document.getElementById('legalPolicy').value = currentVendor.legal_policy || '';
+        document.getElementById('legalPages').value = currentVendor.legal_pages || '';
+
+        const stats = data.stats || {};
+        document.getElementById('statVisits').textContent = stats.total_visits ?? 0;
+        document.getElementById('statUniqueVisitors').textContent = stats.unique_visitors ?? 0;
+        document.getElementById('statConversion').textContent = `${stats.conversion_rate ?? 0}%`;
+        document.getElementById('statOrders').textContent = stats.total_orders ?? 0;
+        document.getElementById('statEscrow').textContent = `${stats.escrow_pending_amount ?? '0.00'} TRX`;
+        document.getElementById('statPaid').textContent = `${stats.total_paid_faucetpay ?? '0.00'} TRX`;
+        document.getElementById('statBalance').textContent = `${stats.available_balance ?? '0.00'} TRX`;
 
         renderVendorProducts();
         renderOrders(data.orders || []);
     }
 
-    // Affichage direct de p.display_price (ou p.price) sans re-multiplication côté client
     function renderVendorProducts() {
         const grid = document.getElementById('productsGrid');
         if (currentProducts.length === 0) {
@@ -574,6 +731,7 @@
                             <h3 class="prod-title">${p.title}</h3>
                             <span class="badge-ok">${p.status === 'ACTIVE' ? 'En ligne' : 'Brouillon'}</span>
                         </div>
+                        <span class="prod-cat">${p.category || 'Produit Numérique'}</span>
                         <div class="prod-price">${cardPrice} ${cardCurr}</div>
                         <div class="prod-meta">${p.sales_count || 0} vente(s) &bull; ${imgs.length} img</div>
                         <div class="promo-box">
@@ -612,13 +770,19 @@
         document.getElementById('productFormMsg').textContent = '';
         document.getElementById('prodImagesFiles').value = '';
 
+        const catSelect = document.getElementById('prodCategory');
+
         if (productId) {
             const p = currentProducts.find(item => item.id === productId);
             if (!p) return;
             document.getElementById('productModalTitle').textContent = 'Modifier le produit';
             document.getElementById('editProductId').value = String(p.id);
             document.getElementById('prodTitle').value = p.title || '';
-            document.getElementById('prodCategory').value = p.category || 'Produit Numérique';
+            if ([...catSelect.options].some(o => o.value === p.category)) {
+                catSelect.value = p.category;
+            } else {
+                catSelect.value = 'Produit Numérique';
+            }
             document.getElementById('prodPrice').value = Number(p.display_price ?? p.price ?? 0);
             document.getElementById('prodFileUrl').value = p.file_url || '';
             document.getElementById('prodVideoUrl').value = p.video_url || '';
@@ -629,7 +793,7 @@
             document.getElementById('productModalTitle').textContent = 'Publier un produit numérique';
             document.getElementById('editProductId').value = '';
             document.getElementById('prodTitle').value = '';
-            document.getElementById('prodCategory').value = 'Produit Numérique';
+            catSelect.value = 'Formation en ligne';
             document.getElementById('prodPrice').value = '';
             document.getElementById('prodFileUrl').value = '';
             document.getElementById('prodVideoUrl').value = '';
@@ -672,7 +836,7 @@
         const payload = {
             vendor_id: currentVendor.id,
             title: document.getElementById('prodTitle').value.trim(),
-            category: document.getElementById('prodCategory').value.trim(),
+            category: document.getElementById('prodCategory').value,
             price: Number(document.getElementById('prodPrice').value),
             price_currency: vendorCurrency,
             file_url: document.getElementById('prodFileUrl').value.trim(),
@@ -722,7 +886,7 @@
         const payload = {
             shop_name: document.getElementById('shopName').value.trim(),
             email: document.getElementById('vendorEmail').value.trim(),
-            country_code: document.getElementById('countryCode').value.trim() || 'SN',
+            country_code: document.getElementById('countryCode').value,
             preferred_currency: document.getElementById('preferredCurrency').value,
             preferred_lang: document.getElementById('preferredLang').value,
             payout_account: document.getElementById('faucetpayAccount').value.trim(),
@@ -753,6 +917,23 @@
             })
         });
         await loadDashboard(currentVendor.id);
+    });
+
+    document.getElementById('legalForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentVendor) return;
+        const res = await fetch(`/api/vendors/${currentVendor.id}/legal`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                legal_policy: document.getElementById('legalPolicy').value.trim(),
+                legal_pages: document.getElementById('legalPages').value.trim()
+            })
+        });
+        const data = await res.json();
+        document.getElementById('legalMsg').innerHTML = res.ok
+            ? `<span class="msg-ok">Mentions légales enregistrées.</span>`
+            : `<span class="msg-error">${data.error || 'Erreur'}</span>`;
     });
 
     const savedVendorId = localStorage.getItem('goda_vendor_id');
