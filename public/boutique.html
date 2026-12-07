@@ -13,6 +13,7 @@
             --border: #e2e8f0;
             --primary: #059669;
             --primary-dark: #047857;
+            --accent: #0f172a;
             --badge-bg: #ecfdf5;
             --badge-text: #065f46;
             --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
@@ -35,7 +36,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.08);
         }
         .nav-inner {
-            max-width: 1220px;
+            max-width: 1180px;
             margin: 0 auto;
             padding: 14px 20px;
             display: flex;
@@ -87,10 +88,9 @@
             border: 1px solid rgba(255,255,255,0.18);
             padding: 7px 10px;
             border-radius: 8px;
-            font-size: 0.84rem;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
-            max-width: 165px;
         }
         .cart-trigger {
             background: var(--primary);
@@ -116,7 +116,7 @@
             font-weight: 800;
         }
         .container {
-            max-width: 1220px;
+            max-width: 1180px;
             margin: 0 auto;
             padding: 28px 20px 64px;
         }
@@ -155,17 +155,7 @@
             margin: 0;
             color: var(--muted);
             font-size: 0.98rem;
-            max-width: 680px;
-        }
-        .locale-pill {
-            margin-top: 10px;
-            display: inline-block;
-            font-size: 0.78rem;
-            color: #475569;
-            background: #e2e8f0;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-weight: 600;
+            max-width: 620px;
         }
         .trust-grid {
             display: grid;
@@ -265,8 +255,6 @@
             color: #94a3b8;
             font-weight: 700;
             font-size: 0.9rem;
-            padding: 12px;
-            text-align: center;
         }
         .media-hint {
             position: absolute;
@@ -320,7 +308,7 @@
             border-top: 1px solid var(--border);
         }
         .product-price {
-            font-size: 1.08rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--primary);
         }
@@ -412,7 +400,6 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
         }
         .thumbs {
             display: flex;
@@ -579,78 +566,23 @@
             <button class="nav-btn active" id="tabProductsBtn" onclick="switchTab('products')" data-i18n="nav_products">Produits</button>
             <button class="nav-btn" id="tabLegalBtn" onclick="switchTab('legal')" data-i18n="nav_legal">Politiques &amp; Pages Légales</button>
             <select class="nav-select" id="langSelect" aria-label="Langue">
-                <option value="fr">Français (FR)</option>
-                <option value="en">English (EN)</option>
-                <option value="es">Español (ES)</option>
-                <option value="pt">Português (PT)</option>
-                <option value="ar">العربية (AR)</option>
-                <option value="de">Deutsch (DE)</option>
-                <option value="it">Italiano (IT)</option>
-                <option value="sw">Kiswahili (SW)</option>
-                <option value="zh">中文 (ZH)</option>
-                <option value="hi">हिन्दी (HI)</option>
-                <option value="ru">Русский (RU)</option>
-                <option value="ja">日本語 (JA)</option>
-                <option value="ko">한국어 (KO)</option>
-                <option value="tr">Türkçe (TR)</option>
+                <option value="fr">FR</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="pt">PT</option>
+                <option value="ar">AR</option>
             </select>
             <select class="nav-select" id="currencySelect" aria-label="Devise">
-                <option value="CAD">CAD ($ CA)</option>
-                <option value="USD">USD ($ US)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="XOF">XOF (FCFA Ouest)</option>
-                <option value="XAF">XAF (FCFA Centre)</option>
-                <option value="NGN">NGN (₦)</option>
-                <option value="GHS">GHS (GH₵)</option>
-                <option value="KES">KES (KSh)</option>
-                <option value="ZAR">ZAR (R)</option>
-                <option value="MAD">MAD (DH)</option>
-                <option value="DZD">DZD (DA)</option>
-                <option value="TND">TND (DT)</option>
-                <option value="EGP">EGP (E£)</option>
-                <option value="UGX">UGX (USh)</option>
-                <option value="TZS">TZS (TSh)</option>
-                <option value="RWF">RWF (FRw)</option>
-                <option value="ETB">ETB (Br)</option>
-                <option value="CDF">CDF (FC)</option>
-                <option value="BWP">BWP (P)</option>
-                <option value="MUR">MUR (₨)</option>
-                <option value="CHF">CHF (Fr.)</option>
-                <option value="JPY">JPY (¥)</option>
-                <option value="CNY">CNY (¥)</option>
-                <option value="INR">INR (₹)</option>
-                <option value="AUD">AUD (A$)</option>
-                <option value="NZD">NZD (NZ$)</option>
-                <option value="BRL">BRL (R$)</option>
-                <option value="MXN">MXN (MX$)</option>
-                <option value="ARS">ARS ($)</option>
-                <option value="CLP">CLP ($)</option>
-                <option value="COP">COP ($)</option>
-                <option value="PEN">PEN (S/)</option>
-                <option value="AED">AED (AED)</option>
-                <option value="SAR">SAR (SAR)</option>
-                <option value="QAR">QAR (QR)</option>
-                <option value="KWD">KWD (KD)</option>
-                <option value="BHD">BHD (BD)</option>
-                <option value="OMR">OMR (OMR)</option>
-                <option value="JOD">JOD (JD)</option>
-                <option value="TRY">TRY (₺)</option>
-                <option value="PLN">PLN (zł)</option>
-                <option value="SEK">SEK (kr)</option>
-                <option value="NOK">NOK (kr)</option>
-                <option value="DKK">DKK (kr)</option>
-                <option value="CZK">CZK (Kč)</option>
-                <option value="HUF">HUF (Ft)</option>
-                <option value="RON">RON (lei)</option>
-                <option value="THB">THB (฿)</option>
-                <option value="VND">VND (₫)</option>
-                <option value="IDR">IDR (Rp)</option>
-                <option value="MYR">MYR (RM)</option>
-                <option value="PHP">PHP (₱)</option>
-                <option value="KRW">KRW (₩)</option>
-                <option value="SGD">SGD (S$)</option>
-                <option value="HKD">HKD (HK$)</option>
+                <option value="CAD">CAD</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="XOF">XOF</option>
+                <option value="XAF">XAF</option>
+                <option value="NGN">NGN</option>
+                <option value="GHS">GHS</option>
+                <option value="KES">KES</option>
+                <option value="MAD">MAD</option>
             </select>
             <button class="cart-trigger" onclick="openCart()">
                 <span data-i18n="cart_btn">Panier</span>
@@ -666,7 +598,6 @@
             <div class="hero-badge" data-i18n="verified_badge">Boutique Vérifiée &bull; Protection Séquestre 24h</div>
             <h1 class="hero-title" id="heroShopName">Chargement...</h1>
             <p class="hero-sub" id="heroShopMeta" data-i18n="hero_sub">Produits numériques officiels avec accès immédiat après commande et paiement protégé pendant 24 heures.</p>
-            <span class="locale-pill" id="localeStatusBadge"></span>
         </div>
     </section>
 
@@ -689,14 +620,14 @@
             <div class="trust-icon">&#9989;</div>
             <div>
                 <h3 data-i18n="trust3_title">Validation Acheteur</h3>
-                <p data-i18n="trust3_desc">Approuvez votre commande dès réception ou laissez la validation automatique sous 24h.</p>
+                <p data-i18n="trust3_desc">Vous pouvez approuver votre commande dès réception ou laisser la validation automatique sous 24h.</p>
             </div>
         </div>
         <div class="trust-item">
             <div class="trust-icon">&#128722;</div>
             <div>
                 <h3 data-i18n="trust4_title">Panier Multi-Produits</h3>
-                <p data-i18n="trust4_desc">Ajoutez plusieurs produits de cette boutique à votre panier et réglez en une seule commande.</p>
+                <p data-i18n="trust4_desc">Ajoutez plusieurs créations de cette boutique à votre panier et réglez en une seule commande.</p>
             </div>
         </div>
     </section>
@@ -717,6 +648,7 @@
     </section>
 </main>
 
+<!-- Modal Fiche Produit Détaillée -->
 <div class="modal-backdrop" id="productModal" onclick="if(event.target===this) closeProductModal()">
     <div class="modal-box">
         <button class="modal-close" onclick="closeProductModal()" aria-label="Fermer">&times;</button>
@@ -724,6 +656,7 @@
     </div>
 </div>
 
+<!-- Panier Latéral -->
 <div class="drawer-backdrop" id="cartDrawer" onclick="if(event.target===this) closeCart()">
     <div class="drawer">
         <div class="drawer-header">
@@ -733,11 +666,11 @@
         <div class="drawer-body" id="cartItemsContainer"></div>
         <div class="drawer-footer">
             <div class="total-row">
-                <span data-i18n="total_label">Total</span>
+                <span data-i18n="total_label">Total estimé</span>
                 <span id="cartTotalDisplay">0.00</span>
             </div>
             <p style="margin:0 0 12px;font-size:0.8rem;color:var(--muted);" data-i18n="cart_escrow_note">
-                Paiement sécurisé avec protection séquestre 24h et livraison numérique immédiate.
+                Paiement sécurisé avec protection séquestre 24h et accès immédiat aux fichiers numériques.
             </p>
             <button class="btn-primary-lg" id="checkoutBtn" onclick="proceedToCheckout()" data-i18n="checkout_btn">
                 Commander maintenant
@@ -778,8 +711,7 @@
             added_toast: 'Produit ajouté au panier !',
             escrow_detail_title: 'Garantie Séquestre 24h incluse',
             escrow_detail_text: 'Après votre paiement, vous recevez immédiatement votre lien d’accès. Les fonds restent sécurisés pendant 24h jusqu’à votre approbation ou validation automatique.',
-            no_legal: 'Aucune politique personnalisée renseignée par ce vendeur. Les garanties standards de livraison numérique et de séquestre 24h s’appliquent.',
-            locale_prefix: 'Affichage adapté automatiquement'
+            no_legal: 'Aucune politique personnalisée renseignée par ce vendeur. Les garanties standards de livraison numérique et de séquestre 24h s’appliquent.'
         },
         en: {
             nav_products: 'Products',
@@ -809,142 +741,18 @@
             added_toast: 'Added to cart!',
             escrow_detail_title: '24h Escrow Guarantee Included',
             escrow_detail_text: 'Right after checkout you receive immediate access to your digital product. Funds remain protected for 24h until your approval.',
-            no_legal: 'No custom policy published by this seller yet. Standard digital delivery and 24h escrow protection apply.',
-            locale_prefix: 'Auto-detected for your location'
-        },
-        es: {
-            nav_products: 'Productos',
-            nav_legal: 'Políticas y Páginas Legales',
-            cart_btn: 'Carrito',
-            verified_badge: 'Tienda Verificada • Protección Escrow 24h',
-            hero_sub: 'Productos digitales oficiales con acceso inmediato tras el pago y protección escrow de 24 horas.',
-            trust1_title: 'Pago Escrow 24h',
-            trust1_desc: 'Tu pago está protegido durante 24h mientras revisas tus archivos digitales.',
-            trust2_title: 'Entrega Digital Inmediata',
-            trust2_desc: 'Accede de inmediato a tus enlaces de descarga tras confirmar el pago.',
-            trust3_title: 'Confirmación del Comprador',
-            trust3_desc: 'Aprueba tu pedido al recibirlo o deja la validación automática en 24h.',
-            trust4_title: 'Carrito Multi-Producto',
-            trust4_desc: 'Añade varios productos de esta tienda y paga en un solo pedido.',
-            catalog_title: 'Catálogo de la tienda',
-            legal_heading: 'Políticas y Páginas Legales de la tienda',
-            your_cart: 'Tu carrito',
-            total_label: 'Total',
-            cart_escrow_note: 'Pago seguro con protección escrow 24h y entrega digital inmediata.',
-            checkout_btn: 'Comprar ahora',
-            view_details: 'Detalles',
-            add_to_cart: '+ Carrito',
-            see_details_hint: 'Clic para ver detalles',
-            empty_shop: 'Aún no hay productos publicados en esta tienda.',
-            empty_cart: 'Tu carrito está vacío. Haz clic en un producto para ver detalles y añadirlo.',
-            added_toast: '¡Producto añadido al carrito!',
-            escrow_detail_title: 'Garantía Escrow 24h incluida',
-            escrow_detail_text: 'Tras pagar recibes acceso inmediato a tu producto. Los fondos quedan protegidos 24h hasta tu aprobación.',
-            no_legal: 'El vendedor aún no ha publicado políticas personalizadas. Se aplican las garantías estándar de 24h.',
-            locale_prefix: 'Adaptado automáticamente a tu ubicación'
-        },
-        pt: {
-            nav_products: 'Produtos',
-            nav_legal: 'Políticas e Páginas Legais',
-            cart_btn: 'Carrinho',
-            verified_badge: 'Loja Verificada • Proteção Escrow 24h',
-            hero_sub: 'Produtos digitais oficiais com acesso imediato após o pagamento e proteção escrow de 24 horas.',
-            trust1_title: 'Pagamento Escrow 24h',
-            trust1_desc: 'Seu pagamento fica protegido por 24h enquanto você verifica os arquivos.',
-            trust2_title: 'Entrega Digital Imediata',
-            trust2_desc: 'Acesse seus links de download logo após a confirmação do pagamento.',
-            trust3_title: 'Aprovação do Comprador',
-            trust3_desc: 'Aprove o pedido ao receber ou deixe a confirmação automática em 24h.',
-            trust4_title: 'Carrinho Multi-Produtos',
-            trust4_desc: 'Adicione vários produtos desta loja ao carrinho e finalize em um só pedido.',
-            catalog_title: 'Catálogo da loja',
-            legal_heading: 'Políticas e Páginas Legais da loja',
-            your_cart: 'Seu carrinho',
-            total_label: 'Total',
-            cart_escrow_note: 'Pagamento seguro com proteção escrow 24h e entrega digital imediata.',
-            checkout_btn: 'Finalizar compra',
-            view_details: 'Detalhes',
-            add_to_cart: '+ Carrinho',
-            see_details_hint: 'Clique para ver detalhes',
-            empty_shop: 'Nenhum produto publicado nesta loja no momento.',
-            empty_cart: 'Seu carrinho está vazio. Clique em um produto para ver detalhes e adicionar.',
-            added_toast: 'Adicionado ao carrinho!',
-            escrow_detail_title: 'Garantia Escrow 24h incluída',
-            escrow_detail_text: 'Após o pagamento você recebe acesso imediato. O valor fica protegido por 24h até sua aprovação.',
-            no_legal: 'Nenhuma política personalizada informada pelo vendedor. Aplicam-se as garantias padrão de 24h.',
-            locale_prefix: 'Ajustado automaticamente à sua localização'
-        },
-        ar: {
-            nav_products: 'المنتجات',
-            nav_legal: 'السياسات والصفحات القانونية',
-            cart_btn: 'السلة',
-            verified_badge: 'متجر موثق • حماية ضمان 24 ساعة',
-            hero_sub: 'منتجات رقمية رسمية مع وصول فوري بعد الدفع وحماية ضمان لمدة 24 ساعة.',
-            trust1_title: 'حماية ضمان 24 ساعة',
-            trust1_desc: 'دفعتك محمية لمدة 24 ساعة أثناء التحقق من ملفاتك الرقمية.',
-            trust2_title: 'تسليم رقمي فوري',
-            trust2_desc: 'احصل على روابط التحميل مباشرة بعد تأكيد الدفع.',
-            trust3_title: 'تأكيد المشتري',
-            trust3_desc: 'أكد طلبك عند الاستلام أو سيتم تأكيده تلقائياً خلال 24 ساعة.',
-            trust4_title: 'سلة متعددة المنتجات',
-            trust4_desc: 'أضف عدة منتجات من المتجر وأتمم الشراء في طلب واحد.',
-            catalog_title: 'كتالوج المتجر',
-            legal_heading: 'السياسات والصفحات القانونية للمتجر',
-            your_cart: 'سلة التسوق',
-            total_label: 'الإجمالي',
-            cart_escrow_note: 'دفع آمن مع حماية ضمان 24 ساعة وتسليم رقمي فوري.',
-            checkout_btn: 'إتمام الطلب الآن',
-            view_details: 'التفاصيل',
-            add_to_cart: '+ أضف للسلة',
-            see_details_hint: 'انقر لعرض التفاصيل الكاملة',
-            empty_shop: 'لا توجد منتجات منشورة في هذا المتجر حالياً.',
-            empty_cart: 'سلتك فارغة. انقر على أي منتج لعرض تفاصيله وإضافته.',
-            added_toast: 'تمت إضافة المنتج إلى السلة!',
-            escrow_detail_title: 'ضمان 24 ساعة مشمول',
-            escrow_detail_text: 'بعد الدفع تحصل فوراً على رابط المنتج وتبقى الأموال محمية 24 ساعة حتى تأكيدك.',
-            no_legal: 'لم يضف البائع سياسة مخصصة بعد. تطبق شروط التسليم الرقمي وضمان 24 ساعة.',
-            locale_prefix: 'تم التحديد تلقائياً حسب موقعك'
+            no_legal: 'No custom policy published by this seller yet. Standard digital delivery and 24h escrow protection apply.'
         }
     };
 
-    const RATES_FROM_CAD = {
-        CAD: 1, USD: 0.72, EUR: 0.67, GBP: 0.57, CHF: 0.63, JPY: 110, CNY: 5.2, INR: 60.5,
-        AUD: 1.1, NZD: 1.2, BRL: 4.1, MXN: 14.5, ARS: 720, CLP: 690, COP: 3000, PEN: 2.7,
-        XOF: 440, XAF: 440, NGN: 1150, GHS: 11.5, KES: 93, ZAR: 13.2, MAD: 7.2, DZD: 97,
-        TND: 2.25, EGP: 35.5, UGX: 2650, TZS: 1900, RWF: 960, ETB: 88, CDF: 2000, BWP: 9.8,
-        MUR: 33.5, AED: 2.65, SAR: 2.7, QAR: 2.62, KWD: 0.22, BHD: 0.27, OMR: 0.28, JOD: 0.51,
-        TRY: 25, PLN: 2.9, SEK: 7.6, NOK: 7.8, DKK: 5.0, CZK: 16.8, HUF: 265, RON: 3.3,
-        THB: 25.5, VND: 18200, IDR: 11400, MYR: 3.2, PHP: 41.5, KRW: 990, SGD: 0.97, HKD: 5.6
+    const RATES_FROM_BASE = {
+        CAD: 1, USD: 0.72, EUR: 0.67, GBP: 0.57, XOF: 440, XAF: 440, NGN: 1150, GHS: 11.5, KES: 93, MAD: 7.2
     };
-
-    const COUNTRY_TO_CURRENCY = {
-        CA: 'CAD', US: 'USD', GB: 'GBP', CH: 'CHF', JP: 'JPY', CN: 'CNY', IN: 'INR',
-        AU: 'AUD', NZ: 'NZD', BR: 'BRL', MX: 'MXN', AR: 'ARS', CL: 'CLP', CO: 'COP', PE: 'PEN',
-        SN: 'XOF', CI: 'XOF', BJ: 'XOF', TG: 'XOF', ML: 'XOF', BF: 'XOF', NE: 'XOF', GW: 'XOF',
-        CM: 'XAF', GA: 'XAF', CG: 'XAF', TD: 'XAF', CF: 'XAF', GQ: 'XAF',
-        NG: 'NGN', GH: 'GHS', KE: 'KES', ZA: 'ZAR', MA: 'MAD', DZ: 'DZD', TN: 'TND', EG: 'EGP',
-        UG: 'UGX', TZ: 'TZS', RW: 'RWF', ET: 'ETB', CD: 'CDF', BW: 'BWP', MU: 'MUR',
-        AE: 'AED', SA: 'SAR', QA: 'QAR', KW: 'KWD', BH: 'BHD', OM: 'OMR', JO: 'JOD',
-        TR: 'TRY', PL: 'PLN', SE: 'SEK', NO: 'NOK', DK: 'DKK', CZ: 'CZK', HU: 'HUF', RO: 'RON',
-        TH: 'THB', VN: 'VND', ID: 'IDR', MY: 'MYR', PH: 'PHP', KR: 'KRW', SG: 'SGD', HK: 'HKD',
-        FR: 'EUR', DE: 'EUR', IT: 'EUR', ES: 'EUR', PT: 'EUR', NL: 'EUR', BE: 'EUR', IE: 'EUR', AT: 'EUR', FI: 'EUR'
-    };
-
-    const COUNTRY_TO_LANG = {
-        SN: 'fr', CI: 'fr', BJ: 'fr', TG: 'fr', ML: 'fr', BF: 'fr', NE: 'fr', GW: 'pt',
-        CM: 'fr', GA: 'fr', CG: 'fr', TD: 'fr', CF: 'fr', GQ: 'es', FR: 'fr', BE: 'fr', CH: 'fr', CA: 'fr',
-        ES: 'es', MX: 'es', AR: 'es', CL: 'es', CO: 'es', PE: 'es',
-        BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
-        MA: 'ar', DZ: 'ar', TN: 'ar', EG: 'ar', SA: 'ar', AE: 'ar', QA: 'ar', KW: 'ar', BH: 'ar', OM: 'ar', JO: 'ar',
-        KE: 'sw', TZ: 'sw', UG: 'en', NG: 'en', GH: 'en', ZA: 'en', GB: 'en', US: 'en', AU: 'en', NZ: 'en'
-    };
-
-    const ZERO_DECIMAL_CURRENCIES = new Set(['XOF', 'XAF', 'JPY', 'KRW', 'VND', 'UGX', 'RWF', 'CLP']);
 
     let storeData = null;
     let currentLang = 'fr';
     let currentCurrency = 'CAD';
-    let detectedLocationLabel = '';
+    let baseCurrency = 'CAD';
     let cart = [];
 
     function t(key) {
@@ -952,37 +760,23 @@
     }
 
     function applyTranslations() {
-        document.documentElement.lang = currentLang;
-        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
         document.querySelectorAll('[data-i18n]').forEach(el => {
             el.textContent = t(el.getAttribute('data-i18n'));
         });
-        const badge = document.getElementById('localeStatusBadge');
-        if (badge) {
-            const locText = detectedLocationLabel ? ` (${detectedLocationLabel})` : '';
-            badge.textContent = `${t('locale_prefix')}${locText} • ${currentCurrency}`;
-        }
     }
 
-    function convertAmount(amount, fromCurr, toCurr) {
-        const num = Number(amount || 0);
-        const fromRate = RATES_FROM_CAD[String(fromCurr || 'CAD').toUpperCase()] || 1;
-        const toRate = RATES_FROM_CAD[String(toCurr || 'CAD').toUpperCase()] || 1;
-        return (num / fromRate) * toRate;
-    }
-
-    function formatPrice(amount, sourceCurrency = null) {
-        const origin = sourceCurrency || storeData?.vendor?.preferred_currency || 'CAD';
-        const converted = convertAmount(amount, origin, currentCurrency);
-        const isZeroDecimal = ZERO_DECIMAL_CURRENCIES.has(currentCurrency);
-        const formattedNumber = isZeroDecimal
-            ? Math.round(converted).toLocaleString('en-US')
-            : converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-        if (currentCurrency === 'XOF' || currentCurrency === 'XAF') {
-            return `${formattedNumber} FCFA (${currentCurrency})`;
+    // Conversion exacte depuis la devise du produit (ou baseCurrency) vers currentCurrency
+    function formatPrice(rawAmount, sourceCurr = null) {
+        const num = Number(rawAmount || 0);
+        const fromCurr = String(sourceCurr || baseCurrency || 'CAD').toUpperCase();
+        const toCurr = String(currentCurrency || 'CAD').toUpperCase();
+        if (fromCurr === toCurr) {
+            return `${num.toFixed(2)} ${toCurr}`;
         }
-        return `${formattedNumber} ${currentCurrency}`;
+        const fromRate = RATES_FROM_BASE[fromCurr] || 1;
+        const toRate = RATES_FROM_BASE[toCurr] || 1;
+        const converted = (num / fromRate) * toRate;
+        return `${converted.toFixed(2)} ${toCurr}`;
     }
 
     function showToast(msg) {
@@ -998,53 +792,6 @@
         if (parts[0] === 'boutique' && parts[1]) return parts[1];
         const params = new URLSearchParams(window.location.search);
         return params.get('shop') || params.get('id') || '';
-    }
-
-    async function detectVisitorLocale() {
-        const savedLang = localStorage.getItem('goda_visitor_lang');
-        const savedCurr = localStorage.getItem('goda_visitor_curr');
-
-        let browserLang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-        if (!I18N[browserLang]) browserLang = 'en';
-
-        let autoLang = savedLang || browserLang;
-        let autoCurr = savedCurr || 'CAD';
-
-        if (!savedLang || !savedCurr) {
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 2500);
-                const geoRes = await fetch('https://ipapi.co/json/', { signal: controller.signal });
-                clearTimeout(timer);
-                if (geoRes.ok) {
-                    const geo = await geoRes.json();
-                    const cc = String(geo.country_code || '').toUpperCase();
-                    if (cc) {
-                        detectedLocationLabel = geo.country_name || cc;
-                        if (!savedCurr && COUNTRY_TO_CURRENCY[cc]) {
-                            autoCurr = COUNTRY_TO_CURRENCY[cc];
-                        }
-                        if (!savedLang && COUNTRY_TO_LANG[cc] && I18N[COUNTRY_TO_LANG[cc]]) {
-                            autoLang = COUNTRY_TO_LANG[cc];
-                        }
-                    }
-                }
-            } catch (_) {
-                // Repli silencieux sur la langue du navigateur et CAD par défaut
-            }
-        }
-
-        currentLang = I18N[autoLang] ? autoLang : 'fr';
-        currentCurrency = RATES_FROM_CAD[autoCurr] ? autoCurr : 'CAD';
-
-        const langSel = document.getElementById('langSelect');
-        const currSel = document.getElementById('currencySelect');
-        if ([...langSel.options].some(o => o.value === currentLang)) {
-            langSel.value = currentLang;
-        }
-        if ([...currSel.options].some(o => o.value === currentCurrency)) {
-            currSel.value = currentCurrency;
-        }
     }
 
     function getCartStorageKey() {
@@ -1071,7 +818,6 @@
         if (!product) return;
 
         const existing = cart.find(item => item.id === productId);
-        const itemSourceCurr = product.price_currency || storeData.vendor?.preferred_currency || 'CAD';
         if (existing) {
             existing.qty += 1;
         } else {
@@ -1079,7 +825,7 @@
                 id: product.id,
                 title: product.title,
                 price: Number(product.price),
-                sourceCurrency: itemSourceCurr,
+                price_currency: String(product.price_currency || baseCurrency || 'CAD').toUpperCase(),
                 image: (product.images && product.images[0]) || '',
                 shopify_variant_id: product.shopify_variant_id || '',
                 qty: 1
@@ -1107,20 +853,24 @@
         const container = document.getElementById('cartItemsContainer');
         if (cart.length === 0) {
             container.innerHTML = `<div class="empty-state">${t('empty_cart')}</div>`;
-            document.getElementById('cartTotalDisplay').textContent = formatPrice(0);
+            document.getElementById('cartTotalDisplay').textContent = formatPrice(0, currentCurrency);
             return;
         }
 
-        let totalInCurrentCurrency = 0;
+        let totalInCurrent = 0;
         container.innerHTML = cart.map(item => {
-            const convertedLine = convertAmount(item.price * item.qty, item.sourceCurrency || 'CAD', currentCurrency);
-            totalInCurrentCurrency += convertedLine;
+            const itemCurr = String(item.price_currency || baseCurrency || 'CAD').toUpperCase();
+            const fromRate = RATES_FROM_BASE[itemCurr] || 1;
+            const toRate = RATES_FROM_BASE[currentCurrency] || 1;
+            const unitConverted = itemCurr === currentCurrency ? Number(item.price) : (Number(item.price) / fromRate) * toRate;
+            totalInCurrent += unitConverted * item.qty;
+
             return `
                 <div class="cart-item">
-                    ${item.image ? `<img src="${item.image}" alt="${item.title}" onerror="this.style.display='none';">` : `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='46'%3E%3Crect width='100%25' height='100%25' fill='%230f172a'/%3E%3C/svg%3E" alt="">`}
+                    ${item.image ? `<img src="${item.image}" alt="${item.title}">` : `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='46'%3E%3Crect width='100%25' height='100%25' fill='%230f172a'/%3E%3C/svg%3E" alt="">`}
                     <div class="cart-item-info">
                         <p class="cart-item-title">${item.title}</p>
-                        <span class="cart-item-price">${formatPrice(item.price * item.qty, item.sourceCurrency)}</span>
+                        <span class="cart-item-price">${(unitConverted * item.qty).toFixed(2)} ${currentCurrency}</span>
                     </div>
                     <div class="qty-controls">
                         <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
@@ -1131,14 +881,7 @@
             `;
         }).join('');
 
-        const isZeroDecimal = ZERO_DECIMAL_CURRENCIES.has(currentCurrency);
-        const formattedTotal = isZeroDecimal
-            ? Math.round(totalInCurrentCurrency).toLocaleString('en-US')
-            : totalInCurrentCurrency.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('cartTotalDisplay').textContent =
-            (currentCurrency === 'XOF' || currentCurrency === 'XAF')
-                ? `${formattedTotal} FCFA (${currentCurrency})`
-                : `${formattedTotal} ${currentCurrency}`;
+        document.getElementById('cartTotalDisplay').textContent = `${totalInCurrent.toFixed(2)} ${currentCurrency}`;
     }
 
     function openCart() {
@@ -1171,7 +914,7 @@
 
         const images = Array.isArray(product.images) ? product.images : [];
         const firstImg = images[0] || '';
-        const srcCurr = product.price_currency || storeData.vendor?.preferred_currency || 'CAD';
+        const prodCurr = product.price_currency || baseCurrency;
 
         let videoHtml = '';
         if (product.video_url) {
@@ -1189,7 +932,7 @@
         const thumbsHtml = images.length > 1
             ? `<div class="thumbs">${images.map((src, idx) => `
                 <div class="thumb ${idx === 0 ? 'active' : ''}" onclick="document.getElementById('modalMainImg').src='${src}';document.querySelectorAll('.thumb').forEach(el=>el.classList.remove('active'));this.classList.add('active');">
-                    <img src="${src}" alt="" onerror="this.parentElement.style.display='none';">
+                    <img src="${src}" alt="">
                 </div>`).join('')}</div>`
             : '';
 
@@ -1198,7 +941,7 @@
                 <div>
                     <div class="main-preview">
                         ${firstImg
-                            ? `<img id="modalMainImg" src="${firstImg}" alt="${product.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="media-placeholder" style="display:none;">${product.title}</div>`
+                            ? `<img id="modalMainImg" src="${firstImg}" alt="${product.title}">`
                             : `<div class="media-placeholder">${product.title}</div>`}
                     </div>
                     ${thumbsHtml}
@@ -1208,7 +951,7 @@
                     <div class="product-cat">${product.category || 'Produit Numérique'}</div>
                     <h2 style="margin:4px 0 8px;font-size:1.5rem;">${product.title}</h2>
                     <div style="font-size:1.45rem;font-weight:800;color:var(--primary);margin-bottom:14px;">
-                        ${formatPrice(product.price, srcCurr)}
+                        ${formatPrice(product.price, prodCurr)}
                     </div>
                     <p style="color:#334155;white-space:pre-line;margin:0 0 14px;">
                         ${product.description || 'Produit numérique officiel prêt à être téléchargé immédiatement après validation de votre commande.'}
@@ -1218,7 +961,7 @@
                         <span>${t('escrow_detail_text')}</span>
                     </div>
                     <button class="btn-primary-lg" onclick="addToCart(${product.id}, true); closeProductModal();">
-                        ${t('add_to_cart')} &bull; ${formatPrice(product.price, srcCurr)}
+                        ${t('add_to_cart')} &bull; ${formatPrice(product.price, prodCurr)}
                     </button>
                 </div>
             </div>
@@ -1233,7 +976,7 @@
     function renderProducts() {
         const grid = document.getElementById('productsGrid');
         const products = storeData?.products || [];
-        document.getElementById('productCountLabel').textContent = `${products.length}`;
+        document.getElementById('productCountLabel').textContent = `${products.length} article(s)`;
 
         if (products.length === 0) {
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${t('empty_shop')}</div>`;
@@ -1242,12 +985,12 @@
 
         grid.innerHTML = products.map(p => {
             const cover = Array.isArray(p.images) && p.images[0] ? p.images[0] : '';
-            const srcCurr = p.price_currency || storeData.vendor?.preferred_currency || 'CAD';
+            const prodCurr = p.price_currency || baseCurrency;
             return `
                 <article class="product-card" id="product-${p.id}">
                     <div class="product-media" onclick="openProductModal(${p.id})">
                         ${cover
-                            ? `<img src="${cover}" alt="${p.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="media-placeholder" style="display:none;">${p.title}</div>`
+                            ? `<img src="${cover}" alt="${p.title}">`
                             : `<div class="media-placeholder">${p.title}</div>`}
                         <span class="media-hint">${t('see_details_hint')}</span>
                     </div>
@@ -1256,7 +999,7 @@
                         <h3 class="product-title" onclick="openProductModal(${p.id})">${p.title}</h3>
                         <p class="product-excerpt">${p.description || ''}</p>
                         <div class="product-footer">
-                            <span class="product-price">${formatPrice(p.price, srcCurr)}</span>
+                            <span class="product-price">${formatPrice(p.price, prodCurr)}</span>
                             <div class="card-btns">
                                 <button class="btn-outline" onclick="openProductModal(${p.id})">${t('view_details')}</button>
                                 <button class="btn-add" onclick="addToCart(${p.id}, false)">${t('add_to_cart')}</button>
@@ -1296,7 +1039,14 @@
             document.getElementById('headerShopName').textContent = v.shop_name;
             document.getElementById('heroShopName').textContent = v.shop_name;
 
-            await detectVisitorLocale();
+            baseCurrency = v.preferred_currency || 'CAD';
+            currentCurrency = baseCurrency;
+            currentLang = I18N[v.preferred_lang] ? v.preferred_lang : 'fr';
+
+            document.getElementById('langSelect').value = currentLang;
+            if ([...document.getElementById('currencySelect').options].some(o => o.value === currentCurrency)) {
+                document.getElementById('currencySelect').value = currentCurrency;
+            }
 
             const combinedLegal = [v.legal_policy, v.legal_pages].filter(Boolean).join('\n\n---\n\n');
             document.getElementById('legalContent').textContent = combinedLegal || t('no_legal');
@@ -1331,7 +1081,6 @@
 
     document.getElementById('langSelect').addEventListener('change', (e) => {
         currentLang = e.target.value;
-        localStorage.setItem('goda_visitor_lang', currentLang);
         applyTranslations();
         renderProducts();
         updateCartUI();
@@ -1339,8 +1088,6 @@
 
     document.getElementById('currencySelect').addEventListener('change', (e) => {
         currentCurrency = e.target.value;
-        localStorage.setItem('goda_visitor_curr', currentCurrency);
-        applyTranslations();
         renderProducts();
         updateCartUI();
     });
