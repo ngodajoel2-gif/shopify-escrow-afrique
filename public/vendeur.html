@@ -3,998 +3,762 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J & N GODA — Espace Créateur</title>
+    <title>Portail Vendeur — Boutique &amp; Paiements</title>
     <style>
         :root {
-            --bg: #f8fafc;
+            --bg: #f1f5f9;
             --surface: #ffffff;
-            --border: #e2e8f0;
             --text: #0f172a;
             --muted: #64748b;
+            --border: #e2e8f0;
             --primary: #059669;
-            --primary-hover: #047857;
+            --primary-dark: #047857;
             --accent: #2563eb;
-            --danger: #dc2626;
-            --warning-bg: #fef3c7;
-            --warning-text: #92400e;
-            --success-bg: #d1fae5;
-            --success-text: #065f46;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
         }
         * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg);
             color: var(--text);
-            margin: 0;
+            line-height: 1.5;
         }
         header {
             background: #0f172a;
-            color: white;
-            padding: 15px 24px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .brand { font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-        .brand a { color: #fff; text-decoration: none; }
-        .brand span { background: var(--primary); padding: 3px 9px; border-radius: 6px; font-size: 0.74rem; text-transform: uppercase; }
-        .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: 0.86rem; }
-        select.picker {
-            background: #1e293b;
             color: #fff;
-            border: 1px solid #334155;
-            border-radius: 7px;
-            padding: 6px 8px;
-            font-size: 0.8rem;
-            max-width: 155px;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
-        .container { max-width: 1200px; margin: 26px auto; padding: 0 20px 60px; }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-        .stat-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px 18px;
-        }
-        .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-        .stat-value { font-size: 1.48rem; font-weight: 800; margin-top: 6px; }
-        .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-        .tabs {
+        .header-inner {
+            max-width: 1220px;
+            margin: 0 auto;
             display: flex;
-            gap: 8px;
-            border-bottom: 2px solid var(--border);
-            margin-bottom: 22px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
             flex-wrap: wrap;
         }
-        .tab-btn {
-            background: transparent;
-            border: none;
-            padding: 12px 16px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--muted);
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            margin-bottom: -2px;
+        .header-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 800;
         }
-        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; }
+        .header-sub {
+            margin: 2px 0 0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 26px 20px 70px;
+        }
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: 16px;
             padding: 24px;
-            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
         }
-        .card h2 { margin-top: 0; font-size: 1.18rem; margin-bottom: 6px; }
-        .card p.subtitle { margin-top: 0; color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-        .form-group { margin-bottom: 14px; }
-        label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .stat-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-top: 4px;
+            color: var(--text);
+        }
+        .field {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
         input, select, textarea {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 9px;
             font-size: 0.94rem;
             font-family: inherit;
             background: #fff;
+            color: var(--text);
         }
-        textarea { min-height: 100px; resize: vertical; }
-        textarea.legal-area { min-height: 150px; }
+        textarea { min-height: 85px; resize: vertical; }
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
             padding: 10px 16px;
-            background: var(--primary);
-            color: white;
+            border-radius: 9px;
             border: none;
-            border-radius: 8px;
+            font-weight: 700;
             font-size: 0.9rem;
-            font-weight: 600;
             cursor: pointer;
             text-decoration: none;
         }
-        .btn:hover { background: var(--primary-hover); }
-        .btn-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
-        .btn-accent { background: var(--accent); }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
-        .alert {
-            padding: 13px 16px;
-            border-radius: 8px;
-            margin-top: 14px;
-            display: none;
-            font-size: 0.9rem;
-            font-weight: 500;
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-blue { background: var(--accent); color: #fff; }
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-sm { padding: 7px 11px; font-size: 0.82rem; }
+        .store-banner {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
         }
-        .success { background: var(--success-bg); color: var(--success-text); border: 1px solid #10b981; }
-        .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
-        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-        .product-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
-        .product-thumb { width: 100%; height: 175px; object-fit: cover; background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
-        .product-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-        .product-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-        .product-title { font-weight: 700; font-size: 1.03rem; margin: 0; }
-        .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-        .badge-active { background: var(--success-bg); color: var(--success-text); }
-        .badge-draft { background: var(--warning-bg); color: var(--warning-text); }
-        .product-meta { font-size: 0.84rem; color: var(--muted); margin: 8px 0 12px; }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+        .prod-card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+        .prod-img-wrap {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+        .prod-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .prod-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 10px;
+            text-align: center;
+        }
+        .prod-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .prod-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .prod-title { margin: 0; font-size: 1.02rem; font-weight: 800; }
+        .badge-ok {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .prod-price {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px 0 4px;
+        }
+        .prod-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
         .promo-box {
             background: #f8fafc;
-            border: 1px dashed #cbd5e1;
+            border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 8px 10px;
-            font-size: 0.8rem;
+            padding: 7px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 14px;
+            font-size: 0.78rem;
+            margin-bottom: 12px;
         }
-        .promo-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); font-weight: 500; }
-        .product-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
-        .media-list { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-        .media-item {
-            position: relative;
-            width: 88px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 4px;
+        .promo-link {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .prod-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 80;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-card {
             background: #fff;
-            text-align: center;
+            border-radius: 16px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
         }
-        .media-item img { width: 78px; height: 78px; object-fit: cover; border-radius: 6px; display: block; }
-        .media-item button { margin-top: 4px; width: 100%; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
-        th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
-        .modal-backdrop.open { display: flex; }
-        .modal { background: white; border-radius: 14px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 26px; }
-        footer { background: #0f172a; color: #94a3b8; padding: 24px 28px; font-size: 0.86rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
-        footer a { color: #cbd5e1; text-decoration: none; }
+        .msg-error { color: #b91c1c; font-weight: 600; font-size: 0.88rem; margin-top: 8px; }
+        .msg-ok { color: #047857; font-weight: 600; font-size: 0.88rem; margin-top: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="brand">
-        <a href="/">J & N GODA</a> <span>Espace Créateur</span>
-    </div>
-    <div class="header-actions">
-        <span id="headerVendorBadge">Aucun profil chargé</span>
-        <a id="headerStoreBtn" href="/boutique" target="_blank" class="btn btn-secondary btn-sm">Voir ma boutique</a>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="logoutVendor()">Changer de compte</button>
-        <select id="uiLangSelect" class="picker" aria-label="Langue"></select>
-        <select id="uiCurrSelect" class="picker" aria-label="Devise"></select>
+    <div class="header-inner">
+        <div>
+            <h1 class="header-title">Portail Vendeur</h1>
+            <p class="header-sub">Gérez votre boutique, vos produits numériques et vos paiements FaucetPay (TRX)</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="headerActions">
+            <a href="/" class="btn btn-secondary btn-sm">Accueil</a>
+        </div>
     </div>
 </header>
 
-<div class="container">
-
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-label">Visites Boutique</div>
-            <div class="stat-value" id="statVisits">0</div>
-            <div class="stat-sub" id="statUniqueVisitors">0 visiteur unique</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Taux de Conversion</div>
-            <div class="stat-value" id="statConversion">0.00%</div>
-            <div class="stat-sub">Ventes / visites boutique</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Revenus Nets Totaux</div>
-            <div class="stat-value" id="statNetRevenue">0.00</div>
-            <div class="stat-sub">20 % + 0,40 CAD • 0$/mois</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Solde Disponible</div>
-            <div class="stat-value" id="statBalance">0.00</div>
-            <div class="stat-sub">Envoi TRX FaucetPay (cryptomonnaie)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">En Séquestre (24h max)</div>
-            <div class="stat-value" id="statEscrow">0.00</div>
-            <div class="stat-sub" id="statEscrowCount">0 commande en validation</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Payé FaucetPay (TRX)</div>
-            <div class="stat-value" id="statPaidFaucetPay">0.00</div>
-            <div class="stat-sub" id="statOrdersCount">0 vente enregistrée</div>
-        </div>
-    </div>
-
-    <div class="tabs">
-        <button class="tab-btn active" data-tab="tab-products">Mes Produits & Liens Promo</button>
-        <button class="tab-btn" data-tab="tab-create">+ Publier un Produit</button>
-        <button class="tab-btn" data-tab="tab-legal">Politiques & Pages Légales Boutique</button>
-        <button class="tab-btn" data-tab="tab-orders">Ventes & FaucetPay</button>
-        <button class="tab-btn" data-tab="tab-profile">Connexion / Créer Boutique</button>
-    </div>
-
-    <!-- ONGLET 1 : MES PRODUITS -->
-    <div id="tab-products" class="tab-panel active">
+<main class="container">
+    <!-- Section Connexion / Création Boutique -->
+    <section id="authSection" class="grid-2">
         <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
-                <div>
-                    <h2 style="margin:0;">Catalogue numérique de votre boutique</h2>
-                    <p class="subtitle" style="margin:4px 0 0;">Produits numériques uniquement • Devise synchronisée avec votre boutique visiteur.</p>
+            <h2 style="margin-top:0;">Connexion vendeur</h2>
+            <p style="color:var(--muted);font-size:0.9rem;">Retrouvez votre boutique et votre tableau de bord avec votre email.</p>
+            <form id="loginForm">
+                <div class="field">
+                    <label for="loginEmail">Email vendeur</label>
+                    <input type="email" id="loginEmail" required placeholder="vendeur@exemple.com">
                 </div>
-                <button class="btn" onclick="switchTab('tab-create')">+ Nouveau produit</button>
-            </div>
-            <div id="productsContainer" class="products-grid">
-                <p style="color:var(--muted);">Connectez-vous ou créez votre boutique dans l'onglet <strong>Connexion / Créer Boutique</strong>.</p>
-            </div>
+                <button type="submit" class="btn btn-blue">Accéder à mon tableau de bord</button>
+                <div id="loginMsg"></div>
+            </form>
         </div>
-    </div>
 
-    <!-- ONGLET 2 : PUBLIER UN PRODUIT -->
-    <div id="tab-create" class="tab-panel">
         <div class="card">
-            <h2>Publier un produit numérique</h2>
-            <p class="subtitle">Produits numériques uniquement (pas de produits physiques). Ajoutez jusqu'à 4 images (avec possibilité d'en retirer une) et saisissez le lien de votre vidéo si souhaité.</p>
-
-            <form id="productForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Titre du produit numérique *</label>
-                        <input type="text" id="title" placeholder="Ex: Formation E-commerce & IA" required>
+            <h2 style="margin-top:0;">Créer ou mettre à jour ma boutique</h2>
+            <form id="vendorForm">
+                <div class="field">
+                    <label for="shopName">Nom de la boutique</label>
+                    <input type="text" id="shopName" required placeholder="Ex: Studio Afrique Digital">
+                </div>
+                <div class="field">
+                    <label for="vendorEmail">Email vendeur</label>
+                    <input type="email" id="vendorEmail" required placeholder="vendeur@exemple.com">
+                </div>
+                <div class="grid-2" style="gap:12px;">
+                    <div class="field">
+                        <label for="countryCode">Pays</label>
+                        <input type="text" id="countryCode" value="SN" maxlength="10">
                     </div>
-                    <div class="form-group">
-                        <label>Catégorie numérique *</label>
-                        <select id="category">
-                            <option value="Formation & Cours">Formation & Cours</option>
-                            <option value="E-book & Guide PDF">E-book & Guide PDF</option>
-                            <option value="Templates & Design">Templates & Design</option>
-                            <option value="Logiciel & Scripts">Logiciel & Scripts</option>
-                            <option value="Pack Audio / Vidéo">Pack Audio / Vidéo</option>
-                            <option value="Produit Numerique">Autre Produit Numérique</option>
+                    <div class="field">
+                        <label for="preferredCurrency">Devise de la boutique</label>
+                        <select id="preferredCurrency">
+                            <option value="XOF">XOF (FCFA Ouest)</option>
+                            <option value="XAF">XAF (FCFA Centre)</option>
+                            <option value="CAD">CAD ($ CA)</option>
+                            <option value="USD">USD ($ US)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="NGN">NGN (₦)</option>
+                            <option value="GHS">GHS (GH₵)</option>
+                            <option value="KES">KES (KSh)</option>
+                            <option value="ZAR">ZAR (R)</option>
+                            <option value="MAD">MAD (DH)</option>
                         </select>
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <label>Description détaillée *</label>
-                    <textarea id="description" placeholder="Décrivez le produit numérique et ce que l'acheteur reçoit..." required></textarea>
+                <div class="field">
+                    <label for="preferredLang">Langue préférée</label>
+                    <select id="preferredLang">
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="pt">Português</option>
+                        <option value="ar">العربية</option>
+                    </select>
                 </div>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Prix de vente (<span class="curr-label">CAD</span>) *</label>
-                        <input type="number" step="0.01" min="0.50" id="price" placeholder="Ex: 15.00" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Lien du fichier numérique à livrer après achat *</label>
-                        <input type="url" id="file_url" placeholder="https://drive.google.com/... ou lien sécurisé" required>
-                    </div>
+                <div class="field">
+                    <label for="faucetpayAccount">Adresse ou email FaucetPay (réception TRX)</label>
+                    <input type="text" id="faucetpayAccount" required placeholder="Adresse TRX ou email FaucetPay">
                 </div>
-
-                <h3 style="font-size:1rem;margin:18px 0 8px;">Images (jusqu'à 4 max — ajout cumulatif & retrait individuel)</h3>
-                <div class="form-group">
-                    <label>Ajouter une ou plusieurs images (maximum 4 au total)</label>
-                    <input type="file" id="addImageInput" accept="image/*" multiple>
-                </div>
-                <div id="stagedImagesList" class="media-list"></div>
-
-                <div class="form-group" style="margin-top:16px;">
-                    <label>Lien de la vidéo de présentation (1 max — URL YouTube ou MP4)</label>
-                    <input type="url" id="video_url" placeholder="https://www.youtube.com/watch?v=... ou https://.../demo.mp4">
-                </div>
-
-                <button type="submit" class="btn" style="margin-top:12px;">Publier le produit numérique</button>
+                <button type="submit" class="btn btn-primary">Enregistrer ma boutique</button>
+                <div id="vendorMsg"></div>
             </form>
-            <div id="productAlert" class="alert"></div>
         </div>
-    </div>
+    </section>
 
-    <!-- ONGLET 3 : POLITIQUES & PAGES LÉGALES DE LA BOUTIQUE -->
-    <div id="tab-legal" class="tab-panel">
-        <div class="card">
-            <h2>Politiques & Pages Légales de votre boutique (visibles par vos visiteurs)</h2>
-            <p class="subtitle">Rédigez et publiez vos propres règles de vente, livraison numérique, remboursement et mentions légales. Vos visiteurs les verront dans votre boutique sans aucun lien vers la plateforme.</p>
-
-            <form id="vendorLegalForm">
-                <div class="form-group">
-                    <label>Politique de vente, livraison numérique & remboursement de votre boutique</label>
-                    <textarea id="legal_policy" class="legal-area" placeholder="Ex: Tous nos produits sont numériques et livrés par lien de téléchargement après commande. Conditions de support, licence d'utilisation et politique de remboursement..."></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Pages légales & mentions de votre marque (CGV, Confidentialité, Contact)</label>
-                    <textarea id="legal_pages" class="legal-area" placeholder="Ex: Nom commercial, email de contact client, protection des données de commande, conditions d'utilisation de vos produits numériques..."></textarea>
-                </div>
-                <button type="submit" class="btn">Publier mes politiques & pages légales</button>
-            </form>
-            <div id="legalAlert" class="alert"></div>
+    <!-- Section Tableau de Bord Vendeur -->
+    <section id="dashboardSection" style="display:none;">
+        <div class="store-banner">
+            <div>
+                <div style="font-size:0.82rem;color:#065f46;font-weight:700;">BOUTIQUE ACTIVE</div>
+                <div style="font-size:1.15rem;font-weight:800;" id="dashShopName">Boutique</div>
+                <div style="font-size:0.85rem;color:#334155;" id="dashShopUrl"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="dashCurrencySelect" style="width:auto;padding:8px 10px;">
+                    <option value="XOF">XOF (FCFA Ouest)</option>
+                    <option value="XAF">XAF (FCFA Centre)</option>
+                    <option value="CAD">CAD ($ CA)</option>
+                    <option value="USD">USD ($ US)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="NGN">NGN (₦)</option>
+                    <option value="GHS">GHS (GH₵)</option>
+                    <option value="KES">KES (KSh)</option>
+                    <option value="ZAR">ZAR (R)</option>
+                    <option value="MAD">MAD (DH)</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="copyText(currentStoreUrl)">Copier le lien</button>
+                <a id="openStoreBtn" href="#" target="_blank" class="btn btn-blue btn-sm">Voir ma boutique</a>
+                <button class="btn btn-secondary btn-sm" onclick="logoutVendor()">Déconnexion</button>
+            </div>
         </div>
-    </div>
 
-    <!-- ONGLET 4 : VENTES & FAUCETPAY -->
-    <div id="tab-orders" class="tab-panel">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Visites boutique</div>
+                <div class="stat-val" id="statVisits">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Commandes</div>
+                <div class="stat-val" id="statOrders">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">En séquestre 24h</div>
+                <div class="stat-val" id="statEscrow">0.00</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Payé FaucetPay (TRX)</div>
+                <div class="stat-val" id="statPaid">0.00</div>
+            </div>
+        </div>
+
         <div class="card">
-            <h2>Historique des ventes et paiements FaucetPay (cryptomonnaie)</h2>
-            <p class="subtitle">Commission : 20 % + 0,40 CAD • Versement en 24h ou moins en TRX.</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                <div>
+                    <h2 style="margin:0;">Catalogue numérique de votre boutique</h2>
+                    <p style="margin:2px 0 0;color:var(--muted);font-size:0.86rem;">
+                        Le prix affiché correspond exactement à la devise sélectionnée (<strong id="activeCurrencyTag">XOF</strong>).
+                    </p>
+                </div>
+                <button class="btn btn-primary" onclick="openProductModal()">+ Nouveau produit</button>
+            </div>
+            <div id="productsGrid" class="products-grid"></div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Commandes &amp; Versements</h2>
             <div style="overflow-x:auto;">
                 <table>
                     <thead>
                         <tr>
-                            <th>Commande</th>
+                            <th>Réf</th>
                             <th>Produit</th>
-                            <th>Montant Brut</th>
-                            <th>Gain Net</th>
+                            <th>Client</th>
+                            <th>Net vendeur</th>
                             <th>Statut</th>
-                            <th>Réf. FaucetPay</th>
-                            <th>Date</th>
                         </tr>
                     </thead>
-                    <tbody id="ordersTableBody">
-                        <tr><td colspan="7" style="color:var(--muted);">Aucune commande enregistrée pour le moment.</td></tr>
-                    </tbody>
+                    <tbody id="ordersBody"></tbody>
                 </table>
             </div>
         </div>
-    </div>
+    </section>
+</main>
 
-    <!-- ONGLET 5 : CONNEXION / CRÉATION BOUTIQUE -->
-    <div id="tab-profile" class="tab-panel">
-        <div class="form-grid">
-            <div class="card">
-                <h2>Déjà inscrit ? Se connecter</h2>
-                <p class="subtitle">Entrez votre email créateur pour accéder à votre espace.</p>
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label>Votre Email *</label>
-                        <input type="email" id="login_email" placeholder="createur@email.com" required>
-                    </div>
-                    <button type="submit" class="btn btn-accent">Se connecter à mon espace</button>
-                </form>
-                <div id="loginAlert" class="alert"></div>
+<!-- Modale Création / Modification Produit -->
+<div class="modal-bg" id="productModal" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal-card">
+        <h2 id="productModalTitle" style="margin-top:0;">Publier un produit numérique</h2>
+        <form id="productForm">
+            <input type="hidden" id="editProductId">
+            <div class="field">
+                <label for="prodTitle">Titre du produit</label>
+                <input type="text" id="prodTitle" required placeholder="Ex: Formation en ligne">
             </div>
-
-            <div class="card">
-                <h2>Créer / Mettre à jour ma boutique</h2>
-                <p class="subtitle">
-                    Pas d'entreprise ni de compte bancaire • 0$/mois • Paiement en 24h ou moins en TRX sur FaucetPay (cryptomonnaie).<br>
-                    Si vous n'avez pas de compte FaucetPay (cryptomonnaie), créez-en un ici : <a href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener">https://faucetpay.io/r/10366524</a>.
-                </p>
-                <form id="vendorForm">
-                    <div class="form-group">
-                        <label>Nom de votre marque / boutique *</label>
-                        <input type="text" id="shop_name" placeholder="Ex: Studio Digital" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Votre Email *</label>
-                        <input type="email" id="email" placeholder="vendeur@email.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Pays (tous les pays du monde) *</label>
-                        <select id="country_code" required></select>
-                    </div>
-                    <div class="form-group">
-                        <label>Adresse FaucetPay (cryptomonnaie) *</label>
-                        <input type="text" id="faucetpay_email" placeholder="compte-faucetpay@email.com" required>
-                    </div>
-                    <button type="submit" class="btn">Créer / Enregistrer ma boutique</button>
-                </form>
-                <div id="vendorAlert" class="alert"></div>
+            <div class="field">
+                <label for="prodCategory">Catégorie</label>
+                <input type="text" id="prodCategory" value="Produit Numérique">
             </div>
-        </div>
-    </div>
-
-</div>
-
-<!-- MODALE D'ÉDITION -->
-<div id="editModal" class="modal-backdrop">
-    <div class="modal">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h2 style="margin:0;">Modifier le produit</h2>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditModal()">Fermer</button>
-        </div>
-        <form id="editProductForm">
-            <input type="hidden" id="edit_id">
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Titre du produit *</label>
-                    <input type="text" id="edit_title" required>
-                </div>
-                <div class="form-group">
-                    <label>Statut sur la boutique</label>
-                    <select id="edit_status">
-                        <option value="ACTIVE">Actif (En vente)</option>
-                        <option value="DRAFT">Brouillon (Masqué)</option>
-                    </select>
-                </div>
+            <div class="field">
+                <label id="productPriceLabel" for="prodPrice">Prix (XOF)</label>
+                <input type="number" step="0.01" min="0.01" id="prodPrice" required placeholder="Ex: 8000">
             </div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Catégorie</label>
-                    <input type="text" id="edit_category">
-                </div>
-                <div class="form-group">
-                    <label>Prix de vente *</label>
-                    <input type="number" step="0.01" id="edit_price" required>
-                </div>
+            <div class="field">
+                <label for="prodFileUrl">Lien de téléchargement / accès produit</label>
+                <input type="url" id="prodFileUrl" required placeholder="https://...">
             </div>
-            <div class="form-group">
-                <label>Description *</label>
-                <textarea id="edit_description" required></textarea>
+            <div class="field">
+                <label for="prodImagesFiles">Images produit (jusqu'à 4)</label>
+                <input type="file" id="prodImagesFiles" accept="image/*" multiple>
+                <div id="uploadedImagesList" style="font-size:0.8rem;color:var(--muted);margin-top:6px;"></div>
             </div>
-            <div class="form-group">
-                <label>Lien du fichier numérique *</label>
-                <input type="url" id="edit_file_url" required>
+            <div class="field">
+                <label for="prodVideoUrl">Lien vidéo (YouTube ou MP4 direct, optionnel)</label>
+                <input type="url" id="prodVideoUrl" placeholder="https://...">
             </div>
-            <div class="form-grid">
-                <div class="form-group"><label>Image 1 (URL)</label><input type="url" class="edit-img"></div>
-                <div class="form-group"><label>Image 2 (URL)</label><input type="url" class="edit-img"></div>
-                <div class="form-group"><label>Image 3 (URL)</label><input type="url" class="edit-img"></div>
-                <div class="form-group"><label>Image 4 (URL)</label><input type="url" class="edit-img"></div>
+            <div class="field">
+                <label for="prodDesc">Description</label>
+                <textarea id="prodDesc" placeholder="Décrivez votre produit numérique..."></textarea>
             </div>
-            <div class="form-group">
-                <label>Lien de la vidéo (1 max — URL)</label>
-                <input type="url" id="edit_video_url">
+            <div class="field">
+                <label for="prodStatus">Statut</label>
+                <select id="prodStatus">
+                    <option value="ACTIVE">En ligne (ACTIVE)</option>
+                    <option value="DRAFT">Brouillon (DRAFT)</option>
+                </select>
             </div>
-            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
-                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Annuler</button>
-                <button type="submit" class="btn">Enregistrer les modifications</button>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Annuler</button>
+                <button type="submit" class="btn btn-primary" id="saveProductBtn">Publier</button>
             </div>
+            <div id="productFormMsg"></div>
         </form>
-        <div id="editAlert" class="alert"></div>
     </div>
 </div>
-
-<footer>
-    <div>© 2026 J & N GODA — Famille GODA</div>
-    <div style="display:flex;flex-wrap:wrap;gap:16px;">
-        <a href="/">Accueil</a>
-        <a href="/about.html">À propos des créateurs</a>
-        <a href="/legal.html#mentions">Mentions Légales</a>
-        <a href="/legal.html#cgu">CGU / CGV</a>
-        <a href="/legal.html#confidentialite">Confidentialité</a>
-        <a href="/legal.html#sequestre">Séquestre 24h</a>
-    </div>
-</footer>
 
 <script>
-    const ALL_COUNTRIES = [
-        ['AF','Afghanistan'],['ZA','Afrique du Sud'],['AL','Albanie'],['DZ','Algérie'],['DE','Allemagne'],['AD','Andorre'],['AO','Angola'],['AG','Antigua-et-Barbuda'],['SA','Arabie saoudite'],['AR','Argentine'],['AM','Arménie'],['AU','Australie'],['AT','Autriche'],['AZ','Azerbaïdjan'],
-        ['BS','Bahamas'],['BH','Bahreïn'],['BD','Bangladesh'],['BB','Barbade'],['BE','Belgique'],['BZ','Belize'],['BJ','Bénin'],['BT','Bhoutan'],['BY','Biélorussie'],['BO','Bolivie'],['BA','Bosnie-Herzégovine'],['BW','Botswana'],['BR','Brésil'],['BN','Brunei'],['BG','Bulgarie'],['BF','Burkina Faso'],['BI','Burundi'],
-        ['KH','Cambodge'],['CM','Cameroun'],['CA','Canada'],['CV','Cap-Vert'],['CF','République centrafricaine'],['CL','Chili'],['CN','Chine'],['CY','Chypre'],['CO','Colombie'],['KM','Comores'],['CG','Congo-Brazzaville'],['CD','RD Congo'],['KP','Corée du Nord'],['KR','Corée du Sud'],['CR','Costa Rica'],['CI','Côte d\'Ivoire'],['HR','Croatie'],['CU','Cuba'],
-        ['DK','Danemark'],['DJ','Djibouti'],['DM','Dominique'],
-        ['EG','Égypte'],['AE','Émirats arabes unis'],['EC','Équateur'],['ER','Érythrée'],['ES','Espagne'],['EE','Estonie'],['SZ','Eswatini'],['US','États-Unis'],['ET','Éthiopie'],
-        ['FJ','Fidji'],['FI','Finlande'],['FR','France'],
-        ['GA','Gabon'],['GM','Gambie'],['GE','Géorgie'],['GH','Ghana'],['GR','Grèce'],['GD','Grenade'],['GT','Guatemala'],['GN','Guinée'],['GQ','Guinée équatoriale'],['GW','Guinée-Bissau'],['GY','Guyana'],
-        ['HT','Haïti'],['HN','Honduras'],['HU','Hongrie'],
-        ['IN','Inde'],['ID','Indonésie'],['IQ','Irak'],['IR','Iran'],['IE','Irlande'],['IS','Islande'],['IL','Israël'],['IT','Italie'],
-        ['JM','Jamaïque'],['JP','Japon'],['JO','Jordanie'],
-        ['KZ','Kazakhstan'],['KE','Kenya'],['KG','Kirghizistan'],['KI','Kiribati'],['KW','Koweït'],
-        ['LA','Laos'],['LS','Lesotho'],['LV','Lettonie'],['LB','Liban'],['LR','Liberia'],['LY','Libye'],['LI','Liechtenstein'],['LT','Lituanie'],['LU','Luxembourg'],
-        ['MK','Macédoine du Nord'],['MG','Madagascar'],['MY','Malaisie'],['MW','Malawi'],['MV','Maldives'],['ML','Mali'],['MT','Malte'],['MA','Maroc'],['MH','Îles Marshall'],['MU','Maurice'],['MR','Mauritanie'],['MX','Mexique'],['FM','Micronésie'],['MD','Moldavie'],['MC','Monaco'],['MN','Mongolie'],['ME','Monténégro'],['MZ','Mozambique'],['MM','Myanmar'],
-        ['NA','Namibie'],['NR','Nauru'],['NP','Népal'],['NI','Nicaragua'],['NE','Niger'],['NG','Nigeria'],['NO','Norvège'],['NZ','Nouvelle-Zélande'],
-        ['OM','Oman'],['UG','Ouganda'],['UZ','Ouzbékistan'],
-        ['PK','Pakistan'],['PW','Palaos'],['PA','Panama'],['PG','Papouasie-Nouvelle-Guinée'],['PY','Paraguay'],['NL','Pays-Bas'],['PE','Pérou'],['PH','Philippines'],['PL','Pologne'],['PT','Portugal'],['QA','Qatar'],
-        ['RO','Roumanie'],['GB','Royaume-Uni'],['RU','Russie'],['RW','Rwanda'],
-        ['KN','Saint-Kitts-et-Nevis'],['LC','Sainte-Lucie'],['VC','Saint-Vincent-et-les-Grenadines'],['SB','Îles Salomon'],['SV','Salvador'],['WS','Samoa'],['SM','Saint-Marin'],['ST','Sao Tomé-et-Principe'],['SN','Sénégal'],['RS','Serbie'],['SC','Seychelles'],['SL','Sierra Leone'],['SG','Singapour'],['SK','Slovaquie'],['SI','Slovénie'],['SO','Somalie'],['SD','Soudan'],['SS','Soudan du Sud'],['LK','Sri Lanka'],['SE','Suède'],['CH','Suisse'],['SR','Suriname'],['SY','Syrie'],
-        ['TJ','Tadjikistan'],['TZ','Tanzanie'],['TD','Tchad'],['CZ','Tchéquie'],['TH','Thaïlande'],['TL','Timor oriental'],['TG','Togo'],['TO','Tonga'],['TT','Trinité-et-Tobago'],['TN','Tunisie'],['TM','Turkménistan'],['TR','Turquie'],['TV','Tuvalu'],
-        ['UA','Ukraine'],['UY','Uruguay'],['VU','Vanuatu'],['VA','Vatican'],['VE','Venezuela'],['VN','Viêt Nam'],
-        ['YE','Yémen'],
-        ['ZM','Zambie'],['ZW','Zimbabwe']
-    ];
+    let currentVendor = null;
+    let currentStoreUrl = '';
+    let vendorCurrency = 'XOF';
+    let currentProducts = [];
+    let currentUploadedImages = [];
 
-    const countrySelect = document.getElementById('country_code');
-    ALL_COUNTRIES.forEach(([code, name]) => {
-        const opt = document.createElement('option');
-        opt.value = code;
-        opt.textContent = `${name} (${code})`;
-        countrySelect.appendChild(opt);
-    });
-
-    const WORLD_LANGUAGES = [
-        { code: 'fr', label: 'FR', rtl: false }, { code: 'en', label: 'EN', rtl: false },
-        { code: 'es', label: 'ES', rtl: false }, { code: 'pt', label: 'PT', rtl: false },
-        { code: 'ar', label: 'AR', rtl: true }, { code: 'de', label: 'DE', rtl: false },
-        { code: 'it', label: 'IT', rtl: false }, { code: 'ru', label: 'RU', rtl: false },
-        { code: 'zh', label: 'ZH', rtl: false }, { code: 'ja', label: 'JA', rtl: false },
-        { code: 'ko', label: 'KO', rtl: false }, { code: 'hi', label: 'HI', rtl: false },
-        { code: 'tr', label: 'TR', rtl: false }, { code: 'nl', label: 'NL', rtl: false },
-        { code: 'pl', label: 'PL', rtl: false }, { code: 'sv', label: 'SV', rtl: false },
-        { code: 'th', label: 'TH', rtl: false }, { code: 'vi', label: 'VI', rtl: false },
-        { code: 'id', label: 'ID', rtl: false }, { code: 'sw', label: 'SW', rtl: false },
-        { code: 'uk', label: 'UK', rtl: false }, { code: 'ro', label: 'RO', rtl: false }
-    ];
-
-    const CAD_RATES = {
-        CAD: 1, USD: 0.72, EUR: 0.67, GBP: 0.57, CHF: 0.63, JPY: 110, CNY: 5.2, INR: 60.5,
-        AUD: 1.1, NZD: 1.2, BRL: 4.1, MXN: 14.5, ARS: 720, CLP: 690, COP: 3000, PEN: 2.7,
-        XOF: 440, XAF: 440, NGN: 1150, GHS: 11.5, KES: 93, ZAR: 13.2, MAD: 7.2, DZD: 97,
-        TND: 2.25, EGP: 35.5, UGX: 2650, TZS: 1900, RWF: 960, ETB: 88, CDF: 2000, BWP: 9.8,
-        MUR: 33.5, AED: 2.65, SAR: 2.7, QAR: 2.62, KWD: 0.22, BHD: 0.27, OMR: 0.28, JOD: 0.51,
-        TRY: 25, PLN: 2.9, SEK: 7.6, NOK: 7.8, DKK: 5.0, CZK: 16.8, HUF: 265, RON: 3.3,
-        THB: 25.5, VND: 18200, IDR: 11400, MYR: 3.2, PHP: 41.5, KRW: 990, SGD: 0.97, HKD: 5.6
-    };
-
-    let currentVendorId = localStorage.getItem('jngoda_vendor_id') || '';
-    let dashboardCache = null;
-    let stagedImages = [];
-
-    const uiLangSelect = document.getElementById('uiLangSelect');
-    const uiCurrSelect = document.getElementById('uiCurrSelect');
-
-    WORLD_LANGUAGES.forEach(l => {
-        const opt = document.createElement('option');
-        opt.value = l.code;
-        opt.textContent = l.label;
-        uiLangSelect.appendChild(opt);
-    });
-
-    Object.keys(CAD_RATES).forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        uiCurrSelect.appendChild(opt);
-    });
-
-    function fmtMoney(cadAmount) {
-        const curr = uiCurrSelect.value;
-        const rate = CAD_RATES[curr] || 1;
-        return `${(Number(cadAmount || 0) * rate).toFixed(2)} ${curr}`;
+    function getCurrencyLabel(code) {
+        const c = String(code || 'CAD').toUpperCase();
+        if (c === 'XOF') return 'FCFA (XOF)';
+        if (c === 'XAF') return 'FCFA (XAF)';
+        return c;
     }
 
-    async function syncPreferencesToServer(lang, curr) {
-        localStorage.setItem('jngoda_lang', lang);
-        localStorage.setItem('jngoda_currency', curr);
-        const meta = WORLD_LANGUAGES.find(x => x.code === lang) || { rtl: false };
-        document.documentElement.lang = lang;
-        document.documentElement.dir = meta.rtl ? 'rtl' : 'ltr';
-        document.querySelectorAll('.curr-label').forEach(el => { el.textContent = curr; });
-
-        if (currentVendorId) {
-            try {
-                await fetch(`/api/vendors/${currentVendorId}/preferences`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ preferred_lang: lang, preferred_currency: curr })
-                });
-            } catch (e) {}
-        }
-
-        if (dashboardCache) {
-            renderStats(dashboardCache);
-            renderProducts(dashboardCache.products);
-        }
+    function updatePriceFieldCurrencyUI(curr) {
+        const c = String(curr || 'CAD').toUpperCase();
+        const labelEl = document.getElementById('productPriceLabel');
+        const inputEl = document.getElementById('prodPrice');
+        const tagEl = document.getElementById('activeCurrencyTag');
+        if (labelEl) labelEl.textContent = `Prix (${getCurrencyLabel(c)})`;
+        if (inputEl) inputEl.placeholder = `Prix en ${getCurrencyLabel(c)}`;
+        if (tagEl) tagEl.textContent = getCurrencyLabel(c);
     }
 
-    uiLangSelect.addEventListener('change', () => syncPreferencesToServer(uiLangSelect.value, uiCurrSelect.value));
-    uiCurrSelect.addEventListener('change', () => syncPreferencesToServer(uiLangSelect.value, uiCurrSelect.value));
-
-    function initLocale() {
-        const navLang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-        const lang = localStorage.getItem('jngoda_lang') || (WORLD_LANGUAGES.some(x => x.code === navLang) ? navLang : 'fr');
-        const curr = localStorage.getItem('jngoda_currency') || (navLang === 'en' ? 'USD' : navLang === 'es' ? 'EUR' : navLang === 'ar' ? 'AED' : 'CAD');
-        uiLangSelect.value = lang;
-        uiCurrSelect.value = CAD_RATES[curr] ? curr : 'CAD';
-        document.querySelectorAll('.curr-label').forEach(el => { el.textContent = uiCurrSelect.value; });
-    }
-
-    function renderStagedImages() {
-        const list = document.getElementById('stagedImagesList');
-        list.innerHTML = '';
-        stagedImages.forEach((item, idx) => {
-            const box = document.createElement('div');
-            box.className = 'media-item';
-
-            const img = document.createElement('img');
-            img.src = item.previewUrl;
-            img.alt = `Image ${idx + 1}`;
-
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'btn btn-danger btn-sm';
-            delBtn.textContent = 'Retirer';
-            delBtn.addEventListener('click', () => {
-                if (item.previewUrl.startsWith('blob:')) URL.revokeObjectURL(item.previewUrl);
-                stagedImages.splice(idx, 1);
-                renderStagedImages();
-            });
-
-            box.appendChild(img);
-            box.appendChild(delBtn);
-            list.appendChild(box);
-        });
-    }
-
-    document.getElementById('addImageInput').addEventListener('change', (e) => {
-        const files = Array.from(e.target.files || []);
-        for (const f of files) {
-            if (stagedImages.length >= 4) break;
-            stagedImages.push({ file: f, previewUrl: URL.createObjectURL(f) });
-        }
-        e.target.value = '';
-        renderStagedImages();
-    });
-
-    function switchTab(tabId) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+    function copyText(txt) {
+        if (!txt) return;
+        navigator.clipboard?.writeText(txt).then(() => alert('Lien copié !')).catch(() => {});
     }
 
     function logoutVendor() {
-        localStorage.removeItem('jngoda_vendor_id');
-        currentVendorId = '';
-        dashboardCache = null;
-        document.getElementById('headerVendorBadge').textContent = 'Aucun profil chargé';
-        document.getElementById('headerStoreBtn').href = '/boutique';
-        switchTab('tab-profile');
+        localStorage.removeItem('goda_vendor_id');
+        currentVendor = null;
+        document.getElementById('dashboardSection').style.display = 'none';
+        document.getElementById('authSection').style.display = 'grid';
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    function renderStats(data) {
-        document.getElementById('statVisits').textContent = String(data.stats.total_visits || 0);
-        document.getElementById('statUniqueVisitors').textContent = `${data.stats.unique_visitors || 0} visiteur(s) unique(s)`;
-        document.getElementById('statConversion').textContent = `${Number(data.stats.conversion_rate || 0).toFixed(2)}%`;
-        document.getElementById('statNetRevenue').textContent = fmtMoney(data.stats.net_revenue);
-        document.getElementById('statBalance').textContent = fmtMoney(data.stats.available_balance);
-        document.getElementById('statEscrow').textContent = fmtMoney(data.stats.escrow_pending_amount);
-        document.getElementById('statEscrowCount').textContent = `${data.stats.escrow_pending_count} commande(s) en validation`;
-        document.getElementById('statPaidFaucetPay').textContent = fmtMoney(data.stats.total_paid_faucetpay);
-        document.getElementById('statOrdersCount').textContent = `${data.stats.total_orders} vente(s) • ${data.stats.active_products}/${data.stats.total_products} actif(s)`;
-    }
-
-    async function loadDashboard() {
-        if (!currentVendorId) {
-            switchTab('tab-profile');
+    async function loadDashboard(vendorId) {
+        const res = await fetch(`/api/vendors/${vendorId}/dashboard`);
+        if (!res.ok) {
+            logoutVendor();
             return;
         }
-        try {
-            const res = await fetch(`/api/vendors/${currentVendorId}/dashboard`);
-            if (!res.ok) {
-                localStorage.removeItem('jngoda_vendor_id');
-                currentVendorId = '';
-                switchTab('tab-profile');
-                return;
-            }
-            const data = await res.json();
-            dashboardCache = data;
+        const data = await res.json();
+        currentVendor = data.vendor;
+        currentStoreUrl = data.store_url || data.vendor.storefront_url || '';
+        vendorCurrency = String(data.vendor.preferred_currency || 'CAD').toUpperCase();
+        currentProducts = Array.isArray(data.products) ? data.products : [];
 
-            if (data.vendor.preferred_lang && WORLD_LANGUAGES.some(x => x.code === data.vendor.preferred_lang)) {
-                uiLangSelect.value = data.vendor.preferred_lang;
-                localStorage.setItem('jngoda_lang', data.vendor.preferred_lang);
-            }
-            if (data.vendor.preferred_currency && CAD_RATES[data.vendor.preferred_currency]) {
-                uiCurrSelect.value = data.vendor.preferred_currency;
-                localStorage.setItem('jngoda_currency', data.vendor.preferred_currency);
-            }
+        localStorage.setItem('goda_vendor_id', String(currentVendor.id));
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
 
-            document.getElementById('shop_name').value = data.vendor.shop_name || '';
-            document.getElementById('email').value = data.vendor.email || '';
-            document.getElementById('login_email').value = data.vendor.email || '';
-            document.getElementById('country_code').value = data.vendor.country_code || 'FR';
-            document.getElementById('faucetpay_email').value = data.vendor.faucetpay_email || '';
-            document.getElementById('legal_policy').value = data.vendor.legal_policy || '';
-            document.getElementById('legal_pages').value = data.vendor.legal_pages || '';
-            document.getElementById('headerVendorBadge').textContent = `${data.vendor.shop_name} (#${data.vendor.id})`;
-            document.getElementById('headerStoreBtn').href = data.vendor.storefront_url || `/boutique?vendor=${data.vendor.id}`;
+        document.getElementById('dashShopName').textContent = currentVendor.shop_name;
+        document.getElementById('dashShopUrl').textContent = currentStoreUrl;
+        document.getElementById('openStoreBtn').href = currentStoreUrl;
 
-            document.querySelectorAll('.curr-label').forEach(el => { el.textContent = uiCurrSelect.value; });
-            renderStats(data);
-            renderProducts(data.products);
-            renderOrders(data.orders);
-        } catch (err) {
-            console.error(err);
+        const currSel = document.getElementById('dashCurrencySelect');
+        if ([...currSel.options].some(o => o.value === vendorCurrency)) {
+            currSel.value = vendorCurrency;
         }
+        updatePriceFieldCurrencyUI(vendorCurrency);
+
+        document.getElementById('statVisits').textContent = data.stats?.total_visits ?? 0;
+        document.getElementById('statOrders').textContent = data.stats?.total_orders ?? 0;
+        document.getElementById('statEscrow').textContent = `${data.stats?.escrow_pending_amount ?? '0.00'} TRX`;
+        document.getElementById('statPaid').textContent = `${data.stats?.total_paid_faucetpay ?? '0.00'} TRX`;
+
+        renderVendorProducts();
+        renderOrders(data.orders || []);
     }
 
-    function renderProducts(products) {
-        const container = document.getElementById('productsContainer');
-        if (!products || products.length === 0) {
-            container.innerHTML = `<p style="color:var(--muted);">Aucun produit publié pour le moment. Cliquez sur <strong>+ Nouveau produit</strong> pour commencer.</p>`;
+    // Affichage direct de p.display_price (ou p.price) sans re-multiplication côté client
+    function renderVendorProducts() {
+        const grid = document.getElementById('productsGrid');
+        if (currentProducts.length === 0) {
+            grid.innerHTML = `<p style="color:var(--muted);">Aucun produit pour le moment. Cliquez sur "+ Nouveau produit".</p>`;
             return;
         }
 
-        container.innerHTML = products.map(p => {
-            const cover = p.images && p.images[0] ? `<img class="product-thumb" src="${p.images[0]}" alt="${p.title}">` : `<div class="product-thumb">Aucun visuel</div>`;
-            const badgeClass = p.status === 'ACTIVE' ? 'badge-active' : 'badge-draft';
-            const badgeLabel = p.status === 'ACTIVE' ? 'En ligne' : 'Brouillon';
-            const mediaCount = `${(p.images || []).length} img${p.video_url ? ' + 1 vidéo' : ''}`;
+        grid.innerHTML = currentProducts.map(p => {
+            const imgs = Array.isArray(p.images) ? p.images : [];
+            const cover = imgs[0] || '';
+            const cardPrice = Number(p.display_price ?? p.price ?? 0).toFixed(2);
+            const cardCurr = p.display_currency || vendorCurrency || 'CAD';
+            const promo = p.promo_url || `${currentStoreUrl}#product-${p.id}`;
 
             return `
-                <div class="product-card">
-                    ${cover}
-                    <div class="product-body">
-                        <div class="product-top">
-                            <h3 class="product-title">${p.title}</h3>
-                            <span class="badge ${badgeClass}">${badgeLabel}</span>
+                <article class="prod-card">
+                    <div class="prod-img-wrap">
+                        ${cover
+                            ? `<img src="${cover}" alt="${p.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="prod-fallback" style="display:none;">${p.title}</div>`
+                            : `<div class="prod-fallback">${p.title}</div>`}
+                    </div>
+                    <div class="prod-body">
+                        <div class="prod-top">
+                            <h3 class="prod-title">${p.title}</h3>
+                            <span class="badge-ok">${p.status === 'ACTIVE' ? 'En ligne' : 'Brouillon'}</span>
                         </div>
-                        <div class="product-meta">
-                            <strong>${fmtMoney(p.price)}</strong> &bull; ${p.sales_count} vente(s) &bull; ${mediaCount}
-                        </div>
+                        <div class="prod-price">${cardPrice} ${cardCurr}</div>
+                        <div class="prod-meta">${p.sales_count || 0} vente(s) &bull; ${imgs.length} img</div>
                         <div class="promo-box">
-                            <span class="promo-url" title="${p.promo_url}">${p.promo_url}</span>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyPromoLink('${p.promo_url}', this)">Copier lien</button>
+                            <span class="promo-link">${promo}</span>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${promo}')">Copier lien</button>
                         </div>
-                        <div class="product-actions">
-                            <a href="${p.promo_url}" target="_blank" class="btn btn-secondary btn-sm">Voir</a>
-                            <button type="button" class="btn btn-accent btn-sm" onclick="openEditModal(${p.id})">Modifier</button>
+                        <div class="prod-actions">
+                            <a href="${promo}" target="_blank" class="btn btn-secondary btn-sm">Voir</a>
+                            <button type="button" class="btn btn-blue btn-sm" onclick="openProductModal(${p.id})">Modifier</button>
                         </div>
                     </div>
-                </div>
+                </article>
             `;
         }).join('');
     }
 
     function renderOrders(orders) {
-        const tbody = document.getElementById('ordersTableBody');
-        if (!orders || orders.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Aucune commande enregistrée pour le moment.</td></tr>`;
+        const tbody = document.getElementById('ordersBody');
+        if (!orders.length) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Aucune commande enregistrée.</td></tr>`;
             return;
         }
         tbody.innerHTML = orders.map(o => `
             <tr>
-                <td>#${o.shopify_order_id}</td>
-                <td>${o.product_title || 'Produit'}</td>
-                <td>${fmtMoney(o.gross_amount)}</td>
-                <td><strong>${fmtMoney(o.net_payout_amount)}</strong></td>
-                <td><span class="badge ${o.status === 'PAID_FAUCETPAY' ? 'badge-active' : 'badge-draft'}">${o.status}</span></td>
-                <td>${o.payout_reference || '—'}</td>
-                <td>${new Date(o.created_at).toLocaleDateString('fr-FR')}</td>
+                <td>#${o.id}</td>
+                <td>${o.product_title || '-'}</td>
+                <td>${o.customer_email || '-'}</td>
+                <td>${Number(o.net_payout_amount || 0).toFixed(4)} TRX</td>
+                <td>${o.status}</td>
             </tr>
         `).join('');
     }
 
-    function copyPromoLink(url, btn) {
-        navigator.clipboard.writeText(url);
-        const old = btn.textContent;
-        btn.textContent = 'Copié !';
-        setTimeout(() => { btn.textContent = old; }, 1800);
+    function openProductModal(productId = null) {
+        updatePriceFieldCurrencyUI(vendorCurrency);
+        document.getElementById('productFormMsg').textContent = '';
+        document.getElementById('prodImagesFiles').value = '';
+
+        if (productId) {
+            const p = currentProducts.find(item => item.id === productId);
+            if (!p) return;
+            document.getElementById('productModalTitle').textContent = 'Modifier le produit';
+            document.getElementById('editProductId').value = String(p.id);
+            document.getElementById('prodTitle').value = p.title || '';
+            document.getElementById('prodCategory').value = p.category || 'Produit Numérique';
+            document.getElementById('prodPrice').value = Number(p.display_price ?? p.price ?? 0);
+            document.getElementById('prodFileUrl').value = p.file_url || '';
+            document.getElementById('prodVideoUrl').value = p.video_url || '';
+            document.getElementById('prodDesc').value = p.description || '';
+            document.getElementById('prodStatus').value = p.status || 'ACTIVE';
+            currentUploadedImages = Array.isArray(p.images) ? [...p.images] : [];
+        } else {
+            document.getElementById('productModalTitle').textContent = 'Publier un produit numérique';
+            document.getElementById('editProductId').value = '';
+            document.getElementById('prodTitle').value = '';
+            document.getElementById('prodCategory').value = 'Produit Numérique';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('prodFileUrl').value = '';
+            document.getElementById('prodVideoUrl').value = '';
+            document.getElementById('prodDesc').value = '';
+            document.getElementById('prodStatus').value = 'ACTIVE';
+            currentUploadedImages = [];
+        }
+
+        document.getElementById('uploadedImagesList').textContent =
+            currentUploadedImages.length ? `${currentUploadedImages.length} image(s) sélectionnée(s)` : '';
+        document.getElementById('productModal').classList.add('open');
     }
 
-    function openEditModal(productId) {
-        if (!dashboardCache) return;
-        const p = dashboardCache.products.find(item => item.id === productId);
-        if (!p) return;
-
-        document.getElementById('edit_id').value = p.id;
-        document.getElementById('edit_title').value = p.title;
-        document.getElementById('edit_status').value = p.status || 'ACTIVE';
-        document.getElementById('edit_category').value = p.category || '';
-        document.getElementById('edit_price').value = p.price;
-        document.getElementById('edit_description').value = p.description || '';
-        document.getElementById('edit_file_url').value = p.file_url || '';
-        document.getElementById('edit_video_url').value = p.video_url || '';
-
-        const imgInputs = document.querySelectorAll('.edit-img');
-        imgInputs.forEach((inp, idx) => { inp.value = (p.images && p.images[idx]) ? p.images[idx] : ''; });
-
-        document.getElementById('editAlert').style.display = 'none';
-        document.getElementById('editModal').classList.add('open');
+    function closeProductModal() {
+        document.getElementById('productModal').classList.remove('open');
     }
 
-    function closeEditModal() {
-        document.getElementById('editModal').classList.remove('open');
-    }
+    document.getElementById('prodImagesFiles').addEventListener('change', async (e) => {
+        const files = [...(e.target.files || [])].slice(0, 4);
+        if (!files.length) return;
+        const formData = new FormData();
+        files.forEach(f => formData.append('images', f));
 
-    document.getElementById('vendorLegalForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const alertBox = document.getElementById('legalAlert');
-        if (!currentVendorId) {
-            alertBox.style.display = 'block';
-            alertBox.className = 'alert error';
-            alertBox.textContent = 'Connectez-vous ou créez votre boutique d’abord.';
-            return;
-        }
-        const res = await fetch(`/api/vendors/${currentVendorId}/legal`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                legal_policy: document.getElementById('legal_policy').value,
-                legal_pages: document.getElementById('legal_pages').value
-            })
-        });
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
         const data = await res.json();
-        alertBox.style.display = 'block';
-        if (res.ok) {
-            alertBox.className = 'alert success';
-            alertBox.textContent = 'Politiques et pages légales enregistrées et publiées sur votre boutique.';
-            await loadDashboard();
+        if (res.ok && Array.isArray(data.images)) {
+            currentUploadedImages = data.images;
+            document.getElementById('uploadedImagesList').textContent =
+                `${currentUploadedImages.length} image(s) prête(s)`;
         } else {
-            alertBox.className = 'alert error';
-            alertBox.textContent = data.error;
-        }
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const alertBox = document.getElementById('loginAlert');
-        const res = await fetch('/api/vendors/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: document.getElementById('login_email').value })
-        });
-        const data = await res.json();
-        alertBox.style.display = 'block';
-        if (res.ok) {
-            currentVendorId = String(data.vendor.id);
-            localStorage.setItem('jngoda_vendor_id', currentVendorId);
-            alertBox.className = 'alert success';
-            alertBox.textContent = `Connexion réussie (${data.vendor.shop_name}).`;
-            await loadDashboard();
-            switchTab('tab-products');
-        } else {
-            alertBox.className = 'alert error';
-            alertBox.textContent = data.error;
-        }
-    });
-
-    document.getElementById('vendorForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const alertBox = document.getElementById('vendorAlert');
-        const fpEmail = document.getElementById('faucetpay_email').value.trim();
-
-        const res = await fetch('/api/vendors', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                shop_name: document.getElementById('shop_name').value,
-                email: document.getElementById('email').value,
-                country_code: document.getElementById('country_code').value,
-                preferred_lang: uiLangSelect.value,
-                preferred_currency: uiCurrSelect.value,
-                faucetpay_email: fpEmail,
-                payout_account: fpEmail
-            })
-        });
-        const data = await res.json();
-        alertBox.style.display = 'block';
-        if (res.ok) {
-            currentVendorId = String(data.vendor.id);
-            localStorage.setItem('jngoda_vendor_id', currentVendorId);
-            alertBox.className = 'alert success';
-            alertBox.textContent = `Boutique prête ! Lien : ${data.vendor.storefront_url}`;
-            await loadDashboard();
-            switchTab('tab-products');
-        } else {
-            alertBox.className = 'alert error';
-            alertBox.innerHTML = data.faucetpay_signup_url
-                ? `${data.error} <a href="${data.faucetpay_signup_url}" target="_blank" rel="noopener">Créer un compte FaucetPay ici</a>`
-                : `Erreur : ${data.error}`;
+            document.getElementById('uploadedImagesList').textContent = data.error || 'Erreur upload';
         }
     });
 
     document.getElementById('productForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const alertBox = document.getElementById('productAlert');
-        if (!currentVendorId) {
-            alertBox.style.display = 'block';
-            alertBox.className = 'alert error';
-            alertBox.textContent = 'Veuillez d’abord vous connecter ou créer votre boutique.';
-            switchTab('tab-profile');
+        if (!currentVendor) return;
+
+        const editId = document.getElementById('editProductId').value;
+        const payload = {
+            vendor_id: currentVendor.id,
+            title: document.getElementById('prodTitle').value.trim(),
+            category: document.getElementById('prodCategory').value.trim(),
+            price: Number(document.getElementById('prodPrice').value),
+            price_currency: vendorCurrency,
+            file_url: document.getElementById('prodFileUrl').value.trim(),
+            images: currentUploadedImages,
+            video_url: document.getElementById('prodVideoUrl').value.trim(),
+            description: document.getElementById('prodDesc').value.trim(),
+            status: document.getElementById('prodStatus').value
+        };
+
+        const url = editId ? `/api/products/${editId}` : '/api/products';
+        const method = editId ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            document.getElementById('productFormMsg').innerHTML = `<div class="msg-error">${data.error || 'Erreur'}</div>`;
             return;
         }
 
-        alertBox.style.display = 'block';
-        alertBox.className = 'alert success';
-        alertBox.textContent = 'Publication du produit numérique en cours...';
+        closeProductModal();
+        await loadDashboard(currentVendor.id);
+    });
 
-        let uploadedImages = [];
-        const filesToUpload = stagedImages.slice(0, 4).map(x => x.file);
-
-        if (filesToUpload.length > 0) {
-            const fd = new FormData();
-            filesToUpload.forEach(f => fd.append('images', f));
-
-            const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
-            const upData = await upRes.json();
-            if (!upRes.ok) {
-                alertBox.className = 'alert error';
-                alertBox.textContent = 'Erreur upload images : ' + upData.error;
-                return;
-            }
-            uploadedImages = upData.images || [];
-        }
-
-        const res = await fetch('/api/products', {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const res = await fetch('/api/vendors/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                vendor_id: currentVendorId,
-                title: document.getElementById('title').value,
-                category: document.getElementById('category').value,
-                description: document.getElementById('description').value,
-                price: document.getElementById('price').value,
-                file_url: document.getElementById('file_url').value,
-                images: uploadedImages.slice(0, 4),
-                video_url: document.getElementById('video_url').value.trim()
-            })
+            body: JSON.stringify({ email })
         });
         const data = await res.json();
-        if (res.ok) {
-            alertBox.className = 'alert success';
-            alertBox.innerHTML = `Produit publié ! Lien promo : <a href="${data.product.promo_url}" target="_blank">${data.product.promo_url}</a>`;
-            stagedImages = [];
-            renderStagedImages();
-            document.getElementById('productForm').reset();
-            await loadDashboard();
-            switchTab('tab-products');
-        } else {
-            alertBox.className = 'alert error';
-            alertBox.textContent = 'Erreur : ' + data.error;
+        if (!res.ok) {
+            document.getElementById('loginMsg').innerHTML = `<div class="msg-error">${data.error || 'Erreur'}</div>`;
+            return;
         }
+        await loadDashboard(data.vendor.id);
     });
 
-    document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+    document.getElementById('vendorForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const alertBox = document.getElementById('editAlert');
-        const productId = document.getElementById('edit_id').value;
-        const images = Array.from(document.querySelectorAll('.edit-img')).map(i => i.value.trim()).filter(Boolean).slice(0, 4);
+        const payload = {
+            shop_name: document.getElementById('shopName').value.trim(),
+            email: document.getElementById('vendorEmail').value.trim(),
+            country_code: document.getElementById('countryCode').value.trim() || 'SN',
+            preferred_currency: document.getElementById('preferredCurrency').value,
+            preferred_lang: document.getElementById('preferredLang').value,
+            payout_account: document.getElementById('faucetpayAccount').value.trim(),
+            faucetpay_email: document.getElementById('faucetpayAccount').value.trim()
+        };
+        const res = await fetch('/api/vendors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            document.getElementById('vendorMsg').innerHTML = `<div class="msg-error">${data.error || 'Erreur'}</div>`;
+            return;
+        }
+        await loadDashboard(data.vendor.id);
+    });
 
-        alertBox.style.display = 'block';
-        alertBox.className = 'alert success';
-        alertBox.textContent = 'Mise à jour en cours...';
-
-        const res = await fetch(`/api/products/${productId}`, {
-            method: 'PUT',
+    document.getElementById('dashCurrencySelect').addEventListener('change', async (e) => {
+        if (!currentVendor) return;
+        const nextCurr = e.target.value;
+        await fetch(`/api/vendors/${currentVendor.id}/preferences`, {
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                vendor_id: currentVendorId,
-                title: document.getElementById('edit_title').value,
-                status: document.getElementById('edit_status').value,
-                category: document.getElementById('edit_category').value,
-                price: document.getElementById('edit_price').value,
-                description: document.getElementById('edit_description').value,
-                file_url: document.getElementById('edit_file_url').value,
-                images,
-                video_url: document.getElementById('edit_video_url').value.trim()
+                preferred_lang: currentVendor.preferred_lang || 'fr',
+                preferred_currency: nextCurr
             })
         });
-        const data = await res.json();
-        if (res.ok) {
-            closeEditModal();
-            await loadDashboard();
-        } else {
-            alertBox.className = 'alert error';
-            alertBox.textContent = 'Erreur : ' + data.error;
-        }
+        await loadDashboard(currentVendor.id);
     });
 
-    if (window.location.hash === '#login' || window.location.hash === '#create') {
-        switchTab('tab-profile');
+    const savedVendorId = localStorage.getItem('goda_vendor_id');
+    if (savedVendorId) {
+        loadDashboard(savedVendorId);
     }
-
-    initLocale();
-    loadDashboard();
 </script>
 </body>
 </html>
