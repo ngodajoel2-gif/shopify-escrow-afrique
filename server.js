@@ -1517,7 +1517,14 @@ app.get('/admin/litiges', async (req, res) => {
         }
 
         const result = await pool.query(`
-            SELECT e.*, p.title AS product_title, p.file_url, v.shop_name, v.email AS vendor_email, v.faucetpay_email
+            SELECT e.*,
+                   p.title AS product_title,
+                   p.file_url,
+                   p.price_currency,
+                   v.shop_name,
+                   v.shop_slug,
+                   v.email AS vendor_email,
+                   v.faucetpay_email
             FROM escrow_orders e
             LEFT JOIN products p ON e.product_id = p.id
             LEFT JOIN vendors v ON e.vendor_id = v.id
@@ -1525,36 +1532,262 @@ app.get('/admin/litiges', async (req, res) => {
             ORDER BY e.validated_at DESC NULLS LAST, e.id DESC
         `);
 
-        const rowsHtml = result.rows.length === 0
-            ? '<p>Aucun litige en attente.</p>'
-            : result.rows.map(o => `
-                <div style="border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:14px;background:#fff;">
-                    <h3 style="margin:0 0 6px;">Commande #${o.id} (${o.shopify_order_id}) — ${o.product_title || 'Produit'}</h3>
-                    <p style="margin:4px 0;color:#475569;">
-                        <strong>Vendeur :</strong> ${o.shop_name} (${o.vendor_email}) &bull; <strong>FaucetPay :</strong> ${o.faucetpay_email}<br>
-                        <strong>Client :</strong> ${o.customer_email} &bull; <strong>Montant net vendeur :</strong> ${o.net_payout_amount}
-                    </p>
-                    <p style="margin:8px 0;"><a href="${o.file_url}" target="_blank">Vérifier le fichier du vendeur</a></p>
-                    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-                        <form method="POST" action="/admin/litiges/${o.id}/liberer-vendeur?key=${encodeURIComponent(key)}">
-                            <button type="submit" style="background:#059669;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
-                                Donner raison au vendeur (Payer TRX)
-                            </button>
-                        </form>
-                        <form method="POST" action="/admin/litiges/${o.id}/confirmer-remboursement?key=${encodeURIComponent(key)}">
-                            <button type="submit" style="background:#dc2626;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
-                                Clôturer après remboursement Shopify
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            `).join('');
+        const totalDisputedNet = result.rows
+            .reduce((sum, item) => sum + Number(item.net_payout_amount || 0), 0)
+            .toFixed(2);
 
-        res.send(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Admin Litiges</title></head>
-            <body style="font-family:sans-serif;background:#f1f5f9;padding:24px;max-width:860px;margin:0 auto;">
-                <h1>Gestion des Litiges (DISPUTED)</h1>
-                ${rowsHtml}
-            </body></html>`);
+        const rowsHtml = result.rows.length === 0
+            ? `<div class="empty-box">
+                <h3>Aucun litige en attente</h3>
+                <p>Toutes les commandes refusées ont été traitées ou aucun client n'a signalé de problème.</p>
+               </div>`
+            : result.rows.map(o => {
+                const vendorSlug = o.shop_slug || slugifyShopName(o.shop_name, o.vendor_id);
+                const productSheetUrl = o.product_id
+                    ? `${APP_BASE}/boutique/${vendorSlug}#product-${o.product_id}`
+                    : `${APP_BASE}/boutique/${vendorSlug}`;
+                const buyerOrderUrl = `${APP_BASE}/download/${o.download_token}`;
+                const curr = o.price_currency || 'CAD';
+                const disputedAt = o.validated_at
+                    ? new Date(o.validated_at).toLocaleString('fr-CA')
+                    : 'Date non précisée';
+
+                return `
+                    <article class="dispute-card">
+                        <div class="card-header">
+                            <div>
+                                <span class="badge-dispute">DISPUTED</span>
+                                <h2>Commande #${o.id} — ${o.product_title || 'Produit Numérique'}</h2>
+                                <div class="sub-id">Réf. Shopify : <code>${o.shopify_order_id}</code> &bull; Refusée le ${disputedAt}</div>
+                            </div>
+                            <div class="amount-box">
+                                <div class="amount-label">Gain net vendeur</div>
+                                <div class="amount-value">${Number(o.net_payout_amount || 0).toFixed(2)} ${curr}</div>
+                                <div class="amount-sub">Brut : ${Number(o.gross_amount || 0).toFixed(2)} ${curr} &bull; Frais : ${Number(o.commission_amount || 0).toFixed(2)} ${curr}</div>
+                            </div>
+                        </div>
+
+                        <div class="meta-grid">
+                            <div class="meta-box">
+                                <div class="meta-title">Vendeur &amp; Paiement</div>
+                                <div><strong>${o.shop_name || 'Boutique'}</strong> (${o.vendor_email || '—'})</div>
+                                <div class="muted">FaucetPay TRX : <code>${o.faucetpay_email || '—'}</code></div>
+                            </div>
+                            <div class="meta-box">
+                                <div class="meta-title">Acheteur</div>
+                                <div><strong>${o.customer_email || '—'}</strong></div>
+                                <div class="muted">Statut séquestre : gelé en attente de décision</div>
+                            </div>
+                        </div>
+
+                        <div class="links-bar">
+                            <a class="link-chip link-product" href="${productSheetUrl}" target="_blank" rel="noopener">
+                                &#128722; Voir la fiche produit
+                            </a>
+                            ${o.file_url ? `
+                                <a class="link-chip link-file" href="${o.file_url}" target="_blank" rel="noopener">
+                                    &#128196; Ouvrir le fichier du vendeur
+                                </a>
+                            ` : `<span class="link-chip link-disabled">Aucun fichier lié</span>`}
+                            <a class="link-chip link-order" href="${buyerOrderUrl}" target="_blank" rel="noopener">
+                                &#128279; Page commande client
+                            </a>
+                        </div>
+
+                        <div class="actions-bar">
+                            <form method="POST" action="/admin/litiges/${o.id}/liberer-vendeur?key=${encodeURIComponent(key)}" onsubmit="return confirm('Confirmer le paiement TRX au vendeur pour la commande #${o.id} ?');">
+                                <button type="submit" class="btn btn-approve">
+                                    Donner raison au vendeur (Payer TRX)
+                                </button>
+                            </form>
+                            <form method="POST" action="/admin/litiges/${o.id}/confirmer-remboursement?key=${encodeURIComponent(key)}" onsubmit="return confirm('Confirmer que le remboursement Shopify a bien été effectué pour la commande #${o.id} ?');">
+                                <button type="submit" class="btn btn-refund">
+                                    Clôturer après remboursement Shopify
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+        res.send(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration — Gestion des Litiges</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 28px 18px 60px;
+        }
+        .wrap { max-width: 980px; margin: 0 auto; }
+        .top-panel {
+            background: #0f172a;
+            color: #fff;
+            border-radius: 18px;
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+        }
+        .top-panel h1 { margin: 0 0 6px; font-size: 1.55rem; }
+        .top-panel p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
+        .stats-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 10px 16px;
+            min-width: 130px;
+        }
+        .stat-pill span { display: block; font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
+        .stat-pill strong { font-size: 1.25rem; color: #34d399; }
+        .dispute-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .badge-dispute {
+            display: inline-block;
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .card-header h2 { margin: 0 0 4px; font-size: 1.2rem; }
+        .sub-id { font-size: 0.84rem; color: #64748b; }
+        .amount-box {
+            text-align: right;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+        }
+        .amount-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+        .amount-value { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+        .amount-sub { font-size: 0.76rem; color: #64748b; margin-top: 2px; }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin: 16px 0;
+        }
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+        }
+        .meta-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .muted { color: #475569; font-size: 0.84rem; margin-top: 4px; }
+        .links-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 14px 0 18px;
+        }
+        .link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+        .link-product { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .link-product:hover { background: #dbeafe; }
+        .link-file { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .link-file:hover { background: #d1fae5; }
+        .link-order { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+        .link-order:hover { background: #e2e8f0; }
+        .link-disabled { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; }
+        .actions-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .btn {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-approve { background: #059669; color: #fff; }
+        .btn-approve:hover { background: #047857; }
+        .btn-refund { background: #dc2626; color: #fff; }
+        .btn-refund:hover { background: #b91c1c; }
+        .empty-box {
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-align: center;
+            color: #475569;
+        }
+        code { background: rgba(15, 23, 42, 0.06); padding: 2px 6px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="top-panel">
+            <div>
+                <h1>Centre de Résolution des Litiges</h1>
+                <p>Comparez la fiche produit, le fichier livré par le vendeur et la réclamation avant de trancher.</p>
+            </div>
+            <div class="stats-row">
+                <div class="stat-pill">
+                    <span>Litiges actifs</span>
+                    <strong>${result.rows.length}</strong>
+                </div>
+                <div class="stat-pill">
+                    <span>Montant net gelé</span>
+                    <strong>${totalDisputedNet}</strong>
+                </div>
+            </div>
+        </div>
+        ${rowsHtml}
+    </div>
+</body>
+</html>`);
     } catch (err) {
         res.status(500).send('Erreur : ' + err.message);
     }
