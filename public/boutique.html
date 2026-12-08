@@ -742,7 +742,7 @@
     const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur']);
 
     const LANG_TO_CURRENCY = {
-        fr: 'EUR', en: 'USD', es: 'EUR', pt: 'EUR', ar: 'AED', de: 'EUR', it: 'EUR',
+        fr: 'CAD', en: 'USD', es: 'EUR', pt: 'EUR', ar: 'AED', de: 'EUR', it: 'EUR',
         ru: 'RUB', zh: 'CNY', ja: 'JPY', ko: 'KRW', hi: 'INR', tr: 'TRY', nl: 'EUR',
         pl: 'PLN', sv: 'SEK', no: 'NOK', da: 'DKK', th: 'THB', vi: 'VND', id: 'IDR',
         ms: 'MYR', sw: 'KES', uk: 'UAH', ro: 'RON'
@@ -770,7 +770,7 @@
         const baseCodes = [
             'fr','en','es','pt','ar','de','it','ru','zh','ja','ko','hi','tr','nl','pl','sv',
             'no','da','fi','el','cs','hu','ro','uk','bg','hr','sk','sl','sr','et','lv','lt',
-            'th','vi','id','ms','tl','bn','ta','te','mr','ur','fa','he','sw','am','ha','yo','ig','zu'
+            'th','vi','id','ms','tl','bn','ta','te','mr','ur','fa','he','sw','am','ha','yo','ig','zu','sq'
         ];
         const set = new Set(baseCodes);
         const navFull = (navigator.language || 'fr').toLowerCase();
@@ -960,7 +960,7 @@
 
     function buildCheckoutUrl(shopDomain, permalinkParts, langCode, currCode) {
         const cleanLang = String(langCode || 'fr').toLowerCase().replace(/[^a-z-]/g, '');
-        const cleanCurr = String(currCode || 'EUR').toUpperCase().replace(/[^A-Z]/g, '');
+        const cleanCurr = String(currCode || 'CAD').toUpperCase().replace(/[^A-Z]/g, '');
         const params = new URLSearchParams();
         params.set('currency', cleanCurr);
         params.set('lang', cleanLang);
@@ -989,9 +989,10 @@
         btn.textContent = '...';
 
         try {
+            const shopBaseCurrency = 'CAD';
             const preparedItems = validItems.map(item => {
-                const srcCurr = String(item.price_currency || baseCurrency || 'CAD').toUpperCase();
-                const eurAmount = convertAmount(item.price, srcCurr, 'EUR');
+                const srcCurr = String(item.price_currency || shopBaseCurrency).toUpperCase();
+                const cadAmount = convertAmount(item.price, srcCurr, shopBaseCurrency);
                 return {
                     id: item.id,
                     shopify_product_id: item.shopify_product_id,
@@ -1002,8 +1003,8 @@
                     selected_currency: currentCurrency,
                     selected_lang: currentLang,
                     selected_price: Number(convertAmount(item.price, srcCurr, currentCurrency).toFixed(2)),
-                    checkout_price: Number(Math.max(0.50, eurAmount).toFixed(2)),
-                    checkout_currency: 'EUR'
+                    checkout_price: Number(Math.max(0.50, cadAmount).toFixed(2)),
+                    checkout_currency: shopBaseCurrency
                 };
             });
 
@@ -1152,8 +1153,8 @@
         const lang = [...langSel.options].some(o => o.value === navShort) ? navShort : 'fr';
 
         const currSel = document.getElementById('currencySelect');
-        const autoCurr = regionToCurr[region] || LANG_TO_CURRENCY[lang] || 'USD';
-        const curr = [...currSel.options].some(o => o.value === autoCurr) ? autoCurr : 'USD';
+        const autoCurr = regionToCurr[region] || LANG_TO_CURRENCY[lang] || 'CAD';
+        const curr = [...currSel.options].some(o => o.value === autoCurr) ? autoCurr : 'CAD';
 
         return { lang, curr };
     }
@@ -1178,7 +1179,7 @@
             document.getElementById('headerShopName').textContent = v.shop_name;
             document.getElementById('heroShopName').textContent = v.shop_name;
 
-            baseCurrency = String(v.preferred_currency || 'CAD').toUpperCase();
+            baseCurrency = 'CAD';
             const autoLoc = detectAutoLocale();
 
             const savedLang = localStorage.getItem('goda_store_lang');
