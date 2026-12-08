@@ -1508,6 +1508,87 @@ app.get('/api/escrow-orders', async (req, res) => {
     }
 });
 
+app.get('/admin/litiges', async (req, res) => {
+    try {
+        const key = String(req.query.key || '');
+        const adminSecret = process.env.ADMIN_SECRET || '';
+        if (!adminSecret || key !== adminSecret) {
+            return res.status(403).send('Accès refusé. Ajoutez ?key=VOTRE_ADMIN_SECRET dans l’URL.');
+        }
+
+        const result = await pool.query(`
+            SELECT e.*, p.title AS product_title, p.file_url, v.shop_name, v.email AS vendor_email, v.faucetpay_email
+            FROM escrow_orders e
+            LEFT JOIN products p ON e.product_id = p.id
+            LEFT JOIN vendors v ON e.vendor_id = v.id
+            WHERE e.status = 'DISPUTED'
+            ORDER BY e.validated_at DESC NULLS LAST, e.id DESC
+        `);
+
+        const rowsHtml = result.rows.length === 0
+            ? '<p>Aucun litige en attente.</p>'
+            : result.rows.map(o => `
+                <div style="border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:14px;background:#fff;">
+                    <h3 style="margin:0 0 6px;">Commande #${o.id} (${o.shopify_order_id}) — ${o.product_title || 'Produit'}</h3>
+                    <p style="margin:4px 0;color:#475569;">
+                        <strong>Vendeur :</strong> ${o.shop_name} (${o.vendor_email}) &bull; <strong>FaucetPay :</strong> ${o.faucetpay_email}<br>
+                        <strong>Client :</strong> ${o.customer_email} &bull; <strong>Montant net vendeur :</strong> ${o.net_payout_amount}
+                    </p>
+                    <p style="margin:8px 0;"><a href="${o.file_url}" target="_blank">Vérifier le fichier du vendeur</a></p>
+                    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                        <form method="POST" action="/admin/litiges/${o.id}/liberer-vendeur?key=${encodeURIComponent(key)}">
+                            <button type="submit" style="background:#059669;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
+                                Donner raison au vendeur (Payer TRX)
+                            </button>
+                        </form>
+                        <form method="POST" action="/admin/litiges/${o.id}/confirmer-remboursement?key=${encodeURIComponent(key)}">
+                            <button type="submit" style="background:#dc2626;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
+                                Clôturer après remboursement Shopify
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `).join('');
+
+        res.send(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Admin Litiges</title></head>
+            <body style="font-family:sans-serif;background:#f1f5f9;padding:24px;max-width:860px;margin:0 auto;">
+                <h1>Gestion des Litiges (DISPUTED)</h1>
+                ${rowsHtml}
+            </body></html>`);
+    } catch (err) {
+        res.status(500).send('Erreur : ' + err.message);
+    }
+});
+
+app.post('/admin/litiges/:id/liberer-vendeur', async (req, res) => {
+    try {
+        const key = String(req.query.key || '');
+        if (!process.env.ADMIN_SECRET || key !== process.env.ADMIN_SECRET) {
+            return res.status(403).send('Accès refusé.');
+        }
+        const orderId = Number(req.params.id);
+        await pool.query(`UPDATE escrow_orders SET status = 'PENDING_VALIDATION' WHERE id = $1 AND status = 'DISPUTED'`, [orderId]);
+        await approveAndPayOrder(orderId, false);
+        res.redirect(`/admin/litiges?key=${encodeURIComponent(key)}`);
+    } catch (err) {
+        res.status(500).send('Erreur : ' + err.message);
+    }
+});
+
+app.post('/admin/litiges/:id/confirmer-remboursement', async (req, res) => {
+    try {
+        const key = String(req.query.key || '');
+        if (!process.env.ADMIN_SECRET || key !== process.env.ADMIN_SECRET) {
+            return res.status(403).send('Accès refusé.');
+        }
+        const orderId = Number(req.params.id);
+        await pool.query(`UPDATE escrow_orders SET status = 'REFUNDED' WHERE id = $1 AND status = 'DISPUTED'`, [orderId]);
+        res.redirect(`/admin/litiges?key=${encodeURIComponent(key)}`);
+    } catch (err) {
+        res.status(500).send('Erreur : ' + err.message);
+    }
+});
+
 setInterval(async () => {
     try {
         const expiredOrders = await pool.query(`
