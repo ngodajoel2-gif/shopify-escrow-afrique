@@ -224,6 +224,9 @@ async function initDatabase() {
                 payout_reference VARCHAR(255),
                 created_at TIMESTAMP DEFAULT NOW()
             );
+
+            ALTER TABLE escrow_orders ADD COLUMN IF NOT EXISTS validated_at TIMESTAMP;
+            ALTER TABLE escrow_orders ADD COLUMN IF NOT EXISTS payout_reference VARCHAR(255);
         `);
 
         const missingSlugs = await client.query('SELECT id, shop_name FROM vendors WHERE shop_slug IS NULL OR shop_slug = \'\'');
@@ -519,6 +522,18 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
     }
 }
 
+async function disputeEscrowOrder(orderId) {
+    const res = await pool.query(
+        `UPDATE escrow_orders
+         SET status = CASE WHEN status = 'PENDING_VALIDATION' THEN 'DISPUTED' ELSE status END,
+             validated_at = COALESCE(validated_at, NOW())
+         WHERE id = $1
+         RETURNING *`,
+        [orderId]
+    );
+    return res.rows[0] || null;
+}
+
 app.post('/api/upload', upload.array('images', 4), (req, res) => {
     try {
         const uploadedImages = (req.files || []).slice(0, 4).map(f => `${APP_BASE}/uploads/${f.filename}`);
@@ -753,6 +768,54 @@ app.post('/api/storefront/:identifier/visit', async (req, res) => {
     }
 });
 
+app.get('/api/storefront/:identifier/orders', async (req, res) => {
+    try {
+        const ident = String(req.params.identifier || '').trim();
+        const isNumeric = /^\d+$/.test(ident);
+
+        const vendorRes = await pool.query(
+            isNumeric
+                ? 'SELECT id, shop_name, shop_slug, preferred_currency FROM vendors WHERE id = $1'
+                : 'SELECT id, shop_name, shop_slug, preferred_currency FROM vendors WHERE shop_slug = $1',
+            [isNumeric ? Number(ident) : ident]
+        );
+
+        if (vendorRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Boutique vendeur introuvable.' });
+        }
+
+        const vendor = vendorRes.rows[0];
+        const ordersRes = await pool.query(
+            `SELECT e.id, e.shopify_order_id, e.product_id, e.vendor_id, e.customer_email,
+                    e.gross_amount, e.commission_amount, e.net_payout_amount,
+                    e.download_token, e.status, e.validation_deadline, e.validated_at,
+                    e.payout_reference, e.created_at,
+                    COALESCE(p.title, 'Produit Numérique') AS product_title,
+                    COALESCE(p.price_currency, $2, 'CAD') AS currency
+             FROM escrow_orders e
+             LEFT JOIN products p ON e.product_id = p.id
+             WHERE e.vendor_id = $1
+             ORDER BY e.created_at DESC
+             LIMIT 50`,
+            [vendor.id, vendor.preferred_currency]
+        );
+
+        res.json({
+            vendor: {
+                id: vendor.id,
+                shop_name: vendor.shop_name,
+                shop_slug: vendor.shop_slug
+            },
+            orders: ordersRes.rows.map(o => ({
+                ...o,
+                download_url: `${APP_BASE}/download/${o.download_token}`
+            }))
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 app.get('/api/storefront/:identifier', async (req, res) => {
     try {
         const ident = String(req.params.identifier || '').trim();
@@ -791,6 +854,45 @@ app.get('/api/storefront/:identifier', async (req, res) => {
             },
             checkout_domain: process.env.SHOPIFY_STORE_DOMAIN || '',
             products
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.get('/api/order-validation', async (req, res) => {
+    try {
+        const rawOrderId = String(req.query.order_id || '').trim().replace(/^#/, '');
+        if (!rawOrderId) {
+            return res.status(400).json({ error: 'order_id requis.' });
+        }
+
+        const result = await pool.query(
+            `SELECT e.id, e.shopify_order_id, e.download_token, e.status, e.gross_amount,
+                    e.net_payout_amount, e.validation_deadline, e.validated_at, e.payout_reference,
+                    COALESCE(p.title, 'Produit Numérique') AS product_title,
+                    v.shop_name, v.shop_slug
+             FROM escrow_orders e
+             LEFT JOIN products p ON e.product_id = p.id
+             LEFT JOIN vendors v ON e.vendor_id = v.id
+             WHERE e.shopify_order_id = $1
+                OR e.shopify_order_id LIKE $2
+                OR e.download_token = $1
+             ORDER BY e.id DESC LIMIT 1`,
+            [rawOrderId, `${rawOrderId}-%`]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Commande introuvable.' });
+        }
+
+        const row = result.rows[0];
+        res.json({
+            order: {
+                ...row,
+                download_url: `${APP_BASE}/download/${row.download_token}`
+            },
+            download_url: `${APP_BASE}/download/${row.download_token}`
         });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -883,7 +985,10 @@ app.get('/api/vendors/:id/dashboard', async (req, res) => {
                 available_balance: Number(vendor.balance || 0).toFixed(2)
             },
             products,
-            orders: ordersRes.rows
+            orders: ordersRes.rows.map(o => ({
+                ...o,
+                download_url: `${APP_BASE}/download/${o.download_token}`
+            }))
         });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -1054,6 +1159,7 @@ function verifyShopifyWebhook(req) {
     return crypto.timingSafeEqual(Buffer.from(generatedHash), Buffer.from(hmacHeader));
 }
 
+// Webhook Shopify : réception des commandes payées (sans envoi d'email)
 app.post('/webhooks/orders-paid', async (req, res) => {
     try {
         if (!verifyShopifyWebhook(req)) {
@@ -1092,7 +1198,7 @@ app.post('/webhooks/orders-paid', async (req, res) => {
                     [lineOrderKey, product.id, product.vendor_id, customerEmail, grossAmount, commissionAmount, netPayoutAmount, downloadToken, validationDeadline]
                 );
 
-                console.log(`Commande ${lineOrderKey} créée. Lien produit/approbation : ${APP_BASE}/download/${downloadToken}`);
+                console.log(`Commande ${lineOrderKey} créée (sans email). Lien produit/approbation : ${APP_BASE}/download/${downloadToken}`);
             }
         }
 
@@ -1100,6 +1206,45 @@ app.post('/webhooks/orders-paid', async (req, res) => {
     } catch (err) {
         console.error('Erreur webhook orders/paid :', err.message);
         res.status(500).send('Erreur serveur');
+    }
+});
+
+// Redirection automatique depuis la page de remerciement Shopify vers la boutique du vendeur
+app.get('/mes-commandes', async (req, res) => {
+    try {
+        const rawOrderId = String(req.query.order_id || '').trim().replace(/^#/, '');
+
+        if (rawOrderId) {
+            const orderRes = await pool.query(
+                `SELECT v.shop_slug
+                 FROM escrow_orders e
+                 JOIN vendors v ON e.vendor_id = v.id
+                 WHERE e.shopify_order_id = $1 OR e.shopify_order_id LIKE $2
+                 ORDER BY e.id DESC LIMIT 1`,
+                [rawOrderId, `${rawOrderId}-%`]
+            );
+            if (orderRes.rows.length > 0 && orderRes.rows[0].shop_slug) {
+                return res.redirect(`/boutique/${orderRes.rows[0].shop_slug}?tab=orders&order_id=${encodeURIComponent(rawOrderId)}`);
+            }
+        }
+
+        const lastOrderRes = await pool.query(
+            `SELECT e.shopify_order_id, v.shop_slug
+             FROM escrow_orders e
+             JOIN vendors v ON e.vendor_id = v.id
+             ORDER BY e.id DESC LIMIT 1`
+        );
+        if (lastOrderRes.rows.length > 0 && lastOrderRes.rows[0].shop_slug) {
+            const cleanId = String(lastOrderRes.rows[0].shopify_order_id).split('-')[0];
+            return res.redirect(`/boutique/${lastOrderRes.rows[0].shop_slug}?tab=orders&order_id=${encodeURIComponent(cleanId)}`);
+        }
+
+        const firstVendor = await pool.query('SELECT shop_slug FROM vendors ORDER BY id ASC LIMIT 1');
+        const fallbackSlug = firstVendor.rows[0]?.shop_slug || 'officielle';
+        return res.redirect(`/boutique/${fallbackSlug}?tab=orders`);
+    } catch (err) {
+        console.error('Erreur redirection /mes-commandes :', err.message);
+        return res.redirect('/');
     }
 });
 
@@ -1131,7 +1276,8 @@ app.get('/download/:token', async (req, res) => {
         }
 
         const order = resOrder.rows[0];
-        const isApprovedOrPaid = order.status !== 'PENDING_VALIDATION';
+        const isResolved = order.status !== 'PENDING_VALIDATION';
+        const isDisputed = order.status === 'DISPUTED';
         const coverImg = Array.isArray(order.images) && order.images[0] ? order.images[0] : '';
 
         res.send(`
@@ -1145,10 +1291,13 @@ app.get('/download/:token', async (req, res) => {
                     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; padding: 24px; color: #0f172a; }
                     .card { max-width: 620px; margin: 0 auto; background: white; padding: 32px; border-radius: 16px; box-shadow: 0 10px 25px rgba(15,23,42,0.08); }
                     .cover { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 18px; }
+                    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
                     .btn { display: inline-block; padding: 13px 22px; background: #059669; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: 1rem; margin-top: 12px; }
-                    .btn-blue { background: #2563eb; }
+                    .btn-blue { background: #2563eb; margin-top: 0; }
+                    .btn-red { background: #dc2626; margin-top: 0; }
                     .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: #fef3c7; color: #92400e; }
                     .badge-ok { background: #d1fae5; color: #065f46; }
+                    .badge-err { background: #fee2e2; color: #991b1b; }
                 </style>
             </head>
             <body>
@@ -1157,15 +1306,23 @@ app.get('/download/:token', async (req, res) => {
                     <h1 style="margin-top:0;">${order.title}</h1>
                     <p style="color:#475569;">Vendu par <strong>${order.shop_name}</strong></p>
                     <p>${order.description || ''}</p>
-                    <p><strong>Statut :</strong> <span class="badge ${isApprovedOrPaid ? 'badge-ok' : ''}">${order.status}</span></p>
+                    <p><strong>Statut :</strong> <span class="badge ${isDisputed ? 'badge-err' : (isResolved ? 'badge-ok' : '')}">${order.status}</span></p>
                     <a class="btn" href="${order.file_url}" target="_blank">Accéder / Télécharger le produit</a>
                     <hr style="margin: 26px 0; border: 0; border-top: 1px solid #e2e8f0;">
-                    ${isApprovedOrPaid
-                        ? `<p style="color:#065f46;font-weight:500;">Commande approuvée. Le montant a été crédité au vendeur et envoyé automatiquement en TRX sur FaucetPay (cryptomonnaie)${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
-                        : `<p style="color:#334155;">Vérifiez votre produit ci-dessus. En cliquant sur <strong>Approuver la commande</strong>, le paiement est immédiatement ajouté au solde du créateur et transféré en TRX sur FaucetPay (cryptomonnaie). Sans action de votre part, la commande sera approuvée automatiquement sous 24h maximum.</p>
-                           <form method="POST" action="/download/${order.download_token}/confirm">
-                               <button type="submit" class="btn btn-blue">Approuver la commande</button>
-                           </form>`
+                    ${isDisputed
+                        ? `<p style="color:#991b1b;font-weight:600;">Commande refusée : le versement automatique au vendeur est suspendu en attente de vérification.</p>`
+                        : (isResolved
+                            ? `<p style="color:#065f46;font-weight:500;">Commande approuvée. Le montant a été crédité au vendeur et envoyé automatiquement en TRX sur FaucetPay (cryptomonnaie)${order.payout_reference ? ` (Réf : <strong>${order.payout_reference}</strong>)` : ''}.</p>`
+                            : `<p style="color:#334155;">Vérifiez votre produit ci-dessus. Cliquez sur <strong>Approuver la commande</strong> pour libérer immédiatement le paiement en TRX sur FaucetPay (cryptomonnaie), ou sur <strong>Refuser la commande</strong> en cas de problème. Sans action de votre part, la commande sera approuvée automatiquement sous 24h maximum.</p>
+                               <div class="actions">
+                                   <form method="POST" action="/download/${order.download_token}/confirm">
+                                       <button type="submit" class="btn btn-blue">Approuver la commande</button>
+                                   </form>
+                                   <form method="POST" action="/download/${order.download_token}/dispute">
+                                       <button type="submit" class="btn btn-red">Refuser la commande</button>
+                                   </form>
+                               </div>`
+                        )
                     }
                 </div>
             </body>
@@ -1190,6 +1347,45 @@ app.post('/download/:token/confirm', async (req, res) => {
         res.redirect(`/download/${req.params.token}`);
     } catch (err) {
         res.status(500).send('Erreur lors de l’approbation : ' + err.message);
+    }
+});
+
+app.post('/download/:token/dispute', async (req, res) => {
+    try {
+        const resOrder = await pool.query(
+            'SELECT id FROM escrow_orders WHERE download_token = $1',
+            [req.params.token]
+        );
+        if (resOrder.rows.length === 0) {
+            return res.status(404).send('Commande introuvable.');
+        }
+
+        await disputeEscrowOrder(resOrder.rows[0].id);
+        res.redirect(`/download/${req.params.token}`);
+    } catch (err) {
+        res.status(500).send('Erreur lors du refus : ' + err.message);
+    }
+});
+
+app.post('/api/escrow-orders/:id/approve', async (req, res) => {
+    try {
+        const orderId = Number(req.params.id);
+        const result = await approveAndPayOrder(orderId, false);
+        if (!result.ok) return res.status(404).json(result);
+        res.json(result);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/api/escrow-orders/:id/dispute', async (req, res) => {
+    try {
+        const orderId = Number(req.params.id);
+        const order = await disputeEscrowOrder(orderId);
+        if (!order) return res.status(404).json({ error: 'Commande introuvable.' });
+        res.json({ ok: true, order });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 });
 
