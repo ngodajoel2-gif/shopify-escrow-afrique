@@ -84,6 +84,9 @@ function slugifyShopName(name, id) {
 
 function calculatePlatformFeeAndNet(grossAmount, currency = 'CAD') {
     const gross = Number(grossAmount || 0);
+    if (gross <= 0) {
+        return { commissionAmount: 0, netPayoutAmount: 0 };
+    }
     const pctFee = gross * 0.20;
     const rate = CAD_RATES[String(currency || 'CAD').toUpperCase()] || 1;
     const fixedFeeConverted = 0.40 * rate;
@@ -422,8 +425,13 @@ function toFaucetPayAmount(amount) {
 }
 
 async function sendFaucetPayPayout(order, vendor) {
+    const netAmount = Number(order.net_payout_amount || 0);
+    if (netAmount <= 0) {
+        return `TEST-ZERO-AMOUNT-${Date.now()}`;
+    }
+
     const recipient = (vendor.faucetpay_email || vendor.payout_account || '').trim();
-    const fpAmount = toFaucetPayAmount(order.net_payout_amount);
+    const fpAmount = toFaucetPayAmount(netAmount);
 
     if (!process.env.FAUCETPAY_API_KEY) {
         throw new Error('FAUCETPAY_API_KEY manquant');
@@ -466,17 +474,19 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
 
         const order = orderRes.rows[0];
 
-        if (order.status === 'PAID_FAUCETPAY') {
+        if (order.status === 'PAID_FAUCETPAY' || order.status === 'APPROVED_CREDITED') {
             await client.query('COMMIT');
             return { ok: true, alreadyPaid: true, order };
         }
 
-        const netAmount = Number(order.net_payout_amount);
+        const netAmount = Number(order.net_payout_amount || 0);
 
-        await client.query(
-            'UPDATE vendors SET balance = COALESCE(balance, 0) + $1 WHERE id = $2',
-            [netAmount, order.vendor_id]
-        );
+        if (netAmount > 0) {
+            await client.query(
+                'UPDATE vendors SET balance = COALESCE(balance, 0) + $1 WHERE id = $2',
+                [netAmount, order.vendor_id]
+            );
+        }
 
         await client.query(
             `UPDATE escrow_orders
@@ -486,6 +496,17 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
         );
 
         await client.query('COMMIT');
+
+        if (netAmount <= 0) {
+            const testRef = `TEST-0USD-${Date.now()}`;
+            await pool.query(
+                `UPDATE escrow_orders
+                 SET status = 'PAID_FAUCETPAY', payout_reference = $1
+                 WHERE id = $2`,
+                [testRef, order.id]
+            );
+            return { ok: true, paid: true, payoutRef: testRef, message: 'Commande test approuvée (montant 0,00 $).' };
+        }
 
         try {
             const payoutRef = await sendFaucetPayPayout(order, order);
@@ -503,7 +524,7 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
             );
 
             console.log(`Commande ${order.shopify_order_id} (${autoApproved ? 'AUTO 24h' : 'MANUEL'}) payée sur FaucetPay en TRX : ${payoutRef}`);
-            return { ok: true, paid: true, payoutRef };
+            return { ok: true, paid: true, payoutRef, message: 'Commande approuvée et paiement libéré.' };
         } catch (payoutErr) {
             console.error(`Solde crédité mais envoi FaucetPay en attente pour commande ${order.id} :`, payoutErr.message);
             await pool.query(
@@ -512,7 +533,7 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
                  WHERE id = $2`,
                 [payoutErr.message.slice(0, 250), order.id]
             );
-            return { ok: true, credited: true, payoutError: payoutErr.message };
+            return { ok: true, credited: true, payoutError: payoutErr.message, message: 'Commande approuvée (solde vendeur crédité).' };
         }
     } catch (err) {
         await client.query('ROLLBACK');
@@ -543,7 +564,6 @@ app.post('/api/upload', upload.array('images', 4), (req, res) => {
     }
 });
 
-// Synchronise le prix du variant Shopify en EUR avant le checkout pour éviter l'envoi d'un montant XOF brut en EUR
 app.post('/api/checkout/prepare', async (req, res) => {
     try {
         const items = Array.isArray(req.body?.items) ? req.body.items : [];
@@ -808,9 +828,46 @@ app.get('/api/storefront/:identifier/orders', async (req, res) => {
             },
             orders: ordersRes.rows.map(o => ({
                 ...o,
+                order_number: String(o.shopify_order_id || '').split('-')[0],
+                buyer_email: o.customer_email,
+                amount_cad: Number(o.gross_amount || 0),
                 download_url: `${APP_BASE}/download/${o.download_token}`
             }))
         });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/api/download/:token/decision', async (req, res) => {
+    try {
+        const token = String(req.params.token || '').trim();
+        const action = String(req.body?.action || '').trim().toLowerCase();
+
+        const orderRes = await pool.query(
+            'SELECT id, status FROM escrow_orders WHERE download_token = $1',
+            [token]
+        );
+        if (orderRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Commande introuvable.' });
+        }
+
+        const order = orderRes.rows[0];
+        if (order.status !== 'PENDING_VALIDATION') {
+            return res.status(400).json({ error: 'Cette commande a déjà été traitée.' });
+        }
+
+        if (action === 'approved' || action === 'approve') {
+            const result = await approveAndPayOrder(order.id, false);
+            return res.json({ ok: true, message: 'Commande approuvée.', ...result });
+        }
+
+        if (action === 'disputed' || action === 'dispute' || action === 'refused' || action === 'refuse') {
+            await disputeEscrowOrder(order.id);
+            return res.json({ ok: true, message: 'Commande refusée et mise en litige.' });
+        }
+
+        return res.status(400).json({ error: 'Action invalide.' });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -1151,29 +1208,44 @@ app.put('/api/products/:id', async (req, res) => {
 
 function verifyShopifyWebhook(req) {
     const hmacHeader = req.get('X-Shopify-Hmac-Sha256');
-    if (!hmacHeader || !process.env.SHOPIFY_CLIENT_SECRET || !req.rawBody) return false;
-    const generatedHash = crypto
-        .createHmac('sha256', process.env.SHOPIFY_CLIENT_SECRET)
-        .update(req.rawBody)
-        .digest('base64');
-    return crypto.timingSafeEqual(Buffer.from(generatedHash), Buffer.from(hmacHeader));
+    if (!hmacHeader || !req.rawBody) return false;
+
+    const secrets = [
+        process.env.SHOPIFY_WEBHOOK_SECRET,
+        process.env.SHOPIFY_CLIENT_SECRET
+    ]
+        .map(s => (s || '').trim())
+        .filter(Boolean);
+
+    return secrets.some(secret => {
+        const generatedHash = crypto
+            .createHmac('sha256', secret)
+            .update(req.rawBody)
+            .digest('base64');
+        const a = Buffer.from(generatedHash);
+        const b = Buffer.from(hmacHeader.trim());
+        return a.length === b.length && crypto.timingSafeEqual(a, b);
+    });
 }
 
-// Webhook Shopify : réception des commandes payées (sans envoi d'email)
-app.post('/webhooks/orders-paid', async (req, res) => {
+async function handleShopifyOrderWebhook(req, res) {
     try {
         if (!verifyShopifyWebhook(req)) {
             console.warn('Webhook rejeté : signature HMAC invalide');
             return res.status(401).send('Signature invalide');
         }
 
-        const order = req.body;
-        const baseOrderId = String(order.id);
-        const customerEmail = order.email || order.contact_email || 'client@inconnu.com';
+        const order = req.body || {};
+        const baseOrderId = String(order.id || '');
+        const customerEmail = order.email || order.contact_email || order.customer?.email || 'client@inconnu.com';
+        const lineItems = Array.isArray(order.line_items) ? order.line_items : [];
+        const totalPaidOrder = Number(order.total_price || 0);
 
-        for (let idx = 0; idx < (order.line_items || []).length; idx++) {
-            const item = order.line_items[idx];
-            const shopifyProductId = String(item.product_id);
+        for (let idx = 0; idx < lineItems.length; idx++) {
+            const item = lineItems[idx];
+            const shopifyProductId = String(item.product_id || '');
+            if (!shopifyProductId) continue;
+
             const prodRes = await pool.query(
                 `SELECT p.*, v.preferred_currency FROM products p
                  JOIN vendors v ON p.vendor_id = v.id
@@ -1183,7 +1255,14 @@ app.post('/webhooks/orders-paid', async (req, res) => {
 
             if (prodRes.rows.length > 0) {
                 const product = prodRes.rows[0];
-                const grossAmount = Number(item.price) * Number(item.quantity || 1);
+                const rawGross = Number(item.price || 0) * Number(item.quantity || 1);
+                const discountAllocated = Array.isArray(item.discount_allocations)
+                    ? item.discount_allocations.reduce((sum, d) => sum + Number(d.amount || 0), 0)
+                    : 0;
+                const grossAmount = totalPaidOrder === 0
+                    ? 0
+                    : Math.max(0, Number((rawGross - discountAllocated).toFixed(4)));
+
                 const feeCurr = product.price_currency || product.preferred_currency || 'CAD';
                 const { commissionAmount, netPayoutAmount } = calculatePlatformFeeAndNet(grossAmount, feeCurr);
                 const downloadToken = crypto.randomBytes(24).toString('hex');
@@ -1199,17 +1278,21 @@ app.post('/webhooks/orders-paid', async (req, res) => {
                 );
 
                 console.log(`Commande ${lineOrderKey} créée (sans email). Lien produit/approbation : ${APP_BASE}/download/${downloadToken}`);
+            } else {
+                console.warn(`Produit Shopify ${shopifyProductId} introuvable dans PostgreSQL.`);
             }
         }
 
         res.status(200).send('OK');
     } catch (err) {
-        console.error('Erreur webhook orders/paid :', err.message);
+        console.error('Erreur webhook commande Shopify :', err.message);
         res.status(500).send('Erreur serveur');
     }
-});
+}
 
-// Redirection automatique depuis la page de remerciement Shopify vers la boutique du vendeur
+app.post('/webhooks/orders-paid', handleShopifyOrderWebhook);
+app.post('/webhooks/orders-create', handleShopifyOrderWebhook);
+
 app.get('/mes-commandes', async (req, res) => {
     try {
         const rawOrderId = String(req.query.order_id || '').trim().replace(/^#/, '');
@@ -1234,14 +1317,35 @@ app.get('/mes-commandes', async (req, res) => {
              JOIN vendors v ON e.vendor_id = v.id
              ORDER BY e.id DESC LIMIT 1`
         );
-        if (lastOrderRes.rows.length > 0 && lastOrderRes.rows[0].shop_slug) {
-            const cleanId = String(lastOrderRes.rows[0].shopify_order_id).split('-')[0];
-            return res.redirect(`/boutique/${lastOrderRes.rows[0].shop_slug}?tab=orders&order_id=${encodeURIComponent(cleanId)}`);
-        }
 
         const firstVendor = await pool.query('SELECT shop_slug FROM vendors ORDER BY id ASC LIMIT 1');
         const fallbackSlug = firstVendor.rows[0]?.shop_slug || 'officielle';
-        return res.redirect(`/boutique/${fallbackSlug}?tab=orders`);
+        const lastOrderSlug = lastOrderRes.rows[0]?.shop_slug || fallbackSlug;
+        const lastCleanId = lastOrderRes.rows[0]?.shopify_order_id
+            ? String(lastOrderRes.rows[0].shopify_order_id).split('-')[0]
+            : '';
+
+        return res.send(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Redirection vers vos commandes...</title>
+  <script>
+    (function() {
+      var savedSlug = localStorage.getItem('goda_last_shop_slug');
+      var targetSlug = savedSlug || ${JSON.stringify(lastOrderSlug)};
+      var targetUrl = '/boutique/' + encodeURIComponent(targetSlug) + '?tab=orders';
+      if (!savedSlug && ${JSON.stringify(Boolean(lastCleanId))}) {
+        targetUrl += '&order_id=' + encodeURIComponent(${JSON.stringify(lastCleanId)});
+      }
+      window.location.replace(targetUrl);
+    })();
+  </script>
+</head>
+<body style="font-family:sans-serif;padding:2rem;text-align:center;">
+  Redirection vers votre espace commandes...
+</body>
+</html>`);
     } catch (err) {
         console.error('Erreur redirection /mes-commandes :', err.message);
         return res.redirect('/');

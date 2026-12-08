@@ -20,7 +20,7 @@
             --badge-text: #065f46;
             --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
         }
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -895,6 +895,13 @@
         return params.get('shop') || params.get('id') || '';
     }
 
+    function rememberCurrentStoreSlug() {
+        const slug = storeData?.vendor?.shop_slug || getStoreIdentifier();
+        if (slug) {
+            try { localStorage.setItem('goda_last_shop_slug', slug); } catch (_) {}
+        }
+    }
+
     function getCartStorageKey() {
         return `goda_cart_${storeData?.vendor?.id || 'default'}`;
     }
@@ -915,6 +922,7 @@
 
     function addToCart(productId, openDrawerAfter = false) {
         if (!storeData) return;
+        rememberCurrentStoreSlug();
         const product = storeData.products.find(p => p.id === productId);
         if (!product) return;
 
@@ -998,6 +1006,7 @@
     }
 
     async function proceedToCheckout() {
+        rememberCurrentStoreSlug();
         if (cart.length === 0) {
             showToast('Votre panier est vide.');
             return;
@@ -1152,10 +1161,10 @@
     }
 
     function getStatusBadgeInfo(status) {
-        if (status === 'approved_released' || status === 'auto_released') {
+        if (status === 'APPROVED_CREDITED' || status === 'PAID_FAUCETPAY' || status === 'approved_released' || status === 'auto_released') {
             return { label: 'Approuvée / Payé au vendeur', cls: 'approved' };
         }
-        if (status === 'disputed_hold' || status === 'refused') {
+        if (status === 'DISPUTED' || status === 'disputed_hold' || status === 'refused') {
             return { label: 'Refusée / En litige', cls: 'refused' };
         }
         return { label: 'En Séquestre (24h max)', cls: 'pending' };
@@ -1197,8 +1206,8 @@
         container.innerHTML = filtered.map(o => {
             const badge = getStatusBadgeInfo(o.status);
             const isHighlighted = highlightedOrderId &&
-                (String(o.order_number) === highlightedOrderId || String(o.shopify_order_id) === highlightedOrderId);
-            const isPending = o.status === 'pending_escrow';
+                (String(o.order_number) === highlightedOrderId || String(o.shopify_order_id).startsWith(highlightedOrderId));
+            const isPending = o.status === 'PENDING_VALIDATION' || o.status === 'pending_escrow';
             const productUrl = o.download_url || `/download/${o.download_token}`;
 
             return `
@@ -1211,7 +1220,7 @@
                         <span class="order-status-pill ${badge.cls}">${badge.label}</span>
                     </div>
                     <div style="font-size:0.9rem;color:#334155;">
-                        Montant : <strong>${Number(o.amount_cad || 0).toFixed(2)} CAD</strong>
+                        Montant : <strong>${Number(o.amount_cad || 0).toFixed(2)} ${o.currency || 'CAD'}</strong>
                         ${o.buyer_email ? ` &bull; Client : <span>${o.buyer_email}</span>` : ''}
                     </div>
                     <div class="product-link-box">
@@ -1307,6 +1316,7 @@
             }
             storeData = await res.json();
             const v = storeData.vendor;
+            rememberCurrentStoreSlug();
 
             document.title = `${v.shop_name} — Boutique Officielle`;
             document.getElementById('headerShopName').textContent = v.shop_name;
