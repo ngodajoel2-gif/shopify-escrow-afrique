@@ -418,9 +418,29 @@ function sanitizeMediaInputs(imagesInput, videoInput) {
     return { cleanImages, cleanVideo };
 }
 
-function toFaucetPayAmount(amount) {
-    const num = Number(amount);
-    const scaled = Math.round(num * 100000000);
+async function getTrxPriceInUsd() {
+    try {
+        const res = await axios.get('https://api.coingecko.com/api/v3/simple/price', {
+            params: { ids: 'tron', vs_currencies: 'usd' },
+            timeout: 8000
+        });
+        const price = Number(res.data?.tron?.usd || 0);
+        if (price > 0) return price;
+    } catch (err) {
+        console.warn('Cours TRX CoinGecko indisponible, repli :', err.message);
+    }
+    return 0.27;
+}
+
+async function toFaucetPayTrxUnits(amount, sourceCurrency = 'CAD') {
+    const num = Number(amount || 0);
+    if (num <= 0) return 0;
+
+    const amountInUsd = convertCurrency(num, sourceCurrency || 'CAD', 'USD');
+    const trxPriceUsd = await getTrxPriceInUsd();
+    const trxQuantity = amountInUsd / trxPriceUsd;
+
+    const scaled = Math.round(trxQuantity * 100000000);
     return Math.max(1, scaled);
 }
 
@@ -431,7 +451,8 @@ async function sendFaucetPayPayout(order, vendor) {
     }
 
     const recipient = (vendor.faucetpay_email || vendor.payout_account || '').trim();
-    const fpAmount = toFaucetPayAmount(netAmount);
+    const sourceCurr = order.price_currency || vendor.preferred_currency || 'CAD';
+    const fpAmount = await toFaucetPayTrxUnits(netAmount, sourceCurr);
 
     if (!process.env.FAUCETPAY_API_KEY) {
         throw new Error('FAUCETPAY_API_KEY manquant');
@@ -460,8 +481,9 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
         await client.query('BEGIN');
 
         const orderRes = await client.query(
-            `SELECT e.*, v.faucetpay_email, v.payout_account, v.balance
+            `SELECT e.*, p.price_currency, v.faucetpay_email, v.payout_account, v.preferred_currency, v.balance
              FROM escrow_orders e
+             LEFT JOIN products p ON e.product_id = p.id
              JOIN vendors v ON e.vendor_id = v.id
              WHERE e.id = $1 FOR UPDATE`,
             [orderId]
