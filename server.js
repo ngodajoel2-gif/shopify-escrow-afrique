@@ -1516,32 +1516,109 @@ app.get('/admin/litiges', async (req, res) => {
             return res.status(403).send('Accès refusé. Ajoutez ?key=VOTRE_ADMIN_SECRET dans l’URL.');
         }
 
-        const result = await pool.query(`
-            SELECT e.*,
-                   p.title AS product_title,
-                   p.file_url,
-                   p.price_currency,
-                   v.shop_name,
-                   v.shop_slug,
-                   v.email AS vendor_email,
-                   v.faucetpay_email
-            FROM escrow_orders e
-            LEFT JOIN products p ON e.product_id = p.id
-            LEFT JOIN vendors v ON e.vendor_id = v.id
-            WHERE e.status = 'DISPUTED'
-            ORDER BY e.validated_at DESC NULLS LAST, e.id DESC
-        `);
+        const [
+            platformStatsRes,
+            topVendorsRes,
+            disputesRes
+        ] = await Promise.all([
+            pool.query(`
+                SELECT
+                    (SELECT COUNT(*)::int FROM vendors) AS total_vendors,
+                    (SELECT COUNT(*)::int FROM products) AS total_products,
+                    (SELECT COUNT(*)::int FROM products WHERE status = 'ACTIVE') AS active_products,
+                    (SELECT COUNT(*)::int FROM storefront_visits) AS total_visits,
+                    (SELECT COUNT(DISTINCT COALESCE(visitor_key, id::text))::int FROM storefront_visits) AS unique_visitors,
+                    (SELECT COUNT(*)::int FROM storefront_visits WHERE created_at >= DATE_TRUNC('day', NOW())) AS visits_today,
+                    (SELECT COUNT(*)::int FROM storefront_visits WHERE created_at >= NOW() - INTERVAL '7 days') AS visits_7d,
+                    (SELECT COUNT(*)::int FROM escrow_orders WHERE status <> 'REFUNDED') AS total_orders,
+                    (SELECT COALESCE(SUM(gross_amount), 0)::numeric(12,2) FROM escrow_orders WHERE status <> 'REFUNDED') AS total_gross,
+                    (SELECT COALESCE(SUM(commission_amount), 0)::numeric(12,2) FROM escrow_orders WHERE status <> 'REFUNDED') AS platform_profit,
+                    (SELECT COALESCE(SUM(net_payout_amount), 0)::numeric(12,2) FROM escrow_orders WHERE status = 'PENDING_VALIDATION') AS pending_escrow_net,
+                    (SELECT COUNT(*)::int FROM escrow_orders WHERE status = 'PENDING_VALIDATION') AS pending_escrow_count,
+                    (SELECT COALESCE(SUM(net_payout_amount), 0)::numeric(12,2) FROM escrow_orders WHERE status = 'DISPUTED') AS disputed_net_total,
+                    (SELECT COUNT(*)::int FROM escrow_orders WHERE status = 'DISPUTED') AS disputed_count
+            `),
+            pool.query(`
+                SELECT
+                    v.id,
+                    v.shop_name,
+                    v.shop_slug,
+                    v.email,
+                    v.country_code,
+                    v.preferred_currency,
+                    v.faucetpay_email,
+                    v.balance,
+                    v.created_at,
+                    COUNT(DISTINCT p.id)::int AS products_count,
+                    COUNT(DISTINCT sv.id)::int AS total_visits,
+                    COUNT(DISTINCT CASE WHEN sv.created_at >= DATE_TRUNC('day', NOW()) THEN sv.id END)::int AS visits_today,
+                    COUNT(DISTINCT CASE WHEN sv.created_at >= NOW() - INTERVAL '7 days' THEN sv.id END)::int AS visits_7d,
+                    COUNT(DISTINCT CASE WHEN eo.status <> 'REFUNDED' THEN eo.id END)::int AS orders_count,
+                    COALESCE(SUM(CASE WHEN eo.status <> 'REFUNDED' THEN eo.gross_amount ELSE 0 END), 0)::numeric(12,2) AS gross_volume,
+                    COALESCE(SUM(CASE WHEN eo.status <> 'REFUNDED' THEN eo.commission_amount ELSE 0 END), 0)::numeric(12,2) AS platform_fee_generated,
+                    COALESCE(SUM(CASE WHEN eo.status <> 'REFUNDED' THEN eo.net_payout_amount ELSE 0 END), 0)::numeric(12,2) AS vendor_net_total
+                FROM vendors v
+                LEFT JOIN products p ON p.vendor_id = v.id
+                LEFT JOIN storefront_visits sv ON sv.vendor_id = v.id
+                LEFT JOIN escrow_orders eo ON eo.vendor_id = v.id
+                GROUP BY v.id
+                ORDER BY gross_volume DESC, total_visits DESC, v.id DESC
+                LIMIT 25
+            `),
+            pool.query(`
+                SELECT e.*,
+                       p.title AS product_title,
+                       p.file_url,
+                       p.price_currency,
+                       v.shop_name,
+                       v.shop_slug,
+                       v.email AS vendor_email,
+                       v.faucetpay_email
+                FROM escrow_orders e
+                LEFT JOIN products p ON e.product_id = p.id
+                LEFT JOIN vendors v ON e.vendor_id = v.id
+                WHERE e.status = 'DISPUTED'
+                ORDER BY e.validated_at DESC NULLS LAST, e.id DESC
+            `)
+        ]);
 
-        const totalDisputedNet = result.rows
-            .reduce((sum, item) => sum + Number(item.net_payout_amount || 0), 0)
-            .toFixed(2);
+        const stats = platformStatsRes.rows[0] || {};
+        const conversionRate = Number(stats.total_visits || 0) > 0
+            ? ((Number(stats.total_orders || 0) / Number(stats.total_visits || 1)) * 100).toFixed(2)
+            : '0.00';
 
-        const rowsHtml = result.rows.length === 0
+        const vendorsRowsHtml = topVendorsRes.rows.length === 0
+            ? `<tr><td colspan="8" class="muted-cell">Aucune boutique créée pour le moment.</td></tr>`
+            : topVendorsRes.rows.map((v, idx) => {
+                const slug = v.shop_slug || slugifyShopName(v.shop_name, v.id);
+                const storeUrl = `${APP_BASE}/boutique/${slug}`;
+                const curr = v.preferred_currency || 'CAD';
+                return `
+                    <tr>
+                        <td><span class="rank-pill">#${idx + 1}</span></td>
+                        <td>
+                            <div class="vendor-name"><a href="${storeUrl}" target="_blank" rel="noopener">${v.shop_name}</a></div>
+                            <div class="vendor-sub">${v.email} &bull; ${v.country_code || '—'} &bull; <code>${v.faucetpay_email || '—'}</code></div>
+                        </td>
+                        <td><strong>${v.products_count}</strong></td>
+                        <td>
+                            <strong>${v.total_visits}</strong> total
+                            <div class="sub-metric">Aujourd'hui : <strong>${v.visits_today}</strong> &bull; 7j : ${v.visits_7d}</div>
+                        </td>
+                        <td><strong>${v.orders_count}</strong></td>
+                        <td><strong>${Number(v.gross_volume || 0).toFixed(2)} ${curr}</strong></td>
+                        <td><span class="profit-badge">+${Number(v.platform_fee_generated || 0).toFixed(2)} ${curr}</span></td>
+                        <td>${Number(v.vendor_net_total || 0).toFixed(2)} ${curr}</td>
+                    </tr>
+                `;
+            }).join('');
+
+        const disputesHtml = disputesRes.rows.length === 0
             ? `<div class="empty-box">
                 <h3>Aucun litige en attente</h3>
-                <p>Toutes les commandes refusées ont été traitées ou aucun client n'a signalé de problème.</p>
+                <p>Toutes les commandes refusées ont été résolues ou aucun acheteur n'a ouvert de litige.</p>
                </div>`
-            : result.rows.map(o => {
+            : disputesRes.rows.map(o => {
                 const vendorSlug = o.shop_slug || slugifyShopName(o.shop_name, o.vendor_id);
                 const productSheetUrl = o.product_id
                     ? `${APP_BASE}/boutique/${vendorSlug}#product-${o.product_id}`
@@ -1557,7 +1634,7 @@ app.get('/admin/litiges', async (req, res) => {
                         <div class="card-header">
                             <div>
                                 <span class="badge-dispute">DISPUTED</span>
-                                <h2>Commande #${o.id} — ${o.product_title || 'Produit Numérique'}</h2>
+                                <h3>Commande #${o.id} — ${o.product_title || 'Produit Numérique'}</h3>
                                 <div class="sub-id">Réf. Shopify : <code>${o.shopify_order_id}</code> &bull; Refusée le ${disputedAt}</div>
                             </div>
                             <div class="amount-box">
@@ -1615,7 +1692,7 @@ app.get('/admin/litiges', async (req, res) => {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administration — Gestion des Litiges</title>
+    <title>Tableau de Bord Admin — Marketplace &amp; Litiges</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -1623,41 +1700,137 @@ app.get('/admin/litiges', async (req, res) => {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: #f1f5f9;
             color: #0f172a;
-            padding: 28px 18px 60px;
+            padding: 28px 18px 64px;
         }
-        .wrap { max-width: 980px; margin: 0 auto; }
-        .top-panel {
-            background: #0f172a;
+        .wrap { max-width: 1120px; margin: 0 auto; }
+        .top-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #fff;
-            border-radius: 18px;
-            padding: 24px 28px;
+            border-radius: 20px;
+            padding: 26px 30px;
+            margin-bottom: 22px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
+            gap: 16px;
             flex-wrap: wrap;
-            margin-bottom: 22px;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
         }
-        .top-panel h1 { margin: 0 0 6px; font-size: 1.55rem; }
-        .top-panel p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
-        .stats-row { display: flex; gap: 12px; flex-wrap: wrap; }
-        .stat-pill {
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            padding: 10px 16px;
-            min-width: 130px;
+        .top-banner h1 { margin: 0 0 6px; font-size: 1.6rem; }
+        .top-banner p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
+        .banner-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .nav-pill {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 9px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
         }
-        .stat-pill span { display: block; font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
-        .stat-pill strong { font-size: 1.25rem; color: #34d399; }
-        .dispute-card {
+        .nav-pill:hover { background: rgba(255, 255, 255, 0.2); }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
             background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
-            padding: 22px 24px;
-            margin-bottom: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+        }
+        .kpi-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .kpi-value.profit { color: #059669; }
+        .kpi-value.alert { color: #dc2626; }
+        .kpi-sub {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+        .section-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 24px;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+        }
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .section-head h2 { margin: 0; font-size: 1.25rem; }
+        .section-head span { font-size: 0.85rem; color: #64748b; }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        th {
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            padding: 10px 12px;
+            border-bottom: 2px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: top;
+        }
+        tr:hover td { background: #f8fafc; }
+        .rank-pill {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+        .vendor-name a { color: #0f172a; font-weight: 700; text-decoration: none; }
+        .vendor-name a:hover { color: #2563eb; text-decoration: underline; }
+        .vendor-sub, .sub-metric { font-size: 0.78rem; color: #64748b; margin-top: 3px; }
+        .profit-badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+        }
+        .muted-cell { text-align: center; color: #64748b; padding: 24px; }
+        .dispute-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 14px;
         }
         .card-header {
             display: flex;
@@ -1665,8 +1838,8 @@ app.get('/admin/litiges', async (req, res) => {
             align-items: flex-start;
             gap: 16px;
             flex-wrap: wrap;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
         }
         .badge-dispute {
             display: inline-block;
@@ -1674,92 +1847,85 @@ app.get('/admin/litiges', async (req, res) => {
             color: #991b1b;
             font-size: 0.74rem;
             font-weight: 800;
-            letter-spacing: 0.04em;
             padding: 4px 10px;
             border-radius: 999px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
-        .card-header h2 { margin: 0 0 4px; font-size: 1.2rem; }
-        .sub-id { font-size: 0.84rem; color: #64748b; }
+        .card-header h3 { margin: 0 0 4px; font-size: 1.12rem; }
+        .sub-id { font-size: 0.82rem; color: #64748b; }
         .amount-box {
             text-align: right;
-            background: #f8fafc;
+            background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 12px 16px;
+            padding: 10px 14px;
         }
-        .amount-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
-        .amount-value { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
-        .amount-sub { font-size: 0.76rem; color: #64748b; margin-top: 2px; }
+        .amount-label { font-size: 0.74rem; color: #64748b; font-weight: 600; }
+        .amount-value { font-size: 1.2rem; font-weight: 800; color: #0f172a; }
+        .amount-sub { font-size: 0.75rem; color: #64748b; margin-top: 2px; }
         .meta-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin: 16px 0;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin: 14px 0;
         }
         .meta-box {
-            background: #f8fafc;
+            background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 12px 14px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
         }
         .meta-title {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             color: #64748b;
             margin-bottom: 4px;
         }
-        .muted { color: #475569; font-size: 0.84rem; margin-top: 4px; }
+        .muted { color: #475569; font-size: 0.82rem; margin-top: 4px; }
         .links-bar {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
-            margin: 14px 0 18px;
+            margin: 12px 0 16px;
         }
         .link-chip {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 14px;
+            padding: 8px 13px;
             border-radius: 10px;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 700;
             text-decoration: none;
             border: 1px solid transparent;
         }
         .link-product { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-        .link-product:hover { background: #dbeafe; }
         .link-file { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-        .link-file:hover { background: #d1fae5; }
-        .link-order { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
-        .link-order:hover { background: #e2e8f0; }
-        .link-disabled { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; }
+        .link-order { background: #e2e8f0; color: #0f172a; border-color: #cbd5e1; }
+        .link-disabled { background: #f1f5f9; color: #94a3b8; }
         .actions-bar {
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            padding-top: 14px;
-            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
         }
         .btn {
             border: none;
-            padding: 11px 18px;
+            padding: 10px 16px;
             border-radius: 10px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
         }
         .btn-approve { background: #059669; color: #fff; }
-        .btn-approve:hover { background: #047857; }
         .btn-refund { background: #dc2626; color: #fff; }
-        .btn-refund:hover { background: #b91c1c; }
         .empty-box {
-            background: #fff;
             border: 1px dashed #cbd5e1;
-            border-radius: 16px;
-            padding: 40px 24px;
+            border-radius: 14px;
+            padding: 30px 20px;
             text-align: center;
             color: #475569;
         }
@@ -1768,23 +1934,83 @@ app.get('/admin/litiges', async (req, res) => {
 </head>
 <body>
     <div class="wrap">
-        <div class="top-panel">
+        <div class="top-banner">
             <div>
-                <h1>Centre de Résolution des Litiges</h1>
-                <p>Comparez la fiche produit, le fichier livré par le vendeur et la réclamation avant de trancher.</p>
+                <h1>Tableau de Bord Admin — Plateforme &amp; Litiges</h1>
+                <p>Suivi global des boutiques, du trafic journalier, de vos commissions et des litiges à trancher.</p>
             </div>
-            <div class="stats-row">
-                <div class="stat-pill">
-                    <span>Litiges actifs</span>
-                    <strong>${result.rows.length}</strong>
-                </div>
-                <div class="stat-pill">
-                    <span>Montant net gelé</span>
-                    <strong>${totalDisputedNet}</strong>
-                </div>
+            <div class="banner-actions">
+                <a class="nav-pill" href="#top-vendeurs">Top Vendeurs</a>
+                <a class="nav-pill" href="#section-litiges">Litiges (${stats.disputed_count || 0})</a>
+                <a class="nav-pill" href="/api/escrow-orders" target="_blank" rel="noopener">JSON Commandes</a>
             </div>
         </div>
-        ${rowsHtml}
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Boutiques créées</div>
+                <div class="kpi-value">${stats.total_vendors || 0}</div>
+                <div class="kpi-sub">${stats.active_products || 0} produits actifs / ${stats.total_products || 0} total</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Visiteurs envoyés (Total)</div>
+                <div class="kpi-value">${stats.total_visits || 0}</div>
+                <div class="kpi-sub">Aujourd'hui : <strong>${stats.visits_today || 0}</strong> &bull; 7j : ${stats.visits_7d || 0} &bull; Uniques : ${stats.unique_visitors || 0}</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Ventes totales</div>
+                <div class="kpi-value">${stats.total_orders || 0}</div>
+                <div class="kpi-sub">Volume brut : <strong>${Number(stats.total_gross || 0).toFixed(2)}</strong> &bull; Conv. : ${conversionRate}%</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Bénéfice plateforme (Frais)</div>
+                <div class="kpi-value profit">+${Number(stats.platform_profit || 0).toFixed(2)}</div>
+                <div class="kpi-sub">Séquestre actif : ${Number(stats.pending_escrow_net || 0).toFixed(2)} (${stats.pending_escrow_count || 0} cmd)</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Litiges actifs (DISPUTED)</div>
+                <div class="kpi-value alert">${stats.disputed_count || 0}</div>
+                <div class="kpi-sub">Montant net gelé : <strong>${Number(stats.disputed_net_total || 0).toFixed(2)}</strong></div>
+            </div>
+        </div>
+
+        <section id="top-vendeurs" class="section-box">
+            <div class="section-head">
+                <h2>Top Vendeurs &amp; Trafic par Boutique</h2>
+                <span>Classement par volume brut généré (visites enregistrées via /api/storefront/:id/visit)</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rang</th>
+                            <th>Boutique &amp; Vendeur</th>
+                            <th>Produits</th>
+                            <th>Visites (Total / Jour)</th>
+                            <th>Ventes</th>
+                            <th>Volume Brut</th>
+                            <th>Bénéfice Plateforme</th>
+                            <th>Net Vendeur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${vendorsRowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="section-litiges" class="section-box">
+            <div class="section-head">
+                <h2>Résolution des Litiges (DISPUTED)</h2>
+                <span>Vérifiez la fiche produit et le fichier du vendeur avant de payer ou clôturer</span>
+            </div>
+            ${disputesHtml}
+        </section>
     </div>
 </body>
 </html>`);
