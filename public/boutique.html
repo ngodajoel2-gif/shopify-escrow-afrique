@@ -913,14 +913,6 @@
         saveCart();
     }
 
-    function getCartTotalInCurrency(targetCurr = currentCurrency) {
-        return cart.reduce((sum, item) => {
-            const itemCurr = String(item.price_currency || baseCurrency || 'CAD').toUpperCase();
-            const unitVal = convertAmount(item.price, itemCurr, targetCurr);
-            return sum + unitVal * Number(item.qty || 1);
-        }, 0);
-    }
-
     function updateCartUI() {
         const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
         document.getElementById('cartBadge').textContent = String(totalQty);
@@ -966,6 +958,19 @@
         document.getElementById('cartDrawer').classList.remove('open');
     }
 
+    function buildCheckoutUrl(shopDomain, permalinkParts, langCode, currCode) {
+        const cleanLang = String(langCode || 'fr').toLowerCase().replace(/[^a-z-]/g, '');
+        const cleanCurr = String(currCode || 'EUR').toUpperCase().replace(/[^A-Z]/g, '');
+        const params = new URLSearchParams();
+        params.set('currency', cleanCurr);
+        params.set('lang', cleanLang);
+        params.set('locale', cleanLang);
+
+        const supportedLocales = new Set(['fr', 'en', 'es', 'de', 'it', 'pt', 'ar', 'zh', 'ja', 'ko', 'nl', 'ru', 'sv', 'da', 'no', 'pl', 'tr', 'th', 'vi']);
+        const localePrefix = supportedLocales.has(cleanLang) && cleanLang !== 'fr' ? `/${cleanLang}` : '';
+        return `https://${shopDomain}${localePrefix}/cart/${permalinkParts.join(',')}?${params.toString()}`;
+    }
+
     async function proceedToCheckout() {
         if (cart.length === 0) {
             showToast(t('empty_cart'));
@@ -986,7 +991,6 @@
         try {
             const preparedItems = validItems.map(item => {
                 const srcCurr = String(item.price_currency || baseCurrency || 'CAD').toUpperCase();
-                // Convertit vers la devise de paiement de la boutique Shopify (EUR par défaut) pour éviter d'envoyer 10500 XOF brut en 10 500,00 €
                 const eurAmount = convertAmount(item.price, srcCurr, 'EUR');
                 return {
                     id: item.id,
@@ -996,6 +1000,7 @@
                     original_price: Number(item.price),
                     original_currency: srcCurr,
                     selected_currency: currentCurrency,
+                    selected_lang: currentLang,
                     selected_price: Number(convertAmount(item.price, srcCurr, currentCurrency).toFixed(2)),
                     checkout_price: Number(Math.max(0.50, eurAmount).toFixed(2)),
                     checkout_currency: 'EUR'
@@ -1005,14 +1010,11 @@
             await fetch('/api/checkout/prepare', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: preparedItems })
+                body: JSON.stringify({ items: preparedItems, lang: currentLang, currency: currentCurrency })
             }).catch(() => {});
 
             const permalinkParts = validItems.map(i => `${i.shopify_variant_id}:${i.qty}`);
-            const params = new URLSearchParams();
-            params.set('currency', currentCurrency);
-            params.set('lang', currentLang);
-            window.location.href = `https://${shopDomain}/cart/${permalinkParts.join(',')}?${params.toString()}`;
+            window.location.href = buildCheckoutUrl(shopDomain, permalinkParts, currentLang, currentCurrency);
         } catch (err) {
             btn.disabled = false;
             btn.textContent = originalText;
@@ -1140,7 +1142,7 @@
 
         const regionToCurr = {
             CA: 'CAD', US: 'USD', FR: 'EUR', DE: 'EUR', ES: 'EUR', IT: 'EUR', PT: 'EUR', BE: 'EUR',
-            GB: 'GBP', CH: 'CHF', JP: 'JPY', CN: 'CNY', IN: 'INR', AU: 'AUD', NZ: 'NZD', BR: 'BRL',
+            GB: 'GBP', CH: 'CHF', JP: 'JPY', CN: 'CNY', IN: 'INR', AU: 'AUD', NZD: 'NZD', BR: 'BRL',
             MX: 'MXN', SN: 'XOF', CI: 'XOF', ML: 'XOF', BF: 'XOF', BJ: 'XOF', TG: 'XOF', NE: 'XOF',
             CM: 'XAF', GA: 'XAF', CG: 'XAF', TD: 'XAF', NG: 'NGN', GH: 'GHS', KE: 'KES', ZA: 'ZAR',
             MA: 'MAD', DZ: 'DZD', TN: 'TND', EG: 'EGP', AE: 'AED', SA: 'SAR'
