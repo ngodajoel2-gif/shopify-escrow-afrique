@@ -485,7 +485,7 @@ async function approveAndPayOrder(orderId, autoApproved = false) {
              FROM escrow_orders e
              LEFT JOIN products p ON e.product_id = p.id
              JOIN vendors v ON e.vendor_id = v.id
-             WHERE e.id = $1 FOR UPDATE`,
+             WHERE e.id = $1 FOR UPDATE OF e`,
             [orderId]
         );
 
